@@ -51,6 +51,9 @@
 <p><strong>Why open it:</strong> it answers &quot;what do I learn next?&quot; in one page. When you finish one topic, the map shows you the next one.</p>
 <p><strong>What it does NOT do:</strong> it teaches little by itself. Use it as a map, not a course. Clicking a topic shows a short description and links to guides — the learning happens in those guides, not on the map.</p>
 <p><strong>Where to start on the page:</strong> the diagram is big, and that is normal. Start at the top left and follow it down in order: Linux first, then Git, then Docker. Do not jump to Kubernetes before Docker — the map&#x27;s order is the learning order. Click the first topic you have not done yet, read its short description, and follow its links.</p>
+<p><strong>Best for:</strong> answering &quot;what do I learn next?&quot; in one page.</p>
+<p><strong>What it gets wrong or skips:</strong> it teaches almost nothing by itself, and it lists far more topics than a beginner needs. Treat it as a map of the whole road, not a list of things you must all learn.</p>
+<p><strong>Use it instead of the chanupen repo when:</strong> you want the whole path at a glance. Use the chanupen repo instead when you want labs to do, not a picture to look at.</p>
 <h2>Free learning, topic by topic</h2>
 <p>Open these when you are on that topic. Each one says what it teaches and why to open it, before the link.</p>
 <h3>freeCodeCamp — free written guides and video series</h3>
@@ -58,42 +61,66 @@
 <p><strong>What it teaches:</strong> free written guides and video series on Linux, Docker, and Kubernetes basics. A written guide is text you read at your own speed. A video series is a set of videos in order.</p>
 <p><strong>Why open it:</strong> free, beginner-friendly, and easy to follow in small pieces. You can do one short guide at a time.</p>
 <p><strong>How to find the right guide:</strong> the site is big. Do not wander. Use the search box on the site and type the topic you are on, for example &quot;Docker basics&quot; or &quot;Linux commands&quot;. Open the guide that matches your topic and your level (beginner). If the first guide is too hard, search again with the word &quot;beginner&quot; added.</p>
+<p><strong>Best for:</strong> free written guides you read at your own speed, one small topic at a time.</p>
+<p><strong>What it gets wrong or skips:</strong> many different authors write the guides, so quality varies — one guide can be excellent and the next one confusing. It also has no lab machine: you read, then you must do the steps yourself on your own machine.</p>
+<p><strong>Use it instead of Nana when:</strong> you prefer reading to watching. Use Nana instead when reading twice did not click.</p>
 <h3>TechWorld with Nana (YouTube) — slow explanations with diagrams</h3>
 <p><strong>Link:</strong> https://youtube.com/@TechWorldwithNana</p>
 <p><strong>What it teaches:</strong> video explanations of Docker, Kubernetes, and CI/CD ideas, spoken slowly, with diagrams drawn on screen.</p>
 <p><strong>Why open it:</strong> pick this when a written guide is not clicking and you want a concept explained slowly with pictures. Some people learn better by watching than by reading. If you read the Docker guide twice and it still does not make sense, watch one of these videos.</p>
 <p><strong>Which video first:</strong> open the channel page and look for the video with your topic in its title — for example, a video called &quot;Docker Tutorial for Beginners&quot; when you are on Docker. Start with the beginner video for your topic, not the newest video. The newest video may be about an advanced topic.</p>
+<p><strong>Best for:</strong> a slow visual explanation of one idea, with diagrams.</p>
+<p><strong>What it gets wrong or skips:</strong> videos teach ideas, not your exact lab — you still have to turn what she shows into commands on your machine, and her examples may use different version numbers than yours.</p>
+<p><strong>Use it instead of freeCodeCamp when:</strong> a written guide is not clicking. Use the official docs instead when you need the exact command for your version.</p>
 <h3>Learn Git Branching — a browser game that teaches Git branching</h3>
 <p><strong>Link:</strong> https://learngitbranching.js.org</p>
 <p><strong>What it teaches:</strong> Git branching, by doing. A <strong>branch</strong> is a side copy of your work, so you can try something without touching the main copy. This site is a game in your browser: it shows you a picture of branches, asks you to type Git commands, and shows you what happens.</p>
 <p><strong>Why open it:</strong> you learn by doing, and mistakes cost nothing here. Nothing you type affects your real files — it is all pretend, inside the game.</p>
-<p><strong>Are you ready for it?</strong> Yes, if you know the basic Git words: commit (one saved version), branch (a side copy), merge (combine two branches). If those words are new, read the Git section of the cheat sheets lesson first (<code>phase2/cheat-sheets.md</code>), then come here.</p>
+<p><strong>Are you ready for it?</strong> Yes, if you know the basic Git words: commit (one saved version), branch (a side copy), merge (combine two branches). If those words are new, read the Git section of the cheat sheets lesson first (<a href="/lessons/p2-cheat-sheets.html">phase2/cheat-sheets.md</a>), then come here.</p>
+<p><strong>Best for:</strong> seeing what branching and merging actually do, with zero risk.</p>
+<p><strong>What it gets wrong or skips:</strong> it is a pretend repo in your browser — it never teaches pushing to GitHub, remotes, or what happens when a real teammate changes the same file.</p>
+<p><strong>Use it instead of Pro Git when:</strong> you need to SEE branching. Use Pro Git instead when you already do Git daily and want the full story.</p>
 <h3>Free GitHub DevOps roadmap — 34 guided hands-on modules</h3>
 <p><strong>Link:</strong> https://github.com/chanupen/devops-roadmap</p>
 <p><strong>What it teaches:</strong> 34 hands-on modules, from Linux to Kubernetes. A <strong>module</strong> is one lesson with exercises. &quot;Hands-on&quot; means you do it on a machine, not just read about it.</p>
 <p><strong>Why open it:</strong> it is free, practical, and its labs run on a single Linux machine, so there is no cloud bill.</p>
 <p><strong>Which module first:</strong> start at module 1 (Linux) and go in order, or jump to the module for the topic you are on now. Do not skip the Linux modules if you are new to the terminal — everything later assumes you can use it.</p>
 <p><strong>If the link fails:</strong> search for the repository name, <code>chanupen/devops-roadmap</code>, in a search engine. That exact name is what to type.</p>
+<p><strong>Best for:</strong> guided hands-on labs with a check command that says PASS when your fix is right. Checked November 2026: 7 phases, 34 modules, 3 capstone projects, and the labs run on one Linux machine.</p>
+<p><strong>What it gets wrong or skips:</strong> very new — created October 2026, one star at last check — and some modules have no lab yet (its own front page shows &quot;lab coming soon&quot; for some topics). Check that the module you want has a lab before counting on it.</p>
+<p><strong>Use it instead of roadmap.sh when:</strong> you want to DO rather than read a map. Use roadmap.sh instead when you want the whole path at a glance.</p>
 <h3>Docker&#x27;s official getting-started guide — the toolmaker&#x27;s own first steps</h3>
 <p><strong>Link:</strong> https://docs.docker.com/get-started</p>
 <p><strong>What it teaches:</strong> Docker&#x27;s own first steps, in order: what a container is, how to run one, how to build an image.</p>
 <p><strong>Why open it:</strong> free, and it matches the current version — because the people who make Docker write it, they update it when Docker changes.</p>
 <p><strong>When to open it:</strong> when you start Docker, before any paid Docker course. Read it alongside Portfolio Project 1: the guide explains the ideas, the project makes you do them.</p>
+<p><strong>Best for:</strong> the exact current steps, written by the makers.</p>
+<p><strong>What it gets wrong or skips:</strong> it is a reference, not a teacher — it assumes you already know the words, so a beginner who opens the front page and wanders will drown.</p>
+<p><strong>Use it instead of Nana when:</strong> you need the exact command for your Docker version. Use Nana instead when you need the idea explained first.</p>
 <h3>Kubernetes official tutorials — short guided exercises from the makers</h3>
 <p><strong>Link:</strong> https://kubernetes.io/docs/tutorials</p>
 <p><strong>What they teach:</strong> short guided exercises for Kubernetes, written by the people who make Kubernetes. A <strong>tutorial</strong> here is one small exercise: do this, see that.</p>
 <p><strong>Why open them:</strong> free, and they match the current version.</p>
 <p><strong>When to open them:</strong> when you reach Kubernetes — after Docker makes sense. Do not open them first; Kubernetes assumes you already understand containers.</p>
+<p><strong>Best for:</strong> short official exercises that match the current Kubernetes version.</p>
+<p><strong>What it gets wrong or skips:</strong> they run on a tutorial cluster, not on your kind cluster, so some steps differ from the kit&#x27;s lab — follow the kit lab for your machine, and use these to understand the ideas.</p>
+<p><strong>Use them instead of Killercoda when:</strong> you want the makers&#x27; own words. Use Killercoda instead when you want a ready-made terminal in your browser.</p>
 <h3>Pro Git book (free online) — the full story of Git</h3>
 <p><strong>Link:</strong> https://git-scm.com/book</p>
 <p><strong>What it teaches:</strong> the full story of Git, including branching and conflicts, in a free online book. A <strong>conflict</strong> is when two branches changed the same lines and Git stops to ask you which lines to keep.</p>
 <p><strong>Why open it:</strong> free, written clearly, and it is the standard Git book — the one most people point to.</p>
-<p><strong>When to open it:</strong> when Git &quot;clicks&quot; — when you can already make commits, branches, and merges without looking at notes, and you want the deeper story. How do you know Git has clicked? If you can explain <code>git pull</code>, <code>git fetch</code>, and a merge conflict in your own words (see the interview pack, <code>phase2/interview-pack.md</code>, questions 3 and 4), you are ready. If not, practise Git first, then read the book.</p>
+<p><strong>When to open it:</strong> when Git &quot;clicks&quot; — when you can already make commits, branches, and merges without looking at notes, and you want the deeper story. How do you know Git has clicked? If you can explain <code>git pull</code>, <code>git fetch</code>, and a merge conflict in your own words (see the interview pack, <a href="/lessons/p2-interview.html">phase2/interview-pack.md</a>, questions 3 and 4), you are ready. If not, practise Git first, then read the book.</p>
+<p><strong>Best for:</strong> the full story of Git once it has clicked.</p>
+<p><strong>What it gets wrong or skips:</strong> it is a book, not practice — reading it does not make you good at Git, and its early chapters repeat what the kit already teaches.</p>
+<p><strong>Use it instead of Learn Git Branching when:</strong> you already commit, branch, and merge daily. Use Learn Git Branching instead when branching still feels abstract.</p>
 <h3>Killercoda browser scenarios — a free terminal in your browser</h3>
 <p><strong>Link:</strong> https://killercoda.com</p>
 <p><strong>What it teaches:</strong> free practice scenarios for Linux, Docker, Kubernetes, or Git, in a terminal that runs in your browser. A <strong>scenario</strong> is one small exercise with a goal, like &quot;start this container and check it is running&quot;.</p>
 <p><strong>Why open it:</strong> no setup at all. Use it when your own machine is busy, or when you want to practise without installing anything.</p>
 <p><strong>How to tell free from paid on the site:</strong> the site lists some scenarios as free and others as paid. Look for the word &quot;free&quot; on the scenario itself before you start. The free offering can change — check the site. If a scenario asks you to sign in or pay, it is not a free one. Pick another.</p>
+<p><strong>Best for:</strong> practising with zero setup, in a terminal that runs in your browser.</p>
+<p><strong>What it gets wrong or skips:</strong> free sessions last one hour, and only one scenario at a time — the environment is then deleted, so never keep work there. The exam courses (CKA, CKAD) are paid, not free. Checked November 2026: the free membership covers all free scenarios except Courses; the paid PLUS membership raises sessions to 4 hours and allows 3 scenarios at once.</p>
+<p><strong>Use it instead of your own machine when:</strong> your machine is busy or a lab broke it. Use your own machine instead when you want your work to still be there tomorrow.</p>
 <h2>Paid, when you are ready</h2>
 <p>Pay only when you know what you need, and only for the one topic you are stuck on. A paid course does not finish itself — if you cannot finish free work, an expensive course will not finish it for you.</p>
 <h3>KodeKloud — hands-on labs inside the browser, especially for Kubernetes</h3>
@@ -101,7 +128,10 @@
 <p><strong>What it teaches:</strong> hands-on labs inside the browser, especially for Kubernetes. &quot;Hands-on labs&quot; means you practise on real lab machines in the browser, instead of only watching videos.</p>
 <p><strong>Why open it:</strong> you practise on real lab machines instead of only watching videos. Watching is not doing — this site makes you do.</p>
 <p><strong>When to open it:</strong> when you want guided Kubernetes practice and the free tutorials are not enough.</p>
-<p><strong>Price:</strong> earlier research priced it around ₹1,300/month — unverified here. Check the site before paying. That figure is from October 2026 research, so it may have changed. Look for what the price includes: labs, videos, or both.</p>
+<p><strong>Price:</strong> checked late November 2026 from two review sites: Standard is $35 a month if you pay month to month, or $15 a month if you pay for a full year at once. The old ₹1,300/month figure from October 2026 research no longer matches — check the site&#x27;s own pricing page before paying. Look for what the price includes: labs, videos, or both. November 2026 checks also found no free plan listed on the site — do not count on a free tier; check the site.</p>
+<p><strong>Best for:</strong> guided Kubernetes labs in the browser, with exam preparation built in.</p>
+<p><strong>What it gets wrong or skips:</strong> it is a subscription — stop paying and you lose access to everything, including your progress. The labs teach the tool, not your kit&#x27;s projects — you still have to do the portfolio work yourself.</p>
+<p><strong>Use it instead of Udemy when:</strong> you want labs, not just videos. Use Udemy instead when you want to pay once for one course and keep it.</p>
 <h3>Udemy — one cheap course on one topic, during a sale</h3>
 <p><strong>Link:</strong> https://udemy.com</p>
 <p><strong>What it teaches:</strong> one course on one topic — for example, Docker for beginners. You pay once per course and keep it.</p>
@@ -110,11 +140,17 @@
 <p><strong>Price:</strong> earlier research found courses around ₹449–₹3,499 — unverified here. That range is very wide, so it is not a useful number by itself. Check the site before paying.</p>
 <p><strong>How to pick a good course (because quality varies by instructor):</strong></p>
 <ol><li>Check the rating. Look for 4.5 stars or higher, with many ratings (hundreds, not five). A high rating from five people means little.</li><li>Check the last-updated date. Look for a course updated within the last year. A course updated three years ago may teach old steps that no longer work.</li><li>Read a few recent reviews. Look for reviews that say &quot;I finished it&quot; and &quot;the steps worked&quot;. Ignore reviews that only say &quot;great course&quot;.</li><li>Check the course length and the number of exercises. A course with exercises beats a course with only videos.</li></ol>
+<p><strong>Best for:</strong> one cheap course on the one topic you are stuck on, bought during a sale.</p>
+<p><strong>What it gets wrong or skips:</strong> quality varies by instructor, and the platform does not check that the steps still work — a course updated three years ago can teach commands that fail today. That is why the rating and last-updated checks above matter.</p>
+<p><strong>Use it instead of KodeKloud when:</strong> you want to pay once and keep the course. Use KodeKloud instead when you want hands-on labs, not just videos.</p>
 <h3>HashiCorp&#x27;s own Terraform tutorials — free, from the makers of Terraform</h3>
 <p><strong>Link:</strong> https://developer.hashicorp.com/terraform/tutorials</p>
 <p><strong>What they teach:</strong> Terraform, step by step, written by the people who make Terraform.</p>
 <p><strong>Why open them:</strong> free, written by the makers, and they match the current version.</p>
 <p><strong>When to open them:</strong> when you reach Terraform, before any paid Terraform course. Open the &quot;Get Started&quot; collection on the site and follow it in order — that collection is the first tutorial series for beginners.</p>
+<p><strong>Best for:</strong> Terraform from the makers, in order, starting with &quot;Get Started&quot;.</p>
+<p><strong>What it gets wrong or skips:</strong> some tutorials create real cloud resources — read what a tutorial will create before you run it, and check whether it costs anything. They also teach Terraform&#x27;s way, not the kit&#x27;s local practice setup.</p>
+<p><strong>Use them instead of a paid Terraform course when:</strong> you are starting Terraform. Use the kit&#x27;s own Terraform step first for the order, then these for depth.</p>
 <h2>Free learning for the data tier (Phase 1)</h2>
 <p>These are the toolmakers&#x27; own docs. Start with the lab in this kit first, then open the docs when you want the full story. Each one says which page to start on — do not open the docs&#x27; front page and wander.</p>
 <h3>Apache Kafka docs — topics, producers, consumers, MirrorMaker 2</h3>
@@ -122,34 +158,55 @@
 <p><strong>What it teaches:</strong> the full story of Kafka: topics (named lines of messages), producers (senders), consumers (readers), and MirrorMaker 2 (the tool that copies a topic from one cluster to another).</p>
 <p><strong>Why open it:</strong> free, written by the people who make Kafka.</p>
 <p><strong>When to open it:</strong> when you finish the Kafka lab and want to understand it properly. Start on the documentation&#x27;s front page and use its table of contents to find &quot;topics&quot; first — that is the idea everything else builds on.</p>
+<p><strong>Best for:</strong> the full story of topics, producers, consumers, and MirrorMaker 2.</p>
+<p><strong>What it gets wrong or skips:</strong> written for people running real clusters — the kit&#x27;s one-broker lab is a toy next to it, so do not expect the docs&#x27; examples to match the lab step by step.</p>
+<p><strong>Use it instead of the kit lab when:</strong> you want to know what production does differently. Use the kit lab instead when you want something that runs on your machine in minutes.</p>
 <h3>PostgreSQL docs — replication, WAL, failover</h3>
 <p><strong>Link:</strong> https://postgresql.org/docs</p>
 <p><strong>What it teaches:</strong> the full story of PostgreSQL, including replication (keeping a second copy up to date), WAL (the Write-Ahead Log — the primary&#x27;s diary of every change), and failover (switching to the standby when the main database dies).</p>
 <p><strong>Why open it:</strong> free, and it is the standard PostgreSQL book.</p>
 <p><strong>When to open it:</strong> when you finish the PostgreSQL lab and want to understand replication, WAL, and failover properly. Start with the chapter called <strong>&quot;High Availability&quot;</strong> — that is the one to read. It covers the failover ideas in one place.</p>
+<p><strong>Best for:</strong> replication, WAL, and failover explained properly.</p>
+<p><strong>What it gets wrong or skips:</strong> the &quot;High Availability&quot; chapter is long and assumes you already know PostgreSQL basics — read it after the lab, not before.</p>
+<p><strong>Use it instead of the Patroni docs when:</strong> you want to understand what the database itself does. Use the Patroni docs instead when you want to understand who decides the failover.</p>
 <h3>Patroni docs — leader election and automatic failover</h3>
 <p><strong>Link:</strong> https://patroni.readthedocs.io</p>
 <p><strong>What it teaches:</strong> how Patroni works: leader election (how the watchers agree on which standby becomes the new leader) and automatic failover (promoting the standby by itself, within seconds).</p>
 <p><strong>Why open it:</strong> free, written by the people who make Patroni.</p>
 <p><strong>When to open it:</strong> when you finish the Patroni part and want to understand it properly. Start with the front page&#x27;s introduction, then the section on how Patroni decides on a leader.</p>
+<p><strong>Best for:</strong> how automatic failover decides on a leader.</p>
+<p><strong>What it gets wrong or skips:</strong> the docs describe real clusters with three watchers; the kit&#x27;s demo runs two nodes with one watcher, so do not copy the kit&#x27;s setup into real work.</p>
+<p><strong>Use it instead of the PostgreSQL docs when:</strong> your question is &quot;who decides?&quot; Use the PostgreSQL docs instead when your question is &quot;what does the database do?&quot;</p>
 <h3>Redis docs — the full list of commands</h3>
 <p><strong>Link:</strong> https://redis.io/docs</p>
 <p><strong>What it teaches:</strong> every Redis command, each with an example. The commands you used in the lab — <code>SET</code>, <code>GET</code>, <code>SETEX</code>, <code>TTL</code>, <code>INCR</code>, <code>INFO</code> — are all there, with more you have not met yet.</p>
 <p><strong>Why open it:</strong> free, and every command has an example. When you forget what a command does, this is the place to look.</p>
 <p><strong>When to open it:</strong> when you finish the Redis lab and want the full list. Use the search box on the site and type the command name — for example <code>SETEX</code> — to jump straight to it.</p>
+<p><strong>Best for:</strong> one command at a time, each with an example.</p>
+<p><strong>What it gets wrong or skips:</strong> it lists commands — it never teaches you when to use Redis at all, or how the kit&#x27;s two-store lab maps to a real setup.</p>
+<p><strong>Use it instead of guessing a command&#x27;s options when:</strong> you forget what a command does. Use the kit lab instead when you want to see two stores copy each other.</p>
 <h3>Moto docs — the S3 stand-in and the <code>aws</code> tool</h3>
 <p><strong>Link:</strong> https://docs.getmoto.org</p>
 <p><strong>What it teaches:</strong> how Moto works: the pretend object store that acts like the real S3 store, and the <code>aws</code> tool you use to talk to it.</p>
 <p><strong>Why open it:</strong> free, written by the people who make Moto.</p>
 <p><strong>When to open it:</strong> when you finish the object-store lab and want to understand the S3 stand-in and the <code>aws</code> tool. Start with the front page&#x27;s introduction, then the section on S3.</p>
+<p><strong>Best for:</strong> what the pretend store can and cannot do.</p>
+<p><strong>What it gets wrong or skips:</strong> Moto copies the S3 interface, not the real service — a command that works against Moto can still fail against real S3, usually because of a feature Moto does not copy. The kit&#x27;s lab also stops the store and loses the files; the Moto docs will not warn you about that, the kit lab does.</p>
+<p><strong>Use it instead of guessing how the <code>aws</code> tool talks to Moto when:</strong> you want the exact behaviour. Use the kit lab instead for the actual steps.</p>
 <h3>NGINX docs — upstreams, proxy settings, health checks</h3>
 <p><strong>Link:</strong> https://nginx.org/en/docs</p>
 <p><strong>What it teaches:</strong> how NGINX works as a load balancer: upstreams (the list of backends behind the balancer), proxy settings (how the balancer passes requests on), and health checks (how the balancer knows a backend is dead).</p>
 <p><strong>Why open it:</strong> free, and it matches the current version.</p>
 <p><strong>When to open it:</strong> when you finish the load-balancer lab and want to understand it properly. Start with the front page and look for the load-balancing guide in the table of contents.</p>
+<p><strong>Best for:</strong> the exact proxy settings and the load-balancing guide.</p>
+<p><strong>What it gets wrong or skips:</strong> the guide assumes you know what an upstream is — read the kit lab first, then the docs. One honest correction: the kit lab&#x27;s line &quot;NGINX skips a dead backend by itself&quot; is simplified — the docs&#x27; guide shows it only happens after a failed request, and only with the right settings. Read that guide before you trust the shortcut.</p>
+<p><strong>Use it instead of the kit lab when:</strong> you need the exact setting name. Use the kit lab instead when you want the working example first.</p>
+<h2>Go here when a kit lab breaks</h2>
+<p>The list above is organised by topic. These four pointers are organised by the exact break, tied to the kit&#x27;s own labs. Try the pointer, then come back to the lab.</p>
+<ul><li><strong>Kafka lab, Step 6: the mirror shows nothing after 30 seconds.</strong> → Kafka docs, MirrorMaker 2. Mirroring copies messages with a delay — a message sent seconds ago may simply not have arrived yet. Wait before you conclude the mirror is broken, then check the mirror&#x27;s own error lines.</li><li><strong>PostgreSQL lab, failover part: the standby will not promote, or the read-only check confuses you.</strong> → PostgreSQL docs, the &quot;High Availability&quot; chapter, for what promotion does; Patroni docs for how the automatic decision is made.</li><li><strong>Redis lab: you see NOAUTH.</strong> → Redis docs, the <code>AUTH</code> command page. A password is only asked for when one was set. The kit&#x27;s Redis has no password — so if you see NOAUTH, you are talking to a different Redis, not the kit&#x27;s. The error decoder says the same; the docs prove it.</li><li><strong>Kubernetes lab: a pod keeps crashing.</strong> → Killercoda, a free Kubernetes scenario. Practise <code>kubectl logs</code> and <code>kubectl describe pod</code> there, where a broken pod costs nothing — then bring the fix back to your kind cluster.</li></ul>
 <h2>Which one do I open first for MY problem?</h2>
 <p>The list above is organised by topic. But a beginner usually has a specific stuck point, not a topic. Use this table to pick.</p>
-<ul><li><strong>&quot;I don&#x27;t know what to learn next.&quot;</strong> → Open roadmap.sh/devops. Find where you are on the map. The next stop is your answer.</li><li><strong>&quot;I read the guide twice and it still doesn&#x27;t make sense.&quot;</strong> → Open TechWorld with Nana on YouTube. Find the beginner video for your topic. Watch it slowly.</li><li><strong>&quot;I want to practise Git branching without breaking my real files.&quot;</strong> → Open Learn Git Branching (learngitbranching.js.org). Mistakes cost nothing there.</li><li><strong>&quot;My container starts and stops at once.&quot;</strong> → Do not open a site first. Open the cheat sheets lesson (<code>phase2/cheat-sheets.md</code>), Docker section, and the interview pack (<code>phase2/interview-pack.md</code>), question 7. Then, if you want the full story, open Docker&#x27;s getting-started guide.</li><li><strong>&quot;My pipeline failed and I don&#x27;t know why.&quot;</strong> → Open the failed run in the Actions tab, read the first error line, then open the interview pack, question 16. The error line names the one thing to fix.</li><li><strong>&quot;I want to understand Terraform before I install it.&quot;</strong> → Open HashiCorp&#x27;s Terraform tutorials, &quot;Get Started&quot; collection.</li><li><strong>&quot;I want to practise Kubernetes but my machine is busy.&quot;</strong> → Open Killercoda. Pick a free scenario for Kubernetes.</li><li><strong>&quot;I finished a lab and want the full story.&quot;</strong> → Open that tool&#x27;s official docs from the data-tier list above (Kafka, PostgreSQL, Patroni, Redis, Moto, NGINX). Start on the chapter named in that section.</li><li><strong>&quot;I am stuck on one topic and free guides are not enough.&quot;</strong> → That is the only time to consider paying. Open Udemy for one course on that one topic, during a sale, after checking the rating and the last-updated date. Or open KodeKloud for Kubernetes labs. Check the site before paying.</li></ul>
+<ul><li><strong>&quot;I don&#x27;t know what to learn next.&quot;</strong> → Open roadmap.sh/devops. Find where you are on the map. The next stop is your answer.</li><li><strong>&quot;I read the guide twice and it still doesn&#x27;t make sense.&quot;</strong> → Open TechWorld with Nana on YouTube. Find the beginner video for your topic. Watch it slowly.</li><li><strong>&quot;I want to practise Git branching without breaking my real files.&quot;</strong> → Open Learn Git Branching (learngitbranching.js.org). Mistakes cost nothing there.</li><li><strong>&quot;My container starts and stops at once.&quot;</strong> → Do not open a site first. Open the cheat sheets lesson (<a href="/lessons/p2-cheat-sheets.html">phase2/cheat-sheets.md</a>), Docker section, and the interview pack (<a href="/lessons/p2-interview.html">phase2/interview-pack.md</a>), question 7. Then, if you want the full story, open Docker&#x27;s getting-started guide.</li><li><strong>&quot;My pipeline failed and I don&#x27;t know why.&quot;</strong> → Open the failed run in the Actions tab, read the first error line, then open the interview pack, question 16. The error line names the one thing to fix.</li><li><strong>&quot;I want to understand Terraform before I install it.&quot;</strong> → Open HashiCorp&#x27;s Terraform tutorials, &quot;Get Started&quot; collection.</li><li><strong>&quot;I want to practise Kubernetes but my machine is busy.&quot;</strong> → Open Killercoda. Pick a free scenario for Kubernetes.</li><li><strong>&quot;I finished a lab and want the full story.&quot;</strong> → Open that tool&#x27;s official docs from the data-tier list above (Kafka, PostgreSQL, Patroni, Redis, Moto, NGINX). Start on the chapter named in that section.</li><li><strong>&quot;I am stuck on one topic and free guides are not enough.&quot;</strong> → That is the only time to consider paying. Open Udemy for one course on that one topic, during a sale, after checking the rating and the last-updated date. Or open KodeKloud for Kubernetes labs. Check the site before paying.</li></ul>
 <h2>What NOT to buy first</h2>
 <h3>A big bootcamp before you have finished the free work</h3>
 <p>A <strong>bootcamp</strong> is a big, expensive, intensive course — usually costing tens of thousands of rupees — that promises to teach you everything in a few weeks or months.</p>
