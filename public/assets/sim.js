@@ -1063,7 +1063,7 @@
     // ---------- docker ----------
     function dockerCmd(args) {
       if (args[0] === 'compose') return composeCmd(args.slice(1));
-      if (args[0] === '--version' || args[0] === 'version') return okOut(['Docker version 26.1.3, build 26.1.3-0ubuntu1']);
+      if (args[0] === '--version' || args[0] === 'version') return okOut(['Docker version 27.5.1, build 9f9e405']);
       if (args[0] === '--help' || args[0] === '-h' || args[0] === 'help') return okOut(dockerHelpText());
       if (args[0] === 'run') return dockerRunCmd(args.slice(1));
       if (args[0] === 'stop') return dockerStopCmd(args.slice(1));
