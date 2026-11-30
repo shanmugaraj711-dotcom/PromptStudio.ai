@@ -1,0 +1,22 @@
+{
+  "pr": 128,
+  "title": "DevOps homepage: sticky bar shows buyer plan, not prices",
+  "branch": "devops-homepage-sticky-plan",
+  "commit": "90cdc60055b57cd3bfe7b6fc41b1eca5d36339fd",
+  "verdict": "PASS",
+  "checked_at": "2026-11-30T23:24-23:31+05:30",
+  "preview_url": "https://prompt-studio-ai-git-devops-homepage-sti-81e84c-prompt-studioai.vercel.app/",
+  "checks": {
+    "regen": "exit 0, index.html 59421 B md5 0144617c24da2971e1a8c315f76bee34; style.css 4aa586ab; devops-app.js a5e092b2; genz.css unchanged",
+    "tests": "test_sims.js 896 passed 0 failed; test_engine_extensions.js 168 passed 0 failed; test_sticky_bar.js ALL STICKY BAR CHECKS PASSED (8 states, real devops-app.js in vm sandbox)",
+    "banned_words": "0 hits (CTS/cheque/NPCI/bank/CCH/HYD/CHN/FTS/MPLS)",
+    "lessons_sims": "lessons 18/18 byte-identical to PR124 baseline; sims 0 differ 0 deleted; sim.js SHA 69fc16df4e6e39560dfea7d4558c7dc20e3d80ed identical to live",
+    "preview_browser": "7/7 checks PASS, anonymous state (visitor prices unchanged, soft cards, sign-in modal, lesson + sim load)"
+  },
+  "caveats": [
+    "signed-in buyer state NOT browser-verified on preview (needs owner phone Tap Yes; preview host not in Firebase authorized domains) — vm harness is the pre-merge proof; owner phone check on live is the real test",
+    "phone-width (390px) fit is an estimate, not a screenshot — owner checks on his phone",
+    "no DevTools console inspection",
+    "price-cards disclaimer footnote still very light grey (known, unfixed)"
+  ]
+}
