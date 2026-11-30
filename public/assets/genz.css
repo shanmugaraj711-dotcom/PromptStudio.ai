@@ -79,6 +79,24 @@ code { background: var(--lav); border: 1px solid #d5c8ff; color: var(--ink); bor
 .callout, .simnote, .tryit, .mapbox, .flow-node, .auth-box, .lock-screen, .pager a, .faq details {
   border: 2px solid var(--ink) !important; border-radius: var(--r) !important; box-shadow: var(--pop);
 }
+
+/* ---------- landing soft cards (2026-11-30 phone-UI fix, follow-up to PR #126) ----------
+   The Gen Z skin above paints every card heavy (2px ink border + hard
+   offset shadow). On the landing page that reads as tough and scary for a
+   beginner, so the homepage cards use the same soft system as the PR #126
+   roadmap cards: 1px #E2E8F0 border + soft shadow. Scoped to
+   body[data-page="landing"] so lesson and sim pages keep their Gen Z look.
+   .auth-box (sign-in) is deliberately NOT softened here. */
+body[data-page="landing"] .card,
+body[data-page="landing"] .simcard,
+body[data-page="landing"] .rail-step,
+body[data-page="landing"] details.curriculum,
+body[data-page="landing"] .faq details {
+  border: 1px solid #E2E8F0 !important; border-radius: 14px !important; box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+}
+body[data-page="landing"] .simcard:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+}
 .simcard, .rail-step, .pager a, .buycard { transition: transform .15s ease, box-shadow .15s ease; }
 .simcard:hover, .buycard:hover, .pager a:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
 .simcard h3, .buycard h3 { font-family: var(--display); font-size: 19px; margin-top: 10px; }
