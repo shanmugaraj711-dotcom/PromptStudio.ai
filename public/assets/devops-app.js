@@ -255,6 +255,21 @@
         stickyGo.hidden = true;
       }
     }
+    /* Sticky price bar: keep it hidden until the reader has scrolled
+       past the free section — prices should never appear before they
+       have tried anything free. Shown once the end of #free-sims is
+       on screen (on a tall screen it is already visible, so the bar
+       shows at once). */
+    var stickyBar = document.querySelector('.stickybar');
+    var freeSection = document.getElementById('free-sims');
+    if (stickyBar && freeSection) {
+      var showSticky = function () {
+        var past = freeSection.getBoundingClientRect().bottom < window.innerHeight;
+        stickyBar.classList.toggle('show', past);
+      };
+      window.addEventListener('scroll', showSticky, { passive: true });
+      showSticky();
+    }
   }
 
   function applyLesson() {

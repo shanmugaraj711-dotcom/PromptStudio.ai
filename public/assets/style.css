@@ -3,7 +3,7 @@
    assets: inline SVG only, no raster images, no external fonts. */
 :root {
   --ink: #14161a;
-  --canvas: #fafafa;
+  --canvas: #F8FAFC;
   --card: #ffffff;
   --body: #242933;
   --muted: #525866;
@@ -193,7 +193,8 @@ details.curriculum .cbody-inner { overflow: hidden; min-height: 0; }
 .pill.sim { background: #eef4ff; color: var(--blue); }
 
 /* sticky bottom bar (landing only) */
-.stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 64px; padding: 8px 16px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--hair); display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 64px; padding: 8px 16px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--hair); display: flex; gap: 12px; align-items: center; justify-content: space-between; transform: translateY(110%); transition: transform .25s ease; }
+.stickybar.show { transform: none; }
 .stickybar .sb-prices { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.35; white-space: nowrap; }
 .stickybar .sb-prices small { display: block; font-size: 11px; font-weight: 400; color: #667085; }
 .stickybar .btn { height: 44px; min-height: 44px; padding: 0 16px; font-size: 13px; flex-shrink: 0; }
@@ -390,26 +391,44 @@ footer.site b { color: var(--ink); }
    .rail-step, .simdeck, .buygrid) are reused unchanged. --- */
 .term-note { color: var(--muted); font-size: 13px; margin: 0; }
 .hero .cta + .cta { margin-top: 0; }
-.story-box { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 18px; margin: 0 0 14px; }
+.story-box { background: var(--card); border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 18px; margin: 0 0 14px; }
 .story-box:last-child { margin-bottom: 0; }
 .story-tag { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
 .story-box p { margin: 0; font-size: 17px; line-height: 1.5; }
 .buckets { margin-top: 20px; }
 .buckets p { margin: 0 0 10px; }
-.pathbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mint); border: 2px solid var(--ink); border-radius: 18px; padding: 12px 14px; margin: 0 0 18px; font-size: 13px; font-weight: 700; }
+.pathbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mint); border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 12px 14px; margin: 0 0 18px; font-size: 13px; font-weight: 700; }
 .pathbar-title { width: 100%; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; }
-.roadmap-step { display: flex; gap: 12px; margin-bottom: 18px; }
+/* Roadmap — soft guided-path cards (2026-11-30 phone-UI fix): one calm
+   indigo, 1px soft borders, no heavy black offset shadows. A thin
+   vertical line runs down the left gutter with one indigo dot per step,
+   so the 10 steps read as a single path. Badges never wrap. */
+.roadmap-steps { position: relative; margin-top: 20px; }
+.roadmap-steps::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 24px; width: 2px; background: #CBD5E1; }
+.roadmap-step { position: relative; background: var(--card); border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 16px; margin: 0 0 14px 32px; }
 .roadmap-step:last-child { margin-bottom: 0; }
-.rm-num { flex: 0 0 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; background: var(--amber); font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.rm-body h3 { margin: 2px 0 4px; font-size: 17px; line-height: 1.35; }
-.rm-body p { margin: 0 0 6px; }
-.rm-phase { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.roadmap-step::before { content: ""; position: absolute; left: -26px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: #4F46E5; border: 2px solid #fff; box-shadow: 0 0 0 1px #CBD5E1; }
+.rm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rm-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; padding: 3px 8px; border-radius: 999px; }
+.rm-badge.rm-step { background: #EEF2FF; color: #4F46E5; }
+.rm-badge.rm-free { background: #ECFDF5; color: #059669; }
+.rm-badge.rm-phase1 { background: #EEF2FF; color: #4F46E5; }
+.rm-badge.rm-phase2 { background: #F1F5F9; color: #475569; }
+.rm-body h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; color: #0F172A; }
+.rm-body p { margin: 0 0 6px; font-size: 14px; color: #475569; }
+.rm-btn { display: block; width: 100%; margin-top: 12px; }
+.btn.indigo { background: #4F46E5; border-color: #4F46E5; }
+.btn.indigo:active { background: #4338CA; }
 .freelist { margin: 0 0 20px; }
 .freelink { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 2px dashed var(--hair); }
 .freelink .go { white-space: nowrap; font-weight: 700; color: var(--blue); }
-details.topic { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; margin-bottom: 12px; }
-details.topic > summary { cursor: pointer; font-weight: 700; font-size: 16px; line-height: 1.4; }
-details.topic > summary .ptag { margin-left: 6px; }
+details.topic { background: var(--card); border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 16px; margin-bottom: 12px; }
+details.topic > summary { cursor: pointer; font-weight: 700; font-size: 16px; line-height: 1.4; list-style: none; }
+details.topic > summary::-webkit-details-marker { display: none; }
+details.topic > summary::marker { content: ""; }
+.topic-badges { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.topic-title { display: block; font-size: 18px; line-height: 1.35; color: #0F172A; }
+.topic-analogy { display: block; font-size: 14px; font-weight: 400; line-height: 1.45; color: #475569; margin-top: 2px; }
 details.topic p { margin: 10px 0 0; }
 details.show-more { margin-top: 10px; }
 details.show-more > summary { cursor: pointer; font-weight: 700; color: var(--blue); }
