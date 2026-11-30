@@ -384,6 +384,41 @@ footer.site b { color: var(--ink); }
   .ht-cursor { animation: none; opacity: 1; }
 }
 
+/* --- Homepage redesign (devops-homepage-redesign): story boxes, roadmap,
+   topic dropdowns, free-practice list, lab peek, FAQ. New classes only;
+   existing live classes (.section, .wrap, .lead, .cards, .card, .rail,
+   .rail-step, .simdeck, .buygrid) are reused unchanged. --- */
+.term-note { color: var(--muted); font-size: 13px; margin: 0; }
+.hero .cta + .cta { margin-top: 0; }
+.story-box { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 18px; margin: 0 0 14px; }
+.story-box:last-child { margin-bottom: 0; }
+.story-tag { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+.story-box p { margin: 0; font-size: 17px; line-height: 1.5; }
+.buckets { margin-top: 20px; }
+.buckets p { margin: 0 0 10px; }
+.pathbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mint); border: 2px solid var(--ink); border-radius: 18px; padding: 12px 14px; margin: 0 0 18px; font-size: 13px; font-weight: 700; }
+.pathbar-title { width: 100%; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; }
+.roadmap-step { display: flex; gap: 12px; margin-bottom: 18px; }
+.roadmap-step:last-child { margin-bottom: 0; }
+.rm-num { flex: 0 0 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; background: var(--amber); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.rm-body h3 { margin: 2px 0 4px; font-size: 17px; line-height: 1.35; }
+.rm-body p { margin: 0 0 6px; }
+.rm-phase { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.freelist { margin: 0 0 20px; }
+.freelink { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 2px dashed var(--hair); }
+.freelink .go { white-space: nowrap; font-weight: 700; color: var(--blue); }
+details.topic { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; margin-bottom: 12px; }
+details.topic > summary { cursor: pointer; font-weight: 700; font-size: 16px; line-height: 1.4; }
+details.topic > summary .ptag { margin-left: 6px; }
+details.topic p { margin: 10px 0 0; }
+details.show-more { margin-top: 10px; }
+details.show-more > summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+.lab-peek { background: var(--ink); color: #f3f4f6; border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 13px; line-height: 1.7; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0 0; }
+.faq details { background: var(--card); padding: 14px 16px; margin-bottom: 12px; }
+.faq details:last-child { margin-bottom: 0; }
+.faq summary { cursor: pointer; font-weight: 700; }
+.faq details p { margin: 8px 0 0; }
+
 /* header sign-in slot */
 .auth-slot { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 .auth-btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--hair); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; font-family: var(--sans); cursor: pointer; white-space: nowrap; }
