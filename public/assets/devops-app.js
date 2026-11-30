@@ -138,6 +138,10 @@
        button for a buyer. */
     document.querySelectorAll('.pay-btn').forEach(function (btn) {
       if (btn.closest('#lock-screen')) return;
+      /* The sticky bar's buy button is fully managed by applyLanding
+         (it hides for ANY owned phase); the generic rule below would
+         un-hide it for a Phase 2-only buyer. Skip it here. */
+      if (btn.id === 'sticky-buy') return;
       var ph = btn.getAttribute('data-phase');
       if (ph === 'bundle') {
         /* The bundle only makes sense when you own neither phase:
@@ -236,19 +240,53 @@
         banner.hidden = true;
       }
     }
-    /* sticky bar: buy button becomes "Continue" when owned.
-       While the sign-in state is unknown, show neither. */
+    /* Sticky bar: text AND button follow what the user owns.
+       Anonymous (or not yet loaded): the static prices text and
+       the Buy Phase 1 button. Owns a phase: the bar shows the
+       plan — owned phases get a ✓ and no price, the other phase
+       keeps its price — and the button becomes "Continue learning".
+       While the sign-in state is unknown, show neither button and
+       leave the anonymous prices text alone — never flash "owned"
+       to a visitor. Sign-in without a reload re-runs this via
+       onAuth -> refreshState -> applyPage, so the swap happens
+       there too. */
     var stickyBuy = document.getElementById('sticky-buy');
     var stickyGo = document.getElementById('sticky-continue');
-    if (stickyBuy && stickyGo) {
+    var stickyAnon = document.getElementById('sticky-anon');
+    var stickyOwned = document.getElementById('sticky-owned');
+    var stickySub = document.getElementById('sticky-sub');
+    var stickyBarEl = document.querySelector('.stickybar');
+    if (stickyBuy && stickyGo && stickyAnon && stickyOwned && stickySub) {
+      var own1 = owns('phase1');
+      var own2 = owns('phase2');
+      var ownedAny = own1 || own2;
+      if (isPending() || !ownedAny) {
+        stickyAnon.hidden = false;
+        stickyOwned.hidden = true;
+        stickySub.hidden = false;
+        if (stickyBarEl) stickyBarEl.setAttribute('aria-label', 'Buy the course');
+      } else {
+        stickyAnon.hidden = true;
+        stickyOwned.hidden = false;
+        stickyOwned.textContent = own1 && own2 ? '✓ Phase 1 · ✓ Phase 2'
+          : own1 ? '✓ Phase 1 · Phase 2 — ' + PHASE_PRICES.phase2
+          : '✓ Phase 2 · Phase 1 — ' + PHASE_PRICES.phase1;
+        /* Nothing left to buy only when both phases are owned. */
+        stickySub.hidden = own1 && own2;
+        if (stickyBarEl) stickyBarEl.setAttribute('aria-label', 'Your plan');
+      }
       if (isPending()) {
         stickyBuy.hidden = true;
         stickyGo.hidden = true;
-      } else if (owns('phase1')) {
+      } else if (ownedAny) {
         stickyBuy.hidden = true;
         var last2 = state && state.progress ? state.progress.lastLesson : null;
         stickyGo.hidden = false;
-        stickyGo.href = last2 ? '/lessons/' + last2 + '.html' : '/lessons/p1-start.html';
+        /* No last lesson yet: start at the first phase owned, not
+           always Phase 1 — a Phase 2-only buyer must not land on
+           a Phase 1 lesson they do not own. */
+        stickyGo.href = last2 ? '/lessons/' + last2 + '.html'
+          : own1 ? '/lessons/p1-start.html' : '/lessons/p2-start.html';
         stickyGo.textContent = 'Continue learning →';
       } else {
         stickyBuy.hidden = false;

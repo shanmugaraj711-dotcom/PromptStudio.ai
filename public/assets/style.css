@@ -536,6 +536,10 @@ body.locked .sim-shell > #lock-screen { margin-top: auto; margin-bottom: auto; }
    hidden=true. Same for the sticky-bar "Continue learning" link. */
 .lock-signin[hidden] { display: none; }
 #sticky-continue[hidden] { display: none; }
+/* The sticky-bar text spans: .sb-prices small is display:block in the
+   author CSS, which beats the browser's built-in [hidden] rule — the
+   same trap as #sticky-continue above. */
+#sticky-anon[hidden], #sticky-owned[hidden], #sticky-sub[hidden] { display: none; }
 
 /* mark-as-done (lesson pages) */
 .mark-done { width: 100%; margin: 20px 0 0; }
