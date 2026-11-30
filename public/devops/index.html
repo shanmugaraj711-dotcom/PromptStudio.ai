@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevOps Kit — Learn by Doing, On Your Own Machine | PromptStudio</title>
-<meta name="description" content="Learn DevOps by doing: practise Kafka, PostgreSQL failover, Redis, Docker and Kubernetes in a safe browser terminal, then run the same commands on your…">
+<title>DevOps Kit — Learn by Doing, In Your Browser and On Your Laptop | PromptStudio</title>
+<meta name="description" content="Learn DevOps by doing real things in your browser and on your own laptop. Plain English, step by step. No knowledge needed before. No cloud bill, ever.">
 <meta name="theme-color" content="#14161b">
 <link rel="canonical" href="https://promptstudioai.in/">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DevOps Kit by PromptStudio">
-<meta property="og:title" content="DevOps Kit — Learn by Doing, On Your Own Machine | PromptStudio">
-<meta property="og:description" content="Learn DevOps by doing: practise Kafka, PostgreSQL failover, Redis, Docker and Kubernetes in a safe browser terminal, then run the same commands on your…">
+<meta property="og:title" content="DevOps Kit — Learn by Doing, In Your Browser and On Your Laptop | PromptStudio">
+<meta property="og:description" content="Learn DevOps by doing real things in your browser and on your own laptop. Plain English, step by step. No knowledge needed before. No cloud bill, ever.">
 <meta property="og:url" content="https://promptstudioai.in/">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -28,69 +28,231 @@
 </header>
 <main id="main" tabindex="-1"><div class="hero">
   <div class="hero-inner">
-    <span class="eyebrow">Learn by doing &bull; On your laptop</span>
-    <h1>Build real backend infrastructure. Zero cloud bill.</h1>
-    <p class="subhead">Run Kafka, PostgreSQL failover, Redis, and multi-service pipelines locally with free Docker tools. Plain English. One idea per step.</p>
-    <a class="btn amber cta" href="#try-sim">Try the Practice Terminal Demo &rarr;</a>
+    <span class="eyebrow">DevOps Kit &middot; Learn by doing</span>
+    <h1>Learn DevOps by doing real things in your browser — and on your own laptop.</h1>
+    <p class="subhead">DevOps is the work of keeping apps running — putting them online, watching them, and fixing them when they break. This kit teaches you that work <b>step by step, in plain English</b>, by practising on your own computer. <b>No knowledge needed before. No cloud bill, ever.</b></p>
+    <a class="btn amber cta" href="/lessons/lesson-0.html">Start free — Lesson 0 &rarr;</a>
+    <a class="btn secondary cta" href="#free-sims">Try a free practice first</a>
     <div class="hero-term" id="hero-term">
       <div class="hero-term-chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">patroni-failover — bash</span></div>
       <div class="hero-term-body" id="hero-term-body"></div>
     </div>
+    <p class="term-note">A tiny taste, right here on this page. The real practice is free too — see below.</p>
     <div class="hero-chips">
-      <span class="chip">18 lessons</span>
-      <span class="chip">20 terminal simulations</span>
-      <span class="chip">No cloud bill</span>
-      <span class="chip">Fake data only</span>
+      <span class="chip">18 lessons total: 2 free + 7 Phase 1 + 9 Phase 2</span>
+      <span class="chip">Practice in your browser</span>
+      <span class="chip">Runs on your own laptop</span>
+      <span class="chip">₹0 to start</span>
     </div>
   </div>
 </div>
 <div class="continue-banner" id="continue-banner" hidden></div>
-<div class="wrap"><section class="lx-promo" aria-labelledby="lxp-h"><span class="eyebrow">New</span><h2 id="lxp-h">Practice on a real Linux server — right in your browser</h2><p>Type real commands on a safe practice server: fix permissions, run a web server, find why an app is down. 12 modules, 124 guided missions, no install, no cloud bill.</p><div class="lx-promo-btns"><a class="btn amber" href="/sims/linux-server-demo.html">Try the free demo →</a><a class="btn secondary" href="/roadmap.html">DevOps A–Z roadmap</a><a class="btn secondary" href="/#plans">Unlock the full lab</a></div></section></div>
-
 <div class="wrap">
   <div class="section">
-    <h2>How learning works</h2>
+    <div class="story-box"><span class="story-tag">The whole kit is one story</span><p>You have an app on your laptop. Let&rsquo;s put it on the internet, keep it running when many people visit, and protect it.</p></div>
+    <div class="story-box"><span class="story-tag">The story in 15 seconds</span><p>Imagine you build a small food-delivery app. First you pack it in a box (Docker), take orders without losing any (Kafka), save customer data (PostgreSQL), make pages load fast (Redis), store food photos (Object Store), and handle 10,000 hungry users at once (Load Balancer).</p></div>
+  </div>
+
+  <div class="section" id="how">
+    <h2>How this works</h2>
+    <p class="lead">Every lesson follows the same three small steps, so you always know what comes next.</p>
     <div class="rail">
-      <div class="rail-step"><span class="rail-num">1</span><b>Read 1 plain-English concept</b><p>Three minutes. One idea per step. No jargon without a simple meaning next to it.</p></div>
-      <div class="rail-step"><span class="rail-num">2</span><b>Run commands on fake data in Docker</b><p>The same commands as the real lab, on your own machine. Nothing real, nothing to leak.</p></div>
-      <div class="rail-step"><span class="rail-num">3</span><b>Break it on purpose &amp; fix it</b><p>Kill the database. Stop a backend. Watch the standby take over — then fix it yourself.</p></div>
+      <div class="rail-step"><span class="rail-num">A</span><b>Read &middot; Read one idea</b><p>One idea at a time, in plain English — every hard word gets a simple meaning next to it.</p></div>
+      <div class="rail-step"><span class="rail-num">B</span><b>Practise &middot; Try it yourself</b><p>Run the same commands as the real lab, in your browser or on your own computer, with fake data. Nothing real, nothing to leak — mistakes are safe here.</p></div>
+      <div class="rail-step"><span class="rail-num">C</span><b>Build &middot; Build it, break it, fix it</b><p>Put the pieces together into a working app. Stop the database on purpose, watch the spare copy take over, then fix it yourself — that is the real job skill.</p></div>
+    </div>
+    <div class="buckets">
+      <p><b>Main Course:</b> 18 lessons + 20 interactive simulations + 35-error decoder.</p>
+      <p><b>Bonus Linux Lab:</b> 12 modules with 124 hands-on practice missions.</p>
+      <p><b>Why 6 topics but 7 lessons in Phase 1?</b> Phase 1 has 6 topics and 7 lessons — the Whole System &amp; On-Call topic holds two lessons: the Phase 1 start guide and the end-to-end lab.</p>
+      <p><b>Why 3 topics but 9 guides in Phase 2?</b> Phase 2 has 3 topics and 9 guides.</p>
     </div>
   </div>
 
-  <div class="section">
-    <h2>What you&rsquo;ll learn</h2>
-    <p class="lead">Two phases. Seven labs in Phase 1, nine guides in Phase 2 — plus two free lessons to start.</p>
-    <div class="skills">
-      <div class="skill skill--data"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h15"/></svg><b>Kafka</b><small>messages in a line</small></div>
-      <div class="skill skill--data"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><b>PostgreSQL + Patroni</b><small>database + standby</small></div>
-      <div class="skill skill--data"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><b>Redis</b><small>fast memory store</small></div>
-      <div class="skill skill--data"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><b>Object Store</b><small>files that mirror</small></div>
-      <div class="skill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M12 6 5 8m7-2 7 2"/><path d="M2.5 13 5 8l2.5 5a2.6 2.6 0 0 1-5 0zM16.5 13 19 8l2.5 5a2.6 2.6 0 0 1-5 0z"/></svg><b>Load Balancer</b><small>one guard, three backends</small></div>
-      <div class="skill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="10" rx="1"/><path d="M7 8V5h10v3M7 13h4"/></svg><b>Docker &amp; K8s</b><small>containers on your machine</small></div>
-      <div class="skill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>Terraform</b><small>infrastructure as code</small></div>
-      <div class="skill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M7 14l3-4 3 2 4-5"/></svg><b>CI/CD &amp; Monitoring</b><small>pipelines that ship</small></div>
+  <div class="section" id="roadmap">
+    <h2>Your roadmap — 10 steps, in order</h2>
+    <p class="lead">One fixed path, so you never have to ask &ldquo;what next?&rdquo;. Start at Step 1 — it is free. Each step below opens its topic, with the same ladder every time: Beginner first. The harder steps stay hidden until you ask for them.</p>
+    <div class="pathbar"><span class="pathbar-title">Your path &middot; You begin at Step 1 of 10</span><span>Start free &middot; Step 1</span><span>Phase 1 &middot; Steps 2&ndash;7 &middot; the data tools</span><span>Phase 2 &middot; Steps 8&ndash;10 &middot; the rest of DevOps</span></div>
+    <div class="roadmap-step"><span class="rm-num">1</span><div class="rm-body"><span class="rm-phase">Step 1 &middot; Free start</span><h3>Start here — Lesson 0, then Docker — the few words you need, and apps packed in neat boxes</h3><p>Lesson 0 is your Linux &amp; Terminal Basics (Your First 15 Minutes): what Linux, a terminal, Docker and a port mean — in plain English. Only then do you run your first Docker box. Nothing to pay, nothing to install yet.</p><a href="#topic-docker">Open Step 1 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">2</span><div class="rm-body"><span class="rm-phase">Step 2 &middot; Phase 1</span><h3>Kafka — messages waiting in a line</h3><p>When one part of an app needs to tell another part something, the message waits in a line instead of getting lost.</p><a href="#topic-kafka">Open Step 2 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">3</span><div class="rm-body"><span class="rm-phase">Step 3 &middot; Phase 1</span><h3>PostgreSQL — where your data lives, with a spare copy</h3><p>The app&rsquo;s memory — names, orders, payments — with a spare copy ready, so nothing is lost if the main one stops.</p><a href="#topic-postgresql">Open Step 3 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">4</span><div class="rm-body"><span class="rm-phase">Step 4 &middot; Phase 1</span><h3>Redis — a super-fast notepad for small things</h3><p>Counts, queues and short-lived notes, kept in fast memory so the app never waits.</p><a href="#topic-redis">Open Step 4 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">5</span><div class="rm-body"><span class="rm-phase">Step 5 &middot; Phase 1</span><h3>Object Store — a big cupboard for files</h3><p>A simple, cheap place for photos, receipts and backups — with a mirror copy in a second cupboard, just in case.</p><a href="#topic-object-store">Open Step 5 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">6</span><div class="rm-body"><span class="rm-phase">Step 6 &middot; Phase 1</span><h3>Load Balancer — one guard who shares visitors fairly</h3><p>A guard at the front door who sends visitors to whichever copy of your site is free, so no door gets crowded.</p><a href="#topic-load-balancer">Open Step 6 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">7</span><div class="rm-body"><span class="rm-phase">Step 7 &middot; Phase 1</span><h3>Whole System &amp; On-Call — everything together, and fixing it live</h3><p>All the Phase 1 pieces joined up. &ldquo;On-call&rdquo; means you are the person who gets the call when something breaks — you practise exactly that, safely.</p><a href="#topic-end-to-end">Open Step 7 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">8</span><div class="rm-body"><span class="rm-phase">Step 8 &middot; Phase 2</span><h3>Kubernetes — a manager for many boxes at once</h3><p>Someone has to watch many boxes at once — restart one that stops, add more when it gets busy. Kubernetes is that manager.</p><a href="#topic-kubernetes">Open Step 8 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">9</span><div class="rm-body"><span class="rm-phase">Step 9 &middot; Phase 2</span><h3>Linux, Git &amp; CI/CD — the everyday basics, from zero</h3><p>Linux is the system most servers run. Git saves your work safely. CI/CD means every save runs a check by itself and tells you pass or fail.</p><a href="#topic-linux-git">Open Step 9 &darr;</a></div></div>
+    <div class="roadmap-step"><span class="rm-num">10</span><div class="rm-body"><span class="rm-phase">Step 10 &middot; Phase 2</span><h3>Career &amp; Proof — interviews, projects, your resume</h3><p>Turn your finished practice into interview answers, small projects, and honest resume lines.</p><a href="#topic-career">Open Step 10 &darr;</a></div></div>
+  </div>
+
+  <div class="section" id="free-sims">
+    <h2>Try 6 Practices Free Right Now</h2>
+    <p class="lead">Everything in this block is free: 5 free terminal simulations + 1 free Linux Server Lab demo (6 free practices total), plus the 2 free starter lessons below to read first. The practices run in your browser — nothing to install, and they work on your phone. You see the real commands and the real answers, but nothing runs a live service, so you cannot break anything.</p>
+    <div class="freelist">
+      <a class="freelink" href="/sims/lesson-0.html"><span><b>Before the Terminal</b> — Your very first steps, gently guided</span><span class="go">Try free &rarr;</span></a>
+      <a class="freelink" href="/sims/kafka.html"><span><b>Kafka — Messages in a Line</b> — Send fake orders and watch them queue up</span><span class="go">Try free &rarr;</span></a>
+      <a class="freelink" href="/sims/error-decoder.html"><span><b>Error Decoder</b> — Practise fixing the errors beginners hit most</span><span class="go">Try free &rarr;</span></a>
+      <a class="freelink" href="/sims/linux-basics.html"><span><b>Linux Basics</b> — The basic commands, one at a time</span><span class="go">Try free &rarr;</span></a>
+      <a class="freelink" href="/sims/git-basics.html"><span><b>Git Basics</b> — Save your work safely, step by step</span><span class="go">Try free &rarr;</span></a>
+      <a class="freelink" href="/sims/linux-server-demo.html"><span><b>Practice Terminal</b> — Type real commands on a safe practice server — 12 modules, 124 hands-on missions</span><span class="go">Try free &rarr;</span></a>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <p class="tagline"><b>Free &middot; Start here</b></p>
+        <h3>Lesson 0 — Linux &amp; Terminal Basics (Your First 15 Minutes)</h3>
+        <p class="tagline">What Linux, a terminal, Docker and a port mean — in plain English. Plus how to set up Docker on your computer and check it works.</p>
+        <a class="btn" href="/lessons/lesson-0.html">Read Lesson 0 &rarr;</a>
+      </div>
+      <div class="card">
+        <p class="tagline"><b>Free &middot; Keep it open</b></p>
+        <h3>The Error Decoder</h3>
+        <p class="tagline">35 errors every beginner hits — &ldquo;permission denied&rdquo;, &ldquo;port already in use&rdquo;, &ldquo;connection refused&rdquo;. For each one: what it means, the one fix, and how to check it worked.</p>
+        <a class="btn" href="/lessons/error-decoder.html">Open the Error Decoder &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="topics">
+    <h2>Every topic, in plain words</h2>
+    <p class="lead">Tap any topic to open it. You see the Beginner step first — the Intermediate and Advanced steps stay tucked away until you are ready for them.</p>
+    <details class="topic" id="topic-docker">
+      <summary><b>Docker &amp; Containers</b> — apps packed in neat boxes <span class="ptag">Step 1 &middot; Free start</span></summary>
+      <p>A container is a box with an app and everything it needs inside. The box runs the same way on any computer — no more &ldquo;it worked on my laptop&rdquo;. Docker is the tool that makes the boxes. Lesson 0 starts here.</p>
+      <p><b>Beginner:</b> Set up Docker, check your computer is ready, and run your first box.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Run a tiny website inside a box — stop it and start it yourself.</p>
+      <p><b>Advanced:</b> Fix a box that starts and then stops, and find out why.</p>
+      </details>
+      <p><a href="/lessons/lesson-0.html">Start with Lesson 0 &rarr;</a> &middot; <a href="/lessons/p2-zero-cost.html">Open the Zero-Cost Lab &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-kafka">
+      <summary><b>Kafka</b> — messages waiting in a line <span class="ptag">Step 2 &middot; Phase 1</span></summary>
+      <p>When one part of an app needs to tell another part something, the message waits in a line instead of getting lost. Kafka is that line.</p>
+      <p><b>Beginner:</b> Send three fake orders into one group of servers, so the messages wait in a line.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Watch the copy tool copy the orders to a second group of servers, as a backup.</p>
+      <p><b>Advanced:</b> Fix a copy that stopped — find the wrong setting, and watch the missing order appear on the second group.</p>
+      </details>
+      <p><a href="/lessons/p1-kafka.html">Open the Kafka lesson &rarr;</a> &middot; <a href="/sims/kafka.html">Try the free practice &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-postgresql">
+      <summary><b>PostgreSQL</b> — where your data lives, with a spare copy <span class="ptag">Step 3 &middot; Phase 1</span></summary>
+      <p>A database is the app&rsquo;s memory — names, orders, payments. PostgreSQL keeps a spare copy ready, so if the main one stops, the spare takes over and nothing is lost.</p>
+      <p><b>Beginner:</b> Run one main database with one spare copy standing by.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Switch over to the spare copy, using the tool that manages the switch for you.</p>
+      <p><b>Advanced:</b> Stop the database on purpose, then bring it back — the same work as a real on-call night.</p>
+      </details>
+      <p><a href="/lessons/p1-postgresql.html">Open the PostgreSQL lesson &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-redis">
+      <summary><b>Redis</b> — a super-fast notepad for small things <span class="ptag">Step 4 &middot; Phase 1</span></summary>
+      <p>Some things an app needs again and again — counts, queues, short-lived notes. Redis keeps them in fast memory, so the app never waits.</p>
+      <p><b>Beginner:</b> Use the fast notepad for counts and for a simple waiting line.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Read data from a read-only copy, so the main one stays free for writing.</p>
+      <p><b>Advanced:</b> Fix a &ldquo;memory full&rdquo; problem — set a tidy-up rule so old notes clear themselves out.</p>
+      </details>
+      <p><a href="/lessons/p1-redis.html">Open the Redis lesson &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-object-store">
+      <summary><b>Object Store</b> — a big cupboard for files <span class="ptag">Step 5 &middot; Phase 1</span></summary>
+      <p>Photos, receipts and backups need a simple, cheap place to sit. An object store is that cupboard — and it can copy everything to a second cupboard, just in case.</p>
+      <p><b>Beginner:</b> Save fake receipts into one file cupboard.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Watch the mirror copy the receipts to a second cupboard by itself.</p>
+      <p><b>Advanced:</b> Fix a mirror that stopped — start it again and count the files on both sides to prove they match.</p>
+      </details>
+      <p><a href="/lessons/p1-object-store.html">Open the Object Store lesson &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-load-balancer">
+      <summary><b>Load Balancer</b> — one guard who shares visitors fairly <span class="ptag">Step 6 &middot; Phase 1</span></summary>
+      <p>If every visitor knocks on one door, that door gets crowded and slow. A load balancer is the guard at the front who sends visitors to whichever of the three doors is free.</p>
+      <p><b>Beginner:</b> Put one guard in front of three copies of a website.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Take one copy down, and check the website stays up for visitors.</p>
+      <p><b>Advanced:</b> Break a copy or a setting on purpose, then fix it like real on-call work.</p>
+      </details>
+      <p><a href="/lessons/p1-load-balancer.html">Open the Load Balancer lesson &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-end-to-end">
+      <summary><b>Whole System &amp; On-Call</b> — everything together, and fixing it live <span class="ptag">Step 7 &middot; Phase 1</span></summary>
+      <p>Real apps are all the pieces joined up. &ldquo;On-call&rdquo; means you are the person who gets the call when something breaks — this topic practises exactly that, safely.</p>
+      <p><b>Beginner:</b> See the whole picture: how data moves, copies itself, and survives a crash.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Follow one fake order all the way: website &rarr; waiting line &rarr; database &rarr; file cupboard.</p>
+      <p><b>Advanced:</b> Break the order path on purpose — stop a worker, and watch the system catch up by itself.</p>
+      </details>
+      <p><a href="/lessons/p1-start.html">Start Phase 1 here &rarr;</a> &middot; <a href="/lessons/p1-end-to-end.html">Open the End-to-End lab &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-kubernetes">
+      <summary><b>Kubernetes</b> — a manager for many boxes at once <span class="ptag">Step 8 &middot; Phase 2</span></summary>
+      <p>When an app runs in many boxes at once, someone has to watch them all — restart a box that stops, add more when it gets busy. Kubernetes is that manager. You practise on a small cluster on your own laptop — a cluster is a team of servers working together as one unit, so your app stays online even if one machine crashes.</p>
+      <p><b>Beginner:</b> Learn the three words that matter — the box, the door to it, and putting a new version out — on a small home cluster.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Grow the app from 1 copy to 3 copies, then swap in a new version.</p>
+      <p><b>Advanced:</b> Fix a box that keeps crashing — track down the one wrong name that caused it.</p>
+      </details>
+      <p><a href="/lessons/p2-kubernetes.html">Open the Kubernetes lesson &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-linux-git">
+      <summary><b>Linux, Git &amp; CI/CD</b> — the everyday basics, from zero <span class="ptag">Step 9 &middot; Phase 2</span></summary>
+      <p>Linux is the system most servers run. Git saves your work safely, like a save button you can undo. CI/CD means: every time you save, a check runs by itself and tells you pass or fail.</p>
+      <p><b>Beginner:</b> Save your work online with Git, and write your first small script — a plain text file with a list of commands that a computer runs automatically from top to bottom.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Make every save run a check by itself, and show pass or fail.</p>
+      <p><b>Advanced:</b> Fix a broken script and a failed check, step by step.</p>
+      </details>
+      <p><a href="/lessons/p2-zero-cost.html">Open the Zero-Cost Lab &rarr;</a> &middot; <a href="/sims/linux-basics.html">Try Linux practice free &rarr;</a> &middot; <a href="/sims/git-basics.html">Try Git practice free &rarr;</a></p>
+    </details>
+    <details class="topic" id="topic-career">
+      <summary><b>Career &amp; Proof</b> — interviews, projects, your resume <span class="ptag">Step 10 &middot; Phase 2</span></summary>
+      <p>Learning is half the job — the other half is proving it. This topic turns your finished practice into interview answers, small projects, and honest resume lines.</p>
+      <p><b>Beginner:</b> Answer real support interview questions in plain words.</p>
+      <details class="show-more"><summary>Show the Intermediate &amp; Advanced steps &#9662;</summary>
+      <p><b>Intermediate:</b> Build three small projects that prove what you can do.</p>
+      <p><b>Advanced:</b> Turn the finished projects into simple, honest resume lines.</p>
+      </details>
+      <p><a href="/lessons/p2-interview.html">Interview Pack &rarr;</a> &middot; <a href="/lessons/p2-portfolio.html">Portfolio Projects &rarr;</a> &middot; <a href="/lessons/p2-resume.html">Resume Bullets &rarr;</a></p>
+    </details>
+  </div>
+
+  <div class="section" id="lab">
+    <h2>A peek inside the Linux Server Lab</h2>
+    <p class="lead">This is the biggest free practice in the kit — a whole practice server, in your browser.</p>
+    <p class="tagline"><b>Free &middot; Practice terminal</b></p>
+    <h3>Type real commands. Nothing can break.</h3>
+    <p>The Practice Terminal gives you a safe server to type on — a server is another computer running 24/7 that holds your app and sends it to users&rsquo; screens, and this one understands the same commands as a real Linux server. It covers 12 modules with 124 hands-on practice missions, one tiny win at a time. A mission is one small step-by-step terminal task inside the Linux Lab, with a clear goal and an instant check.</p>
+    <p>Make a mistake and it just shows you a friendly hint. There is no live service behind it, so there is nothing real to damage.</p>
+    <p><a class="btn amber" href="/sims/linux-server-demo.html">Open the Practice Terminal &rarr;</a></p>
+    <pre class="lab-peek"># a peek — this is what one mission looks like
+$ whoami
+student
+$ ls
+my-app  notes.txt  photos
+$ cd my-app
+# well done — mission complete ✓</pre>
+  </div>
+
+  <div class="section" id="modes">
+    <h2>Two ways to learn — pick yours</h2>
+    <p class="lead">Both ways use the same lessons and the same practice. The only difference is the order.</p>
+    <div class="cards">
+      <div class="card">
+        <p class="tagline"><b>Best if you are new</b></p>
+        <h3>Way 1 — Follow the roadmap</h3>
+        <p class="tagline">Start at Step 1 and go in order: free Lesson 0 first, then Phase 1, then Phase 2. The path is fixed, so you never have to wonder what comes next. This is the way the kit was built to be used.</p>
+        <a class="btn" href="/lessons/lesson-0.html">Start at Step 1 — Lesson 0 &rarr;</a>
+      </div>
+      <div class="card">
+        <p class="tagline"><b>Best if you know some basics</b></p>
+        <h3>Way 2 — Pick one topic, go deep</h3>
+        <p class="tagline">Already comfortable with the basics? Jump straight to the one topic you need — Kafka, Kubernetes, any of the 10 — and climb its ladder from Beginner to Advanced.</p>
+        <a class="btn" href="#topics">Pick a topic above &uarr;</a>
+      </div>
     </div>
   </div>
 </div>
-
-  <div class="section">
-    <h2>Free before you buy</h2>
-    <p class="lead">Free lessons and five free simulations. No payment needed. Start here if you have never touched a terminal.</p>
-    <div class="cards">
-      <div class="card">
-        <h3>Lesson 0 — Before the Terminal</h3>
-        <p class="tagline">What Linux, a terminal, Docker and a port mean — in plain English. Plus how to install Docker and check your machine with one script.</p>
-        <p class="tagline"><b>Docker &amp; Linux · Beginner</b></p>
-        <a class="btn" href="/lessons/lesson-0.html">Read Lesson 0 — free</a>
-      </div>
-      <div class="card">
-        <h3>Error Decoder</h3>
-        <p class="tagline">35 errors beginners hit — permission denied, port already in use, connection refused. Each one: what it means, the one fix, how to check it worked.</p>
-        <p class="tagline"><b>Reference · Error Decoder</b></p>
-        <a class="btn" href="/lessons/error-decoder.html">Open the Error Decoder — free</a>
-      </div>
-    </div>
-  </div>
 
 <div class="simdeck" id="try-sim">
   <div class="wrap">
@@ -121,79 +283,44 @@
   </div>
 </div>
 
-<div class="simdeck">
-  <div class="wrap">
-    <h2 id="plans">Before you buy / After you buy</h2>
-    <p class="lead">No surprises. This is exactly what is free, and what each phase unlocks. After you buy, you download the kit &mdash; your own copy of every lesson and lab file, to run on your own computer. No cloud, no bill.</p>
-    <div class="buygrid">
-      <div class="buycard">
-        <span class="buytag">Before you buy &mdash; Free</span>
-        <div class="buyprice">₹0</div>
-        <ul>
-          <li>Try 5 simulations free — Before the Terminal, Kafka, Error Decoder, Linux and Git</li>
-          <li>See all 18 lesson titles</li>
-          <li>Read Lesson 0, the Error Decoder and the Linux and Git lessons free</li>
-          <li>No payment needed</li>
-        </ul>
-      </div>
-      <div class="buycard">
-        <span class="buytag">After you buy Phase 1 &mdash; ₹399</span>
-        <div class="buyprice">₹399 <small>one-time</small></div>
-        <ul>
-          <li>Lessons 2&ndash;8, full guides</li>
-          <li>All 7 Phase 1 simulations unlocked</li>
-          <li>Phase 1 kit download: 9 lesson files, 6 lab folders (each with its docker-compose.yml), the portfolio folder, kit-doctor.sh and reset.sh</li>
-          <li>Your progress is saved, resume anytime</li>
-        </ul>
-      </div>
-      <div class="buycard">
-        <span class="buytag">After you buy Phase 2 &mdash; ₹799</span>
-        <div class="buyprice">₹799 <small>one-time</small></div>
-        <ul>
-          <li>Lessons 9&ndash;17, full guides</li>
-          <li>Phase 2 does not include Phase 1 — buy Phase 1 separately, or get both together for ₹999.</li>
-          <li>Phase 2 kit download: 9 guide files + changelog &mdash; Linux, Git, Docker, Kubernetes, Terraform, CI/CD, monitoring, portfolio projects, interview pack</li>
-          <li>Your progress is saved, resume anytime</li>
-        </ul>
-      </div>
-      <div class="buycard">
-        <span class="buytag">Best value &mdash; Both phases &mdash; ₹999</span>
-        <div class="buyprice">₹999 <small>one-time</small></div>
-        <ul>
-          <li>Both phases together — save ₹199 vs ₹1,198</li>
-          <li>All 18 lessons, all 18 simulations unlocked</li>
-          <li>Both kit downloads: Phase 1 + Phase 2</li>
-          <li>Your progress is saved, resume anytime</li>
-        </ul>
-      </div>
-    </div>
-    <p class="buy-note">Simulations are practice versions &mdash; real commands and real outputs, but no live service runs. The kit gives you the full lessons and lab files to run on your own computer.</p>
-    <p class="buy-note">If you get stuck: 1. Run <code>bash kit-doctor.sh</code> in the Phase 1 folder &mdash; it checks Docker, ports, disk and memory. 2. Look the exact error line up in the Error Decoder. 3. Email support@promptstudioai.in &mdash; we reply within 24 hours.</p>
-  </div>
-</div>
-
 <div class="wrap">
+  <div class="section" id="faq">
+    <h2>New to all this? Fair questions</h2>
+    <p class="lead">The worries every beginner has — answered straight.</p>
+    <div class="faq">
+      <details><summary>Do I need to know coding first?</summary><p>No. You do not need any coding to start. Lesson 0 explains the few words you need in plain English, and the practice guides you one small step at a time.</p></details>
+      <details><summary>Do I need to install anything?</summary><p>Not to start — no. The free practice runs in your browser and works on your phone too, so you can begin right now with nothing to set up. Later, when you reach the Docker lessons on your own laptop, you will install Docker then — Lesson 0 walks you through it step by step, and only at that point.</p></details>
+      <details><summary>Can I learn at my own pace?</summary><p>Yes. There is no class and no deadline. You learn one short lesson at a time, in the roadmap order, whenever you have a few quiet minutes.</p></details>
+      <details><summary>What if I make a mistake or get stuck?</summary><p>Mistakes are safe here — the practice uses fake data, so nothing real can break. If an error message confuses you, the free Error Decoder explains 35 common errors in plain words: what each one means and the one fix. Still stuck after 15 minutes? Email <a href="mailto:support@promptstudioai.in">support@promptstudioai.in</a> — we reply within 24 hours.</p></details>
+      <details><summary>How much does it cost?</summary><p>Starting is free — Lesson 0, the Error Decoder and 6 free practices (5 free terminal simulations + 1 free Linux Server Lab demo) cost nothing. If you want the full kit, Phase 1 is ₹399, Phase 2 is ₹799, or both together for ₹999. You pay once and keep it forever — the prices are just below.</p></details>
+    </div>
+  </div>
+
   <div class="section">
-    <h2>Two phases</h2>
-    <p class="lead">Start with free Lesson 0, then Phase 1. If you want Linux, Git and Docker from zero first, do Phase 2 first. Or get both phases together for ₹999 — save ₹199.</p>
+    <h2 id="plans">Prices — pay once, keep it forever</h2>
+    <p class="lead">No subscription. Pay once with UPI or netbanking — no card needed. UPI is instant payment from apps like GPay, PhonePe and Paytm, or straight from your account. Then download your own copy of the lessons and lab files (ready-made practice folders already placed inside your terminal, so you never start from a blank screen), and learn at your own speed. The buttons below open the secure checkout.</p>
     <div class="cards">
       <div class="card">
-        <h3>Phase 1 &mdash; The Data Tier</h3>
-        <p class="tagline">The new tech: how data moves, copies itself, and survives a crash.</p>
+        <span class="microbadge">Start here</span>
+        <h3>Free</h3>
+        <div class="price">₹0</div>
+        <p class="tagline"><b>No payment needed</b></p>
+        <ul>
+          <li>Lesson 0 + Error Decoder</li>
+          <li>5 free terminal simulations + 1 free Linux Server Lab demo (6 free practices total)</li>
+          <li>See every lesson title</li>
+        </ul>
+        <a class="btn" href="/lessons/lesson-0.html">Start free &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="microbadge">Phase 1</span>
+        <h3>Phase 1 — Data Tools</h3>
         <div class="price">₹399 <small>one-time</small></div>
         <span class="microbadge">One-time &bull; No subscription</span>
         <ul>
-          <li>Kafka &mdash; messages in a line, copied to a second cluster</li>
-          <li>PostgreSQL &mdash; main database, standby copy, failover with Patroni</li>
-          <li>Redis &mdash; a fast memory store, with a read-only copy</li>
-          <li>Object store &mdash; file storage that mirrors itself</li>
-          <li>Load balancer &mdash; one guard, three backends</li>
-          <li>Replication and failover, end to end</li>
-          <li>One full end-to-end lab: one fake order, all the way through</li>
-          <li>7 practice simulations with real commands and real outputs — no live service runs</li>
-          <li>Failure drills — kill it, watch it recover, prove no data lost</li>
-          <li>Proof-of-work artefacts for your portfolio</li>
-          <li>Email support — we reply within 24 hours</li>
+          <li>7 full lessons across 6 topics, Beginner &rarr; Advanced</li>
+          <li>All Phase 1 practices unlocked</li>
+          <li>Kit download to run on your laptop</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="phase1" type="button">Buy Phase 1 — ₹399</button>
         <button class="btn owned-download" data-phase="phase1" type="button" hidden>✓ You own this — Download the kit (.zip)</button>
@@ -201,18 +328,14 @@
         <p class="paynote">Pay once with UPI, card or netbanking. Keep it forever.</p>
       </div>
       <div class="card featured">
-        <h3>Phase 2 &mdash; The Rest of DevOps</h3>
-        <p class="tagline">The base skills and the rest of the toolkit, from zero.</p>
+        <span class="microbadge">Phase 2</span>
+        <h3>Phase 2 — Rest of DevOps</h3>
         <div class="price">₹799 <small>one-time</small></div>
         <span class="microbadge">One-time &bull; No subscription</span>
         <ul>
-          <li>Linux, Git, Docker &mdash; the base skills, from zero</li>
-          <li>Kubernetes &mdash; your app on a small local cluster</li>
-          <li>Terraform, CI/CD, monitoring</li>
-          <li>Break-and-fix labs &mdash; learn like on-call work</li>
-          <li>Interview pack, portfolio projects, resume bullets</li>
-          <li>Best sites &mdash; what to pick, and why</li>
-          <li>Email support — we reply within 24 hours</li>
+          <li>9 full guides, from zero</li>
+          <li>Linux, Git, Docker, Kubernetes + more</li>
+          <li>Interview pack &amp; portfolio projects</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="phase2" type="button">Buy Phase 2 — ₹799</button>
         <button class="btn owned-download" data-phase="phase2" type="button" hidden>✓ You own this — Download the kit (.zip)</button>
@@ -220,16 +343,14 @@
         <p class="paynote">Pay once with UPI, card or netbanking. Keep it forever.</p>
       </div>
       <div class="card featured bundle-wide">
-        <h3>Both phases &mdash; the full kit</h3>
-        <p class="tagline">Everything in Phase 1 and Phase 2, together. Save ₹199.</p>
+        <span class="microbadge">Best value &middot; Save ₹199</span>
+        <h3>Both Phases</h3>
         <div class="price">₹999 <small>one-time</small></div>
         <span class="microbadge">One-time &bull; No subscription &bull; Best value</span>
         <ul>
-          <li>All 18 lessons, full guides</li>
-          <li>All 18 practice simulations unlocked</li>
-          <li>Both kit downloads — Phase 1 + Phase 2</li>
-          <li>Your progress is saved, resume anytime</li>
-          <li>Email support — we reply within 24 hours</li>
+          <li>All 18 lessons total: 2 free starter lessons + 7 in Phase 1 + 9 in Phase 2</li>
+          <li>All practices unlocked</li>
+          <li>Both kit downloads</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="bundle" type="button">Buy both phases — ₹999</button>
         <button class="btn owned-download" data-phase="phase1" type="button" hidden>✓ You own this — Download Phase 1 (.zip)</button>
@@ -238,24 +359,8 @@
         <p class="paynote">Pay once with UPI, card or netbanking. Keep it forever.</p>
       </div>
     </div>
-    <p class="paynote">Stuck more than 15 minutes? Email us: <a href="mailto:support@promptstudioai.in">support@promptstudioai.in</a> — we reply within 24 hours.</p>
-  </div>
-
-  <div class="section">
-    <h2>Your level in each topic</h2>
-    <p class="lead">Every topic has its own ladder: Beginner, then Intermediate, then Advanced. Finish a <b>built</b> stage and you can really do the thing — not just read about it.</p>
-    <div class="levels-grid">
-<div class="level-topic"><h3>Kafka</h3><div class="lv"><b>Beginner:</b> Send three fake orders into one cluster so messages wait in a line. (<a href="/lessons/p1-kafka.html">Kafka</a>)</div><div class="lv"><b>Intermediate:</b> Watch the copy tool (MirrorMaker 2) copy orders to a second cluster. (<a href="/lessons/p1-kafka.html">Kafka</a>)</div><div class="lv"><b>Advanced:</b> Fix a stopped mirror — find the bad port, watch the missing order appear on the second cluster. (<a href="/lessons/p1-kafka.html">Kafka</a>)</div></div>
-<div class="level-topic"><h3>PostgreSQL</h3><div class="lv"><b>Beginner:</b> Run a main database with one standby copy. (<a href="/lessons/p1-postgresql.html">PostgreSQL</a>)</div><div class="lv"><b>Intermediate:</b> Switch to the standby copy with the failover tool (Patroni). (<a href="/lessons/p1-postgresql.html">PostgreSQL</a>)</div><div class="lv"><b>Advanced:</b> Kill the database on purpose, bring it back like on-call work. (<a href="/lessons/p1-postgresql.html">PostgreSQL</a>)</div></div>
-<div class="level-topic"><h3>Redis</h3><div class="lv"><b>Beginner:</b> Use a fast memory store for counts and queues. (<a href="/lessons/p1-redis.html">Redis</a>)</div><div class="lv"><b>Intermediate:</b> Test reading data from a read-only copy. (<a href="/lessons/p1-redis.html">Redis</a>)</div><div class="lv"><b>Advanced:</b> Fix Redis out of memory — set a clean-up rule (eviction policy). (<a href="/lessons/p1-redis.html">Redis</a>)</div></div>
-<div class="level-topic"><h3>Object Store</h3><div class="lv"><b>Beginner:</b> Save fake receipts into one file store. (<a href="/lessons/p1-object-store.html">Object Store</a>)</div><div class="lv"><b>Intermediate:</b> Watch a mirror copy receipts to a second store. (<a href="/lessons/p1-object-store.html">Object Store</a>)</div><div class="lv"><b>Advanced:</b> Fix a stopped mirror — start it again, count both sides. (<a href="/lessons/p1-object-store.html">Object Store</a>)</div></div>
-<div class="level-topic"><h3>Load Balancer</h3><div class="lv"><b>Beginner:</b> Put one guard in front of three backends. (<a href="/lessons/p1-load-balancer.html">Load Balancer</a>)</div><div class="lv"><b>Intermediate:</b> Kill one backend, check the site stays up. (<a href="/lessons/p1-load-balancer.html">Load Balancer</a>)</div><div class="lv"><b>Advanced:</b> Break a backend or config on purpose, fix it like on-call work. (<a href="/lessons/p1-load-balancer.html">Load Balancer</a>)</div></div>
-<div class="level-topic"><h3>Docker &amp; Containers</h3><div class="lv"><b>Beginner:</b> Install Docker, check your machine, run your first container. (<a href="/lessons/lesson-0.html">Lesson 0</a>, <a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div><div class="lv"><b>Intermediate:</b> Run a tiny web server in a box, stop and start it. (<a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div><div class="lv"><b>Advanced:</b> Fix a container that starts then stops. (<a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div></div>
-<div class="level-topic"><h3>Kubernetes</h3><div class="lv"><b>Beginner:</b> Learn pods, services, and deploys on a small cluster. (<a href="/lessons/p2-kubernetes.html">Kubernetes</a>)</div><div class="lv"><b>Intermediate:</b> Scale the app 1 to 3 copies and swap its version. (<a href="/lessons/p2-kubernetes.html">Kubernetes</a>)</div><div class="lv"><b>Advanced:</b> Fix a pod stuck crashing — find the wrong database name. (<a href="/lessons/p2-kubernetes.html">Kubernetes</a>)</div></div>
-<div class="level-topic"><h3>Linux, Git &amp; CI/CD</h3><div class="lv"><b>Beginner:</b> Save work online with Git and write a first script. (<a href="/lessons/lesson-0.html">Lesson 0</a>, <a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div><div class="lv"><b>Intermediate:</b> Make saving work run a check by itself, show pass or fail. (<a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div><div class="lv"><b>Advanced:</b> Fix a broken script and a failed check. (<a href="/lessons/p2-zero-cost.html">Zero-Cost Lab</a>)</div></div>
-<div class="level-topic"><h3>Whole System &amp; On-Call</h3><div class="lv"><b>Beginner:</b> See how data moves, copies itself, survives a crash. (<a href="/lessons/p1-start.html">Start Here</a>, <a href="/lessons/p2-start.html">Start Here</a>)</div><div class="lv"><b>Intermediate:</b> Trace one fake order through web, queue, database, file store. (<a href="/lessons/p1-end-to-end.html">End-to-End</a>)</div><div class="lv"><b>Advanced:</b> Break the order pipeline — stop the worker, watch it catch up. (<a href="/lessons/p1-end-to-end.html">End-to-End</a>)</div></div>
-<div class="level-topic"><h3>Career &amp; Proof</h3><div class="lv"><b>Beginner:</b> Answer real support interview questions in plain words. (<a href="/lessons/p2-interview.html">Interview Pack</a>)</div><div class="lv"><b>Intermediate:</b> Build three small portfolio projects as proof. (<a href="/lessons/p2-portfolio.html">Portfolio</a>)</div><div class="lv"><b>Advanced:</b> Turn finished projects into honest, simple resume bullets. (<a href="/lessons/p2-resume.html">Resume Bullets</a>)</div></div>
-    </div>
+    <p class="buy-note">Simulations are practice versions — real commands and real outputs, but no live service runs. The kit gives you the full lessons and lab files to run on your own computer.</p>
+    <p class="buy-note">If you get stuck: 1. Run <code>bash kit-doctor.sh</code> in the Phase 1 folder — it checks Docker, ports, disk and memory. 2. Look the exact error line up in the Error Decoder. 3. Email support@promptstudioai.in — we reply within 24 hours.</p>
   </div>
 
   <div class="section" id="curriculum">
@@ -299,7 +404,7 @@
   </div>
 </div>
 </main>
-<footer class="site"><b>PromptStudio</b> &middot; DevOps Kit &mdash; learn by doing, on your own machine.<br>Every lab uses fake data only &mdash; fake orders, fake names, fake receipts. Nothing real, nothing to leak.<br>Payment failed, or stuck more than 15 minutes? Mail us: <a href="mailto:support@promptstudioai.in">support@promptstudioai.in</a> — we reply within 24 hours.<br><a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/refund.html">Refunds</a></footer>
+<footer class="site"><b>PromptStudio</b> &middot; DevOps Kit &mdash; learn by doing, on your own machine.<br>Every lab uses fake data only &mdash; fake orders, fake names, fake receipts. Nothing real, nothing to leak.<br>Payment failed, or stuck more than 15 minutes? Mail us: <a href="mailto:support@promptstudioai.in">support@promptstudioai.in</a> — we reply within 24 hours.<br>Keep this beside you while you practise: the <a href="/lessons/p2-cheat-sheets.html">Command Cheat Sheet</a> — everyday Linux &amp; Docker commands in plain English.<br><a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/refund.html">Refunds</a></footer>
 <div class="stickybar" role="region" aria-label="Buy the course">
   <div class="sb-prices">Phase 1: ₹399 &bull; Phase 2: ₹799 &bull; Both: ₹999<small>One-time &bull; UPI accepted</small></div>
   <button class="btn pay-btn" id="sticky-buy" data-phase="phase1" type="button">Buy Phase 1 — ₹399</button>
