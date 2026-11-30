@@ -1,0 +1,21 @@
+{
+  "pr": 127,
+  "title": "DevOps homepage: soften remaining cards (Gen-Z skin override, landing only)",
+  "branch": "devops-homepage-soft-cards",
+  "commit": "72e94e6cc3bee313ee15baeee30034cd297f1ab2",
+  "verdict": "PASS",
+  "checked_at": "2026-11-30T21:39-21:49+05:30",
+  "preview_url": "https://prompt-studio-e19voawcq-prompt-studioai.vercel.app",
+  "checks": {
+    "regen": "exit 0, index.html 59337 B md5 14d9183486d5e62e762d903833124d02 (identical to PR #126 live); genz.css 5d40e8a73f1846c8fde37cd271495048",
+    "tests": "test_sims.js 896 passed 0 failed; test_engine_extensions.js 168 passed 0 failed",
+    "banned_words": "0 hits (CTS/cheque/NPCI/bank/CCH/HYD/CHN/FTS/MPLS)",
+    "lessons_sims": "lessons 18/18 byte-identical to PR124 baseline; sims 0 differ 0 deleted; sim.js SHA 69fc16df4e6e39560dfea7d4558c7dc20e3d80ed identical to live",
+    "preview_browser": "8/8 checks PASS (all card groups soft, roadmap still soft, prices, sticky bar hidden on first load, sign-in modal, lesson + sim load)"
+  },
+  "caveats": [
+    "phone-width (390px) not tested in browser — owner checks on his phone",
+    "signed-in Google flow not run on preview (host not in Firebase authorized domains)",
+    "no DevTools console inspection"
+  ]
+}
