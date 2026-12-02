@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 129,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "voice call 2026-12-02 ~13:00 IST: owner said 'Do that' to download limits + the recommended money-protection fix (webhook patch, zips private as v5, login-gated downloads)"
+  },
+  "target_url": "promptstudioai.in/devops/",
+  "scope_paths": [
+    "public/devops/"
+  ],
+  "known_limits": [
+    "v4 kit bytes remain in git history (owner chose supersede-only, no history purge)"
+  ],
+  "checks": [
+    "branch raw URL for public/devops/devops-kit.zip returns 404 (file removed)",
+    "preview /devops/devops-kit.zip returns SPA HTML (3.6 KB text/html), not the kit zip",
+    "preview homepage returns 200",
+    "no references to devops-kit.zip in public/, server/, src/ (grep clean)",
+    "zip contents confirmed as paid Phase 2 kit files before removal"
+  ],
+  "checked_at": "2026-12-02T13:43+05:30",
+  "code_sha": "e596b6fc710de3af23e3fa58a76594181841688d"
+}
