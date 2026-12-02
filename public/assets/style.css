@@ -121,7 +121,7 @@ th { background: #f2f2f7; }
 .buycard ul { margin: 6px 0 0; padding: 0; list-style: none; }
 .buycard ul li { padding: 5px 0 5px 26px; position: relative; font-size: 15px; color: #e5e7eb; }
 .buycard ul li::before { content: "✓"; position: absolute; left: 2px; color: var(--amber); font-weight: 800; }
-.buy-note { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 16px 0 0; max-width: 62ch; }
+.buy-note { color: #c7cbd1; font-size: 14px; line-height: 1.55; margin: 16px 0 0; max-width: 62ch; }
 .simcard { min-width: 280px; scroll-snap-align: start; background: #1e2128; border: 1px solid #2e333f; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 .simcard .steppill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--amber); background: rgba(240, 180, 41, 0.12); border: 1px solid rgba(240, 180, 41, 0.3); border-radius: 9999px; padding: 4px 9px; }
 .simcard .simpills { display: flex; gap: 6px; flex-wrap: wrap; }

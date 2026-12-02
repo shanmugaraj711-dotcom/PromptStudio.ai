@@ -608,7 +608,7 @@
     }).then(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = phase === 'phase1' ? 'devops-kit-phase1-v5.zip' : 'devops-kit-phase2-v5.zip';
+      a.download = phase === 'phase1' ? 'devops-kit-phase1-v4.zip' : 'devops-kit-phase2-v4.zip';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
