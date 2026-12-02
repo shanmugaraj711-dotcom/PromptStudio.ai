@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 131,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "voice call 2026-12-02 ~13:00 IST: owner said 'Do that' to download limits + the recommended money-protection fix (webhook patch, zips private as v5, login-gated downloads)"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html",
+    "public/assets/",
+    "public/devops/"
+  ],
+  "known_limits": [
+    "gate mapping table has no root-page/assets entries, so the gate run fails on mapping despite this PASS record (suggested entries: public/index.html and public/assets/ -> promptstudioai.in/)",
+    "phone-width layout not screenshot-verified (browser has no viewport resize); owner phone check on live still owed",
+    "public/devops/index.html updated as the served homepage mirror (route ^/$ -> /devops/index.html); legacy /devops/assets/* 301-redirects to /assets/* and was left unchanged"
+  ],
+  "checks": [
+    "preview homepage shows prices 399/799/999 and the new download-limit note (Each phase allows 10 downloads)",
+    "preview /assets/style.css .buy-note now color var(--muted) (was #c7cbd1)",
+    "preview /assets/devops-app.js saves devops-kit-phase1-v5.zip",
+    "generator regen exit 0; site suites 896 + 168 passed"
+  ],
+  "checked_at": "2026-12-02T13:43+05:30",
+  "code_sha": "a87d9e627868f08089c924ce0ed933eae0d3356a"
+}
