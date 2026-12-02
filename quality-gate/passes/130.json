@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 130,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "voice call 2026-12-02 ~13:00 IST: owner said 'Do that' to download limits + the recommended money-protection fix (webhook patch, zips private as v5, login-gated downloads)"
+  },
+  "target_url": "promptstudioai.in/api/",
+  "scope_paths": [
+    "server/"
+  ],
+  "known_limits": [
+    "gate mapping table has no server/ entry, so the gate run fails on mapping despite this PASS record; extending the mapping needs a workflows-permission edit the GitHub App here does not hold (suggested entry: server/ -> promptstudioai.in/api/)",
+    "entitled-buyer download not live-verified on preview: DEVOPS_KIT_ENC_KEY env var not yet set (Vercel connector lost team access; owner re-auth needed). Decrypt+limit path is unit-tested; gate paths (401/403/429) verified",
+    "no live Razorpay payment run (no card use); webhook verified by unit tests + preview bad-signature 400 + GET 405",
+    "once a buyer downloads the zip, forwarding that local copy cannot be stopped by any system; this fix stops public downloads and link sharing and caps abuse"
+  ],
+  "checks": [
+    "repo suite 95 passed 0 failed (incl. 11 new: webhook credit scoping x5, download gate x6)",
+    "site suites 896 + 168 passed, sticky-bar checks passed",
+    "AES-256-GCM round-trip byte-identical for both v5 zips; wrong key rejected",
+    "preview signed-out GET /api/devops-download?phase=1 returns 401 Authentication required",
+    "preview webhook GET 405, POST with bad signature 400",
+    "branch raw URL for devops-kit-phase1-v4.zip.b64 returns 404; v5 enc blob present (200) and unreadable without env key",
+    "banned-word scan clean on v5 kit contents (CTS/cheque/NPCI/bank/CCH/HYD/CHN/FTS/MPLS: 0 hits)"
+  ],
+  "checked_at": "2026-12-02T13:43+05:30",
+  "code_sha": "4e6fb49c71b5d26ba2fdd14a47ca729dba3931a7"
+}
