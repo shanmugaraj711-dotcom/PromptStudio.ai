@@ -81,6 +81,22 @@ const markCreditPaymentFailed = async (orderId, paymentId) => {
   }, { merge: true });
 };
 
+/* Only credit top-up orders belong to this webhook. DevOps Kit orders
+   live in the same paymentOrders collection (type "devops", no
+   credits field) and are fulfilled by devops-verify.js after the
+   buyer returns from checkout. Feeding a DevOps order to the credit
+   path throws and makes Razorpay retry a payment that is already
+   fine, so non-credit orders are acknowledged and skipped. */
+const isCreditOrder = async (orderId) => {
+  if (!orderId) return false;
+  const snap = await adminDb().collection("paymentOrders").doc(orderId).get();
+  if (!snap.exists) return false;
+  const order = snap.data() || {};
+  if (order.type === "devops") return false;
+  const credits = Number(order.credits || 0);
+  return Boolean(order.uid) && Number.isInteger(credits) && credits > 0;
+};
+
 const updateSubscription = async (subscription, event) => {
   const subscriptionId = subscription?.id;
   if (!subscriptionId) return;
@@ -134,12 +150,23 @@ export default async function handler(req, res) {
     const event = payload.event || "";
     if (event === "payment.captured") {
       const payment = payload?.payload?.payment?.entity;
-      await fulfillCreditWebhook(payment?.order_id, payment?.id);
+      if (await isCreditOrder(payment?.order_id)) {
+        await fulfillCreditWebhook(payment?.order_id, payment?.id);
+      } else {
+        await eventRef.set({ skipped: "non_credit_order" }, { merge: true });
+      }
     }
 
     if (event === "payment.failed") {
       const payment = payload?.payload?.payment?.entity;
-      await markCreditPaymentFailed(payment?.order_id, payment?.id);
+      /* Never mark a DevOps order failed from here: a failed attempt
+         does not cancel the order, and devops-verify.js checks the
+         real order status with Razorpay before granting anything. */
+      if (await isCreditOrder(payment?.order_id)) {
+        await markCreditPaymentFailed(payment?.order_id, payment?.id);
+      } else {
+        await eventRef.set({ skipped: "non_credit_order" }, { merge: true });
+      }
     }
 
     if (event.startsWith("subscription.")) {
