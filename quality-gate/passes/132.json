@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 132,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "voice call 2026-12-02 ~13:00 IST: owner said 'Do that' to download limits + the recommended money-protection fix (webhook patch, zips private as v5, login-gated downloads)"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "paid lesson HTML remains readable in this public repo (client-side gating only); entitlement-checked lesson serving stays the deferred Fix 3 decision",
+    "signed-in owner reveal not browser-verified on preview (preview host not in Firebase authorized domains); reveal logic is the pre-existing applyLesson path, unchanged"
+  ],
+  "checks": [
+    "preview paid lesson p1-kafka ships body.locked with lock-screen loading (no pre-check content paint)",
+    "preview free lesson lesson-0 ships unlocked",
+    "preview linux-basics sidebar highlights Linux Command Line (was Lesson 0)",
+    "generator regen exit 0; site suites 896 + 168 passed; diff limited to body class + lock markup + sidebar current class"
+  ],
+  "checked_at": "2026-12-02T13:43+05:30",
+  "code_sha": "4b876fd266a753b0ba2d675631c86635a161d571"
+}
