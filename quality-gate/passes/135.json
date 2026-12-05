@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 135,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Christmas revenue plan approved 2026-12-05 20:19 IST (owner: 'Approve the Christmas plan'); implementation brief item 1 (Santa pack site wiring)"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "src/"
+  ],
+  "known_limits": [
+    "phone-width rendering not verified (browser cannot set a true 390px phone viewport); owner phone check owed on the live URL",
+    "signed-in buy click-through not browser-verified on preview (preview host not in Firebase authorized domains for Google sign-in); order creation verified server-side in PR #134 preview checks"
+  ],
+  "checks": [
+    "preview /santa-pack returns 200 signed-out; served JS chunk SantaPack-*.js contains exact copy 'Santa Letter + Good List Certificate pack (English + Tamil). Print at home' and '₹199' with sign-in buy CTA",
+    "preview homepage returns 200",
+    "route registered in App.jsx with page title; page reads ownership from the live profile snapshot (santaPack) for the download button"
+  ],
+  "checked_at": "2026-12-05T21:12+05:30",
+  "code_sha": "0ed59e7d6458d3e3d9fe3b41f0fab881cc36455f"
+}
