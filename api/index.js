@@ -22,6 +22,9 @@ import devopsOrderHandler from "../server/api/devops-order.js";
 import devopsVerifyHandler from "../server/api/devops-verify.js";
 import devopsStateHandler from "../server/api/devops-state.js";
 import devopsDownloadHandler from "../server/api/devops-download.js";
+import santaOrderHandler from "../server/api/santa-order.js";
+import santaVerifyHandler from "../server/api/santa-verify.js";
+import santaDownloadHandler from "../server/api/santa-download.js";
 import referenceCodingHandler from "../server/api/reference-coding.js";
 import sharePromptHandler from "../server/api/share-prompt.js";
 import studioHandler from "../server/api/studio.js";
@@ -62,6 +65,9 @@ const STATIC_HANDLERS = {
   "/api/devops-verify": devopsVerifyHandler,
   "/api/devops-state": devopsStateHandler,
   "/api/devops-download": devopsDownloadHandler,
+  "/api/santa-order": santaOrderHandler,
+  "/api/santa-verify": santaVerifyHandler,
+  "/api/santa-download": santaDownloadHandler,
   "/api/reference-coding": referenceCodingHandler,
   "/api/share-prompt": sharePromptHandler,
   "/api/studio-delivery": studioDeliveryHandler,
