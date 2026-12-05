@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 134,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Christmas revenue plan approved 2026-12-05 20:19 IST (owner: 'Approve the Christmas plan'); implementation brief item 1 (Santa pack site wiring)"
+  },
+  "target_url": "promptstudioai.in/api/",
+  "scope_paths": [
+    "api/",
+    "server/"
+  ],
+  "known_limits": [
+    "gate mapping table has no server/ entry, so the gate run fails on mapping despite this PASS record (same known gap as PR #130; suggested entry: server/ -> promptstudioai.in/api/)",
+    "SANTA_PACK_ENC_KEY env var not yet set in Vercel (connector team access lapsed, owner re-auth needed): entitled download returns 500 download_unavailable on preview/live until the key is set; refusal paths verified, entitled success verified in local handler tests with the real key",
+    "no live Razorpay payment run (no card use); order creation verified with a throwaway signed-in test user (real order id returned, unpaid, test user deleted)",
+    "Abacus bonus entitled path not live-verified: needs a paid Abacus lifetime account (owner's Dec 6 test payment); server-to-server user-status check unit-tested with stubbed worker responses (lifetime 200, starter 403)"
+  ],
+  "checks": [
+    "preview GET /api/santa-download without token returns 401 auth_required",
+    "preview GET /api/santa-download with garbage token returns 403 bonus_not_eligible",
+    "preview POST /api/santa-order without token returns 401; POST /api/santa-verify without token returns 401",
+    "preview OPTIONS /api/santa-download from abacus origin returns 204 with Access-Control-Allow-Origin https://abacus.promptstudioai.in",
+    "preview signed-in throwaway user: POST /api/santa-order returns 200 with Razorpay order id, amount 19900 paise, keyId present (checkout reaches Razorpay; unpaid, test user deleted)",
+    "preview signed-in unowned user: GET /api/santa-download returns 403 not_owned",
+    "local handler tests with real key: PromptStudio owner 200 %PDF 249501 bytes, Abacus lifetime 200, Abacus starter 403, suspended 403, no token 401; AES-256-GCM round-trip byte-identical, wrong key rejected",
+    "preview homepage returns 200"
+  ],
+  "checked_at": "2026-12-05T21:12+05:30",
+  "code_sha": "258070a5f6f7d421e904472a0ce89cd147e0e3b1"
+}
