@@ -1,0 +1,217 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1612 >>
+stream
+BT /F2 11 Tf 0.58 0.47 0.0 rg 263.18 700 Td (PROMPTSTUDIO) Tj ET
+BT /F2 30 Tf 0.05 0.07 0.13 rg 196.1 665 Td (The 7-Day MVP) Tj ET
+BT /F2 30 Tf 0.05 0.07 0.13 rg 172.7 631 Td (Launch Checklist) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 153.98 583 Td (Scope it small. Build it fast. Launch it real.) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 119.66 566 Td (The exact process I use to ship MVPs in 2-3 weeks - free.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 523 Td (Who this is for) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 509.5 Td (Founders and small businesses planning a website, MVP, or AI app - especially if an agency) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 496.0 Td (quote scared you.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 478.5 Td (What you get) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 465.0 Td (A day-by-day scoping plan, the feature-cut rules, stack picks that won't trap you, and the cost) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 451.5 Td (traps that eat first budgets.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 434.0 Td (Time needed) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 420.5 Td (About 30 minutes a day for 7 days. No code required to use this checklist.) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 385.0 Td (By Shanmugaraj, PromptStudio \(Chennai\) - builder of Abacus Buddy, DevOps Kit, PraiseWall, and Kaasu.) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 372.0 Td (Every product named here is live; go click them.) Tj ET
+0.89 0.72 0.07 RG 2 w 56 44 m 539 44 l S
+BT /F1 8 Tf 0.42 0.47 0.57 rg 56 32 Td (PromptStudio - 7-Day MVP Launch Checklist) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.57 rg 499 32 Td (Page 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3638 >>
+stream
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 778 Td (The one rule before Day 1) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 754 Td (An MVP is one user journey that works end to end: a stranger signs up, does the one) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 738.5 Td (thing your product promises, and gets the result. Everything else - dashboards,) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 723.0 Td (settings, admin panels, nice-to-haves - is v2. If your plan can't be written as one) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 707.5 Td (sentence, it isn't scoped yet.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 687.0 Td (Write this sentence now: "A [who] can [do the core thing] and get [the result] in under) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 671.5 Td ([time]." That sentence is your MVP. Guard it for the next 7 days.) Tj ET
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 643.0 Td (Day 1 - Name the one journey) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 619.0 Td ([ ]  Write the one-sentence promise above. Read it out loud. If it needs the word "and") Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 603.5 Td (twice, cut.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 586.0 Td ([ ]  List every feature you imagined. Don't judge yet - just list.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 568.5 Td ([ ]  Mark the 3 features without which the journey breaks. Everything else moves to the) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 553.0 Td (v2 list.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 535.5 Td ([ ]  Name your first 5 users by name or community. "Everyone" is not a launch plan.) Tj ET
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 510.0 Td (Day 2 - Cut like you mean it) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 486.0 Td (This is the day that saves you weeks. Apply the cuts in order:) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 465.5 Td (Cut rule - how to apply it) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 449.5 Td (No accounts until needed) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 436.0 Td (If the core action can work without sign-up, launch without it. Add accounts when you need to) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 422.5 Td (save user data.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 405.0 Td (Manual beats automatic) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 391.5 Td (Your first 20 users can be onboarded by hand \(email/WhatsApp\). Automate only what repeats 10+) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 378.0 Td (times.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 360.5 Td (One payment path) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 347.0 Td (One provider \(Stripe/PayPal/Razorpay\), one price, one checkout. Subscriptions, coupons, and) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 333.5 Td (trials are v2.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 316.0 Td (Borrow, don't build) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 302.5 Td (Auth, email, file storage, analytics: use proven services. Your build hours belong to your one) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 289.0 Td (journey.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 271.5 Td (Settings are not features) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 258.0 Td (Profile pages, themes, and preferences feel productive and delay launch. v2 list.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 240.5 Td ([ ]  Your v1 list now fits on one screen. If it doesn't, cut again.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 223.0 Td ([ ]  Estimate: if a builder quotes you months for this list, the list is still too big.) Tj ET
+0.89 0.72 0.07 RG 2 w 56 44 m 539 44 l S
+BT /F1 8 Tf 0.42 0.47 0.57 rg 56 32 Td (PromptStudio - 7-Day MVP Launch Checklist) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.57 rg 499 32 Td (Page 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3309 >>
+stream
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 778 Td (Day 3 - Pick a boring stack) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 754 Td (Boring is fast. Choose tools with huge communities, free tiers, and one-click deploys.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 738.5 Td (You are buying launch speed, not architecture points.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 718.0 Td (Need - safe default - why) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 702.0 Td (Website / app front end - React \(Vite\) or Next.js) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 688.5 Td (Every builder knows it; hosting is trivial.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 671.0 Td (Hosting - Vercel / Netlify free tier) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 657.5 Td (Deploy in minutes, HTTPS included.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 640.0 Td (Database + auth - Firebase or Supabase) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 626.5 Td (Login, data, and storage without a server to babysit.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 609.0 Td (Payments - Stripe \(global\) / PayPal / Razorpay \(India\)) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 595.5 Td (One checkout link beats a custom billing system.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 578.0 Td (AI feature - One model API + usage caps) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 564.5 Td (Start with a single provider; cap per-user usage from day one.) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 547.0 Td (Analytics - Plausible / GA4 free) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 533.5 Td (You need visits + conversions, not a data warehouse.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 516.0 Td (Ownership check: whatever you pick, make sure the domain, code repo, and payment account) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 500.5 Td (are in your name from day one. Builders come and go; your assets shouldn't.) Tj ET
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 472.0 Td (Day 4 - Price the build honestly) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 448.0 Td ([ ]  Get quotes against your one-screen v1 list only. Quotes against a vague idea are) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 432.5 Td (fiction.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 415.0 Td ([ ]  Ask every builder: fixed price or hourly? What's excluded? Who owns the code and) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 399.5 Td (domain?) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 382.0 Td ([ ]  Budget the boring costs: domain \(~$12/yr\), hosting \(often $0 to start\), AI API) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 366.5 Td (usage \(cap it\), payment fees \(~3-5%\).) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 349.0 Td ([ ]  Keep 20% of budget aside for the fix you didn't foresee. There is always one.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 331.5 Td (Cost traps that eat first budgets: custom admin panels nobody uses, native mobile apps) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 316.0 Td (before web validation, "just one more feature" mid-build, and paying for scale \(servers,) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 300.5 Td (plans\) before you have users. Each one is a v2 decision wearing a v1 costume.) Tj ET
+0.89 0.72 0.07 RG 2 w 56 44 m 539 44 l S
+BT /F1 8 Tf 0.42 0.47 0.57 rg 56 32 Td (PromptStudio - 7-Day MVP Launch Checklist) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.57 rg 499 32 Td (Page 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 3271 >>
+stream
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 778 Td (Day 5 - Build the skeleton first) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 754 Td ([ ]  Day one of building should end with a live URL - even if it's ugly. A deployed) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 738.5 Td (skeleton beats a perfect local project.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 721.0 Td ([ ]  Build the journey in order: landing -> core action -> result -> payment \(if) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 705.5 Td (selling\). Polish last.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 688.0 Td ([ ]  Demo to one real target user by day 3 of the build. Watch silently; write down) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 672.5 Td (where they hesitate.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 655.0 Td ([ ]  Freeze scope at the demo. New ideas go on the v2 list, in writing, where everyone) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 639.5 Td (can see them.) Tj ET
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 614.0 Td (Day 6 - Launch checklist) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 590.0 Td ([ ]  Test on a real phone, on mobile data - not just your laptop on Wi-Fi.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 572.5 Td ([ ]  Do one real payment end to end \(small amount\) and confirm the money lands.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 555.0 Td ([ ]  Check the contact path: submit your own form; reply to yourself; time it.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 537.5 Td ([ ]  Add the basics: page titles, favicon, a clear headline, one call to action per) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 522.0 Td (page.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 504.5 Td ([ ]  Set up analytics and confirm visits are being counted before you announce.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 487.0 Td ([ ]  Write the support email on the site. Answering fast beats looking big.) Tj ET
+BT /F2 16 Tf 0.05 0.07 0.13 rg 56 461.5 Td (Day 7 - Announce small, learn fast) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 437.5 Td ([ ]  Announce to your 5 named users first - personally, not a blast.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 420.0 Td ([ ]  Ask each one: "What almost stopped you from finishing?" Fix only that.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 402.5 Td ([ ]  Post the build story where your buyers hang out \(one community, done well\).) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 385.0 Td ([ ]  Collect one testimonial sentence from a happy user. It is worth more than any ad.) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 62 367.5 Td ([ ]  Decide v2 from evidence: what did users actually do, not what you hoped?) Tj ET
+0.89 0.72 0.07 RG 0.8 w 56 342.0 m 539 342.0 l S
+BT /F2 12.5 Tf 0.21 0.25 0.34 rg 56 326.0 Td (What "launched" really means) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 306.0 Td (Launched = a stranger can find it, use the core journey, and pay or enquire without your) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 290.5 Td (help. Not launched = a demo only you can operate. Ship the first kind, then improve in) Tj ET
+BT /F1 10.5 Tf 0.21 0.25 0.34 rg 56 275.0 Td (public.) Tj ET
+0.89 0.72 0.07 RG 2 w 56 44 m 539 44 l S
+BT /F1 8 Tf 0.42 0.47 0.57 rg 56 32 Td (PromptStudio - 7-Day MVP Launch Checklist) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.57 rg 499 32 Td (Page 4) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 2192 >>
+stream
+BT /F2 30 Tf 0.05 0.07 0.13 rg 118.1 720 Td (Want this done for you?) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 60.379999999999995 674 Td (I build launch-ready websites, MVPs, and AI apps for founders - fixed scope,) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 94.69999999999999 657 Td (fixed price, live in weeks, not months. Current starter packages:) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 620 Td (Launch Site) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 606.5 Td ($499 - 5-7 days - up to 5 pages, forms, SEO basics, analytics, deployed on your domain) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 589.0 Td (MVP Build) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 575.5 Td ($1,499 - 2-3 weeks - one core journey end to end, accounts, payments, live + handover) Tj ET
+BT /F2 9.5 Tf 0.05 0.07 0.13 rg 56 558.0 Td (AI App) Tj ET
+BT /F1 9.5 Tf 0.21 0.25 0.34 rg 66 544.5 Td ($2,499 - 3-4 weeks - MVP plus one AI feature with usage caps and a tuning pass) Tj ET
+BT /F2 12 Tf 0.05 0.07 0.13 rg 75.97999999999999 513.0 Td (Book a free 30-minute scoping call - we'll map your smallest launchable) Tj ET
+BT /F2 12 Tf 0.05 0.07 0.13 rg 129.01999999999998 496.0 Td (version and a fixed price. No obligation, no pressure.) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 197.66 467.0 Td (Email: support@promptstudioai.in) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 210.14 450.0 Td (Web: promptstudioai.in/build) Tj ET
+BT /F1 12 Tf 0.21 0.25 0.34 rg 119.66 433.0 Td (Booking: see the website \(free 30-min MVP Discovery Call\)) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 396.0 Td (Proof, not promises: Abacus Buddy \(live, paying customers\) - DevOps Kit \(live store + checkout\) -) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 383.0 Td (PraiseWall - Kaasu \(PayPal invoicing\). Payment is 50% to start, 50% on delivery, via PayPal invoice.) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 370.0 Td (You own the code and domain from day one.) Tj ET
+BT /F1 9 Tf 0.42 0.47 0.57 rg 56 347.0 Td (\(c\) PromptStudio. Share this checklist freely - attribution appreciated.) Tj ET
+0.89 0.72 0.07 RG 2 w 56 44 m 539 44 l S
+BT /F1 8 Tf 0.42 0.47 0.57 rg 56 32 Td (PromptStudio - 7-Day MVP Launch Checklist) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.57 rg 499 32 Td (Page 5) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Title (7-Day MVP Launch Checklist - PromptStudio) /Author (PromptStudio) >>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000476 00000 n 
+0000002140 00000 n 
+0000002276 00000 n 
+0000005966 00000 n 
+0000006103 00000 n 
+0000009465 00000 n 
+0000009603 00000 n 
+0000012927 00000 n 
+0000013065 00000 n 
+0000015310 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R /Info 15 0 R >>
+startxref
+15406
+%%EOF

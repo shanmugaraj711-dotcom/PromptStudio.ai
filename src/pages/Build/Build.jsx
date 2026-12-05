@@ -6,15 +6,15 @@ import PublicHeader from "../../components/layout/PublicHeader";
 // Booking CTA: replace BOOKING_URL with the owner's Cal.com link when created.
 const BOOKING_URL = ""; // TODO(owner): paste Cal.com booking URL here
 const CONTACT_EMAIL = "support@promptstudioai.in";
-// Checklist PDF is delivered by email/DM in v1; switch to "/7-day-mvp-launch-checklist.pdf" once the PDF is added to public/.
-const CHECKLIST_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Send me the 7-Day MVP Launch Checklist")}`;
+// Checklist PDF ships in public/ as a direct download; email fallback stays on the page.
+const CHECKLIST_URL = "/mvp-launch-checklist.pdf";
 
 const proof = [
-  { name: "Abacus Buddy", note: "Live learning app with paying customers — product, payments, support" },
-  { name: "DevOps Kit", note: "Live storefront with real checkout and protected downloads" },
-  { name: "PromptStudio.ai", note: "AI product with accounts, credits, API, and admin tooling" },
-  { name: "PraiseWall", note: "Freemium social-proof product, live" },
-  { name: "Kaasu", note: "PayPal invoicing app — the same rails you'll pay us on" },
+  { name: "Abacus Buddy", note: "Live learning app with paying customers — product, payments, support", href: "https://abacus.promptstudioai.in" },
+  { name: "DevOps Kit", note: "Live storefront with real checkout and protected downloads", href: "https://promptstudioai.in/" },
+  { name: "PromptStudio.ai", note: "AI product with accounts, credits, API, and admin tooling", href: "https://promptstudioai.in" },
+  { name: "PraiseWall", note: "Freemium social-proof product, live", href: "https://promptstudioai.in/praisewall/" },
+  { name: "Kaasu", note: "PayPal invoicing app — the same rails you'll pay us on", href: "https://kaasu-7asj.vercel.app" },
 ];
 
 const packages = [
@@ -109,7 +109,7 @@ function CtaButtons() {
           Book a free scoping call
         </a>
       )}
-      <a href={CHECKLIST_URL} className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-900">
+      <a href={CHECKLIST_URL} download className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-900">
         Get the free 7-Day MVP Checklist
       </a>
     </div>
@@ -131,26 +131,33 @@ export default function Build() {
           <div className="mt-6">
             <CtaButtons />
           </div>
-          <p className="mt-3 text-xs text-slate-500">Free 30-min call · fixed scope · 50% to start, 50% on delivery</p>
+          <p className="mt-3 text-xs text-slate-400">Free 30-min call · fixed scope · 50% to start, 50% on delivery</p>
+          <a href="#packages" className="mt-3 inline-block text-sm font-bold text-brand-300 hover:underline">See packages ↓</a>
         </div>
 
         <div className="mx-auto mt-12 max-w-4xl">
           <h2 className="text-center text-sm font-black uppercase tracking-[0.2em] text-slate-400">Proof, not promises — shipped and live</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {proof.map((item) => (
-              <article key={item.name} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-                <h3 className="text-base font-black text-brand-300">{item.name}</h3>
+              <a
+                key={item.name}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="block rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-brand-400/50 hover:bg-slate-900/70"
+              >
+                <h3 className="text-base font-black text-brand-300">{item.name} <span aria-hidden="true" className="text-xs">↗</span></h3>
                 <p className="mt-1 text-sm leading-6 text-slate-400">{item.note}</p>
-              </article>
+              </a>
             ))}
             <article className="rounded-2xl border border-brand-500/30 bg-brand-500/10 p-4">
-              <h3 className="text-base font-black">4 products live</h3>
+              <h3 className="text-base font-black">5 products live</h3>
               <p className="mt-1 text-sm leading-6 text-slate-300">Real checkouts, real users, real support — the same build quality your project gets.</p>
             </article>
           </div>
         </div>
 
-        <div className="mt-14 grid gap-4 lg:grid-cols-3">
+        <div id="packages" className="mt-14 grid scroll-mt-24 gap-4 lg:grid-cols-3">
           {packages.map((pkg) => (
             <article
               key={pkg.name}
@@ -170,10 +177,16 @@ export default function Build() {
                   </li>
                 ))}
               </ul>
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Build enquiry — ${pkg.name}`)}`}
+                className={`mt-6 block rounded-xl px-5 py-3 text-center text-sm font-black ${pkg.featured ? "bg-brand-400 text-slate-950 hover:bg-brand-300" : "border border-slate-700 font-bold text-slate-200 hover:bg-slate-800"}`}
+              >
+                Start with {pkg.name}
+              </a>
             </article>
           ))}
         </div>
-        <p className="mt-4 text-center text-xs text-slate-500">
+        <p className="mt-4 text-center text-xs text-slate-400">
           Starter pricing for our first service clients. Scope is fixed per package — anything extra is quoted before it's built.
         </p>
 
