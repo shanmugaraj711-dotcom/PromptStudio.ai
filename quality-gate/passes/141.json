@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 141,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST (all DevOps upgrade steps); production merge held for explicit owner permission after previews per owner correction 2026-12-06 ~19:39 IST"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "4-5 applied quiz questions per lesson arrive with the Step 3 quiz engine; lessons keep their existing quick-check exercises meanwhile",
+    "Paid unlocked lesson interaction was verified with local QC copies; signed-out preview keeps the existing honest lock screens, and the text fetcher does not expose the hidden lock-screen copy",
+    "Lighthouse/CWV lab numbers were not measured on the preview; page-weight checks only (lesson HTML 45-100KB, shared CSS/JS small)",
+    "Light-theme values land with the site-wide theme toggle in the Wave 1 chrome step; this PR keeps the existing dark theme tokens",
+    "A few source-thin lessons (start/best-sites/cheat-sheets) have shorter worked examples because their source labs have fewer real output lines; no output was invented to pad them"
+  ],
+  "checks": [
+    "Lesson template suite (tests/test_lessons.py): 18 lessons, all checks passed (template sections present, faded checks pass on solution and fail on starter, lab links valid, # <- annotations present)",
+    "Node sim2 test suite: 102 passed, 0 failed; classic sims suite: 896 passed, 0 failed (re-run after the final build)",
+    "Accuracy grounding: every worked-example output line was checked verbatim against sim-engine/SIMS output, except one text-lesson bullet checked against the kit resume-bullets source; fake data only",
+    "Preview verified: Vercel deployment Ready for PR #141; fetched lesson-0, error-decoder, and p1-redis preview pages and confirmed hook, Predict first, Worked example, Your turn/Check my work, Practice lab, and Full lab sections",
+    "375px/390px sight checks saved under goal hidden_files/sight-checks-step2 (initial + interaction states for all 18 lessons, plus terminal table/chip re-verification shots)",
+    "No pricing/checkout/payment code touched; existing paid lock screens preserved; free lessons remain usable signed-out"
+  ],
+  "checked_at": "2026-12-06T21:53:01+05:30",
+  "code_sha": "9d330402e6efeffafd6e37b7561272e280e2f6a0"
+}
