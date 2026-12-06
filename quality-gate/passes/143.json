@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 143,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "target_url": "promptstudioai.in/devops/",
+  "scope_paths": [
+    "public/devops/"
+  ],
+  "known_limits": [
+    "public/index.html (the root homepage copy) has no entry in the quality-gate mapping table, which maps public/<page>/ paths; same known gap recorded on PR #120. The identical homepage is also shipped at public/devops/index.html, which is in scope. Merge coordinator needs the PR #120-style owner override or a gate-table update for the root file",
+    "The text fetcher returned a stale 'Deployment is building' cache for the branch preview alias at check time, after GitHub reported the main Vercel deployment successful; homepage card verified in branch HTML and local 390px sight check, rendered preview to be confirmed in Brain's live-browser check",
+    "Lighthouse/CWV lab numbers were not measured on the preview; homepage change is one static card"
+  ],
+  "checks": [
+    "Discoverability (Brain S10 fix 3): homepage free-practice card 'Fix the Broken Web Server' links to /sims/v2-docker-fix.html with 'Launch Checked Practice'; verified by grep in local build and in branch public/index.html via GitHub file read",
+    "Main Vercel deployment for PR #143 code commit reported success in PR status; Vercel comment shows Ready for prompt-studio-ai",
+    "Tests re-run after final build: sim2 102 passed, classic sims 896 passed, lesson template suite 18 lessons passed",
+    "390px homepage sight check saved at goal hidden_files/sight-checks-step2/homepage-v2card-390.png; lesson lab links verified in PR #141 preview fetches",
+    "No pricing/checkout/payment code touched; fake data only"
+  ],
+  "checked_at": "2026-12-06T22:01:57+05:30",
+  "code_sha": "230d36ba0b332d08084c9e9c4d70756d02bada67"
+}
