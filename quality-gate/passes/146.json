@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 146,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "target_url": "promptstudioai.in/quizzes/checkpoint-free.html",
+  "scope_paths": [
+    "public/quizzes/",
+    "public/assets/quizzes/"
+  ],
+  "known_limits": [
+    "Kafka doc links point at Kafka 4.4/3.9 doc pages (docs restructured to versioned paths; 3.7 paths no longer served) while version tags state the kit version Kafka 3.7.0; remaining doc URLs are canonical official URLs, five spot-verified live (Redis PING, kubectl logs, Prometheus API, PostgreSQL 16 admin functions, nginx load balancing)",
+    "Question accuracy is verified against lesson/sim content, not against live tool runs on a clean machine (kit labs themselves are not yet run end-to-end on a clean machine)",
+    "Quiz progress lives in localStorage only; no server sync"
+  ],
+  "checks": [
+    "18 lesson banks x 5 questions: prediction/fix/scenario/typed coverage + multi-select present; every option carries a rationale; mcq exactly 1 correct; typed accept lists non-empty; doc link + version tag + skill on every question (3194 checks, 0 failed)",
+    "Checkpoints: free 15Q, Phase 1 18Q, Phase 2 18Q (15-20 band); picks resolve to lesson-bank ids; 80% gate verified in quiz suite (15/20 fails, 16/20 passes)",
+    "Paid quiz pages ship locked (class=locked + lock screen); free quiz pages open; review queue hides paid-phase question text behind a count-only locked note until owned",
+    "Sight checks 390px: checkpoint fail summary shows gate message + targeted review list; pass summary shows 100% clears gate; lock screen shows Phase 1 price copy unchanged; review queue shows due count + locked note (sight-checks-step3/06-09)",
+    "Largest quiz page 29.7KB raw (budget 500KB); fake data only; forbidden-string scan clean"
+  ],
+  "checked_at": "2026-12-06T22:34:59+05:30",
+  "code_sha": "a74c547f6a7fc2a46a839d5b96d6f7831feaf1bb"
+}
