@@ -62,6 +62,9 @@
   function padRight(s, n) {
     s = String(s);
     while (s.length < n) s += ' ';
+    /* Always leave a 2+ space gutter so narrow-screen table
+       parsing can split columns (Brain §10 fix). */
+    if (!/  $/.test(s)) s += '  ';
     return s;
   }
 
@@ -1130,6 +1133,42 @@
     return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   }
 
+  /* Narrow-screen table rendering (Brain §10 fix, 2026-12-06):
+     aligned tool tables (docker ps, kubectl get pods, ...) must
+     never clip on a phone. Consecutive tabular lines are parsed
+     into header + rows and rendered as stacked label:value rows
+     on narrow screens, a real table on wide screens. */
+  function splitTableRow(line) {
+    return String(line).trim().split(/\s{2,}/).map(function (c) { return c.trim(); })
+      .filter(function (c) { return c.length > 0; });
+  }
+  function isTableLine(line) {
+    var s = String(line);
+    if (s.length < 24 || s.indexOf('  ') < 0) return false;
+    return splitTableRow(s).length >= 3;
+  }
+  function isHeaderRow(cells) {
+    var joined = cells.join(' ');
+    return /^(CONTAINER ID|NAME|NAMESPACE|IMAGE|STATUS|READY|REPOSITORY)\b/.test(joined) ||
+      cells.every(function (c) { return /^[A-Z][A-Z0-9 /_-]*$/.test(c); });
+  }
+  function parseTableBlock(lines) {
+    if (!lines || lines.length < 2) return null;
+    var rows = lines.map(splitTableRow);
+    var header = null;
+    if (isHeaderRow(rows[0])) { header = rows[0]; rows = rows.slice(1); }
+    if (!rows.length) return null;
+    var width = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    if (width < 3) return null;
+    if (!header) header = rows[0].map(function (_, i) { return 'Column ' + (i + 1); });
+    rows = rows.map(function (r) {
+      while (r.length < header.length) r.push('');
+      if (r.length > header.length) r = r.slice(0, header.length - 1).concat([r.slice(header.length - 1).join(' ')]);
+      return r;
+    });
+    return { header: header, rows: rows };
+  }
+
   /* Design tokens (ui-spec §5): semantic, AA pairs on the site dark theme.
      Light-theme values drop in with the site-wide theme toggle (Wave 1 chrome). */
   var SIM2_CSS = [
@@ -1181,13 +1220,21 @@
     '.sim2-finish{margin-top:12px;background:var(--s2-ok-bg);border:1px solid var(--s2-ok-border);color:#d1fae5;border-radius:12px;padding:14px;line-height:1.6;font-size:16px}',
     '.sim2-finish ul{margin:8px 0;padding-left:22px}',
     '.sim2-line{white-space:pre-wrap;word-break:break-word}',
-    '.sim2-pre{white-space:pre}',
+    '.sim2-pre{white-space:pre-wrap;overflow-wrap:anywhere}',
     '.sim2-err{color:#fca5a5}',
     '.sim2-note{color:var(--s2-muted)}',
-    '#sim2-root .term-out{overflow-x:auto;font-size:14px}',
+    '#sim2-root .terminal{min-width:0;max-width:100%;box-sizing:border-box}',
+    '.sim2-grid>*{min-width:0}',
+    '#sim2-root .term-out{overflow-x:auto;font-size:14px;min-width:0;max-width:100%}',
+    '.sim2-tablewrap{overflow-x:auto;max-width:100%;margin:4px 0}',
+    '.sim2-table{display:table;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
+    '.sim2-thead{display:table-header-group;color:var(--s2-muted);font-weight:700}',
+    '.sim2-trow{display:table-row}',
+    '.sim2-cell{display:table-cell;padding:2px 14px 2px 0;white-space:nowrap;vertical-align:top}',
+    '@media(max-width:560px){.sim2-table{display:block}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:flex;justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);flex:none;font-weight:700}}',
     '#sim2-input{font-size:16px}',
-    '.sim2-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 2px;-webkit-overflow-scrolling:touch}',
-    '.sim2-chip{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
+    '.sim2-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 2px;max-width:100%;box-sizing:border-box}',
+    '.sim2-chip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
     '.sim2-chip.sym{min-width:44px;padding:8px 10px;text-align:center}',
     '.sim2-code{width:100%;box-sizing:border-box;min-height:150px;background:#10131c;color:var(--s2-text);border:1px solid var(--s2-border);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}',
     '.sim2-quiz-q{border:1px solid var(--s2-border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--s2-surface);color:var(--s2-text)}',
@@ -1353,8 +1400,49 @@
     } catch (e) { /* storage unavailable */ }
     function focusInput() { if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } }
 
+    var tableBuf = [];
+    function flushTable() {
+      if (!tableBuf.length || !out) { tableBuf = []; return; }
+      var parsed = parseTableBlock(tableBuf);
+      var buf = tableBuf; tableBuf = [];
+      if (!parsed) {
+        buf.forEach(function (t) {
+          var d = document.createElement('div');
+          d.className = 'sim2-line sim2-pre'; d.textContent = t; out.appendChild(d);
+        });
+        return;
+      }
+      var wrap = document.createElement('div');
+      wrap.className = 'sim2-tablewrap';
+      var table = document.createElement('div');
+      table.className = 'sim2-table';
+      table.setAttribute('role', 'table');
+      table.setAttribute('aria-label', parsed.header.join(', '));
+      var head = document.createElement('div');
+      head.className = 'sim2-thead';
+      var hrow = document.createElement('div'); hrow.className = 'sim2-trow';
+      parsed.header.forEach(function (h) {
+        var c = document.createElement('span'); c.className = 'sim2-cell'; c.textContent = h; hrow.appendChild(c);
+      });
+      head.appendChild(hrow); table.appendChild(head);
+      parsed.rows.forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'sim2-trow';
+        r.forEach(function (v, i) {
+          var c = document.createElement('span'); c.className = 'sim2-cell';
+          c.setAttribute('data-label', parsed.header[i] || '');
+          c.textContent = v; row.appendChild(c);
+        });
+        table.appendChild(row);
+      });
+      wrap.appendChild(table);
+      out.appendChild(wrap);
+      out.scrollTop = out.scrollHeight;
+    }
+
     function printLine(text, cls) {
       if (!out) return;
+      if (!cls && isTableLine(text)) { tableBuf.push(text); return; }
+      flushTable();
       var div = document.createElement('div');
       div.className = 'sim2-line' + (text.indexOf('  ') >= 0 ? ' sim2-pre' : '') + (cls ? ' ' + cls : '');
       div.textContent = text;
@@ -1364,6 +1452,7 @@
 
     function printCmd(line) {
       if (!out) return;
+      flushTable();
       var div = document.createElement('div');
       div.className = 'sim2-line';
       var p = document.createElement('span');
@@ -1377,10 +1466,11 @@
 
     function printResult(res) {
       if (!res || !out) return;
-      if (res.clear) { out.innerHTML = ''; return; }
+      if (res.clear) { tableBuf = []; out.innerHTML = ''; return; }
       (res.lines || []).forEach(function (l) {
         printLine(l, res.kind === 'err' ? 'sim2-err' : '');
       });
+      flushTable();
     }
 
     function refreshPrompt() { if (promptEl) promptEl.textContent = runner.prompt(); }
@@ -1685,6 +1775,7 @@
       runner.getHistory().slice(-24).forEach(function (h) {
         printCmd(h.raw);
         h.lines.forEach(function (l) { printLine(l, h.kind === 'err' ? 'sim2-err' : ''); });
+        flushTable();
       });
       printLine('(progress restored — Reset starts over)', 'sim2-note');
     }
@@ -1695,7 +1786,9 @@
   var SIM2 = {
     createRunner: createRunner,
     registerCodeEvaluator: registerCodeEvaluator,
-    version: '2.2.0'
+    parseTableBlock: parseTableBlock,
+    isTableLine: isTableLine,
+    version: '2.3.0'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SIM2;
   global.SIM2 = SIM2;
