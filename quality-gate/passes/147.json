@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 147,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "target_url": "promptstudioai.in/lessons/lesson-0.html",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "Lesson quiz status widget reads localStorage only; signed-in progress sync does not include quiz state yet",
+    "Lighthouse/CWV lab numbers were not measured on the preview"
+  ],
+  "checks": [
+    "All 18 lessons carry the Questions rail step + section (test_lessons updated: step-questions id, Questions copy, Start the 5-question quiz required; 18/18 passed)",
+    "Every lesson links its own quiz page + review queue + phase checkpoint; quiz.js loaded on lesson pages (quiz checks 3194 run, 0 failed)",
+    "Sight check 390px: Questions section renders after Practice lab, before Full lab, with honest not-tried status and Day 1/4/14 copy (sight-checks-step3/10-lesson-questions-390.png)",
+    "No pricing/checkout copy touched; lesson body content unchanged outside the Questions section + done-card link"
+  ],
+  "checked_at": "2026-12-06T22:36:31+05:30",
+  "code_sha": "5261073188d4e06d14c3afd1ec04760cfbf7f3f4"
+}
