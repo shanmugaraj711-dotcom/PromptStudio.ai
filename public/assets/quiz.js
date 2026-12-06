@@ -126,6 +126,26 @@
       });
     }
 
+    /* Queued for a future Day 1/4/14 return but not due yet. */
+    function waitingItems() {
+      var t = now();
+      return Object.keys(data.q).filter(function (qid) {
+        var r = data.q[qid];
+        return r.due != null && r.due > t && r.stage < 3;
+      }).sort(function (a, b) { return data.q[a].due - data.q[b].due; });
+    }
+
+    function waitingCount() { return waitingItems().length; }
+
+    /* Any quiz history at all (answered questions or finished runs).
+     * Distinguishes a returning learner with a clear queue from a
+     * first-time visitor who has never taken a quiz. */
+    function hasHistory() {
+      return Object.keys(data.q).length > 0 ||
+        Object.keys(data.lessons).length > 0 ||
+        Object.keys(data.checkpoints).length > 0;
+    }
+
     function recordLessonResult(slug, score, total, firstScore) {
       var l = data.lessons[slug] || { attempts: 0, best: 0, last: 0, solid: false, mastered: false };
       l.attempts += 1;
@@ -196,6 +216,9 @@
       dueItems: dueItems,
       dueCount: dueCount,
       missedItems: missedItems,
+      waitingItems: waitingItems,
+      waitingCount: waitingCount,
+      hasHistory: hasHistory,
       recordLessonResult: recordLessonResult,
       recordCheckpointResult: recordCheckpointResult,
       checkpointState: checkpointState,
@@ -254,21 +277,28 @@
     return out;
   }
 
-  /* Checkpoint fail -> targeted review list: the lessons/skills the
-   * wrong answers came from, with counts. Honest: only from real
-   * answers in this run. */
+  /* Checkpoint fail -> targeted review list: the lessons the wrong
+   * answers came from, with counts. Honest: only from real answers
+   * in this run. ONE grouping (by lesson) so the counts always sum
+   * to the missed total: cross-lesson checkpoint questions (no
+   * lesson of their own) go in a single "mixed" bucket instead of
+   * leaking into a second, skill-keyed grouping. */
+  var MIXED_KEY = '__mixed__';
   function reviewList(questions, answersById, fallbackLesson) {
     var byLesson = {};
     questions.forEach(function (q) {
       var a = answersById[q.id];
       if (a && a.answered && !a.correct) {
-        var key = q.lesson || fallbackLesson || q.skill || 'general';
+        var key = q.lesson || fallbackLesson || MIXED_KEY;
         byLesson[key] = (byLesson[key] || 0) + 1;
       }
     });
     return Object.keys(byLesson).map(function (k) {
-      return { key: k, missed: byLesson[k] };
-    }).sort(function (a, b) { return b.missed - a.missed; });
+      return { key: k, missed: byLesson[k], mixed: k === MIXED_KEY };
+    }).sort(function (a, b) {
+      if (a.mixed !== b.mixed) return a.mixed ? 1 : -1;
+      return b.missed - a.missed;
+    });
   }
 
   var API = {
@@ -578,7 +608,10 @@
       var score = view.quiz.score;
       var first = view.quiz.firstScore;
       var pct = total ? Math.round((score / total) * 100) : 0;
-      var h = header();
+      /* Record the result BEFORE building the header: the header
+       * chip reads store state, so building it first left the chip
+       * stale ("Not tried yet" after a finished run). */
+      var h = '';
       h += '<section class="quiz-card quiz-summary" aria-label="Your result">';
       h += '<h2>' + score + ' of ' + total + ' correct (' + pct + '%)</h2>';
       h += '<p class="quiz-first">First try: ' + first + ' of ' + total + '. ' +
@@ -591,12 +624,15 @@
         } else {
           h += '<p class="quiz-gate no">Not yet — the gate is 80% and this run is ' + pct + '%. Review these, then try again:</p>';
           var list = reviewList(state.session.questions, view.quiz.questions, bank.lesson);
+          var missedTotal = list.reduce(function (n, r) { return n + r.missed; }, 0);
           h += '<ul class="quiz-review-list">' + list.map(function (r) {
+            if (r.mixed) return '<li>Mixed questions (across lessons) — ' + r.missed + ' missed</li>';
             var title = cfg.titles && cfg.titles[r.key];
             var label = title || r.key;
             return '<li>' + (title ? '<a href="/lessons/' + esc(r.key) + '.html">' + esc(label) + '</a>' : esc(label)) +
               ' — ' + r.missed + ' missed</li>';
           }).join('') + '</ul>';
+          h += '<p class="quiz-note">' + missedTotal + ' missed in total.</p>';
         }
         /* End reveal for timed/checkpoint runs: full rationales. */
         h += '<h3>Every answer, explained</h3>' + state.session.questions.map(function (q, i) {
@@ -632,7 +668,7 @@
       h += '<div class="quiz-nav"><button type="button" class="quiz-next" data-act="again">Practise again</button>' +
         (cfg.backHref ? '<a class="quiz-back" href="' + esc(cfg.backHref) + '">' + esc(cfg.backLabel || 'Back') + '</a>' : '') + '</div>';
       h += '</section>';
-      root.innerHTML = h;
+      root.innerHTML = header() + h;
       Array.prototype.forEach.call(root.querySelectorAll('[data-act="again"]'), function (btn) {
         btn.addEventListener('click', modePicker);
       });
@@ -719,14 +755,29 @@
     if (out) out.textContent = bits.join(' · ');
   }
 
-  /* Homepage "Still got it?" card: only appears when reviews are due. */
+  /* Homepage "Still got it?" card. Honest states only, all from the
+   * real store: due today N (plus waiting M when both exist),
+   * nothing due but N waiting for their Day 1/4/14 return, or a
+   * clear queue for a returning learner. A first-time visitor with
+   * no quiz history sees no card (returning-learner surface). */
   function mountReviewCard(el) {
     var store = browserStore();
     var due = store.dueCount();
-    if (!due) { el.hidden = true; return; }
+    var waiting = store.waitingCount();
+    if (!due && !waiting && !store.hasHistory()) { el.hidden = true; return; }
     el.hidden = false;
     var out = el.querySelector('[data-review-count]');
-    if (out) out.textContent = due + ' question' + (due === 1 ? '' : 's') + ' due for a spaced return';
+    if (!out) return;
+    if (due) {
+      out.textContent = due + ' question' + (due === 1 ? '' : 's') + ' due for a spaced return today' +
+        (waiting ? ' · ' + waiting + ' more waiting' : '') +
+        ' — answer them now so they stick. Wrong answers return tomorrow, then in 4 days, then in 14.';
+    } else if (waiting) {
+      out.textContent = 'Nothing due today — ' + waiting + ' question' + (waiting === 1 ? '' : 's') +
+        ' waiting for their spaced return (Day 1 · Day 4 · Day 14). They will be here when their day comes.';
+    } else {
+      out.textContent = 'Nothing due — your return queue is clear. Misses and sampled passes come back here on Day 1, Day 4 and Day 14.';
+    }
   }
 
   global.Quiz.mount = mount;
