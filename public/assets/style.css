@@ -329,6 +329,12 @@ footer.site b { color: var(--ink); }
 .term-chrome .quickkeys button:disabled { opacity: 0.45; }
 .term-out { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; font-family: var(--mono); font-size: 13px; line-height: 1.55; color: #e5e7eb; }
 .tline { white-space: pre-wrap; overflow-wrap: anywhere; animation: tline-in 120ms ease-out; }
+.ttablewrap { overflow-x: auto; max-width: 100%; margin: 4px 0; }
+.ttable { display: table; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+.tthead { display: table-header-group; color: #9ca3af; font-weight: 700; }
+.ttrow { display: table-row; }
+.ttcell { display: table-cell; padding: 2px 14px 2px 0; white-space: nowrap; vertical-align: top; }
+@media (max-width: 560px) { .ttable { display: block; } .tthead { display: none; } .ttrow { display: block; border-bottom: 1px solid #2e333f; padding: 6px 0; } .ttrow:last-child { border-bottom: none; } .ttcell { display: flex; justify-content: space-between; gap: 12px; white-space: normal; overflow-wrap: anywhere; padding: 1px 0; } .ttcell::before { content: attr(data-label); color: #9ca3af; flex: none; font-weight: 700; } }
 @keyframes tline-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .tline.cmd { color: #fff; }
 .tline.cmd .tprompt { color: var(--amber); }
@@ -437,6 +443,40 @@ details.show-more > summary { cursor: pointer; font-weight: 700; color: var(--bl
 .faq details:last-child { margin-bottom: 0; }
 .faq summary { cursor: pointer; font-weight: 700; }
 .faq details p { margin: 8px 0 0; }
+
+/* ---------- lesson template v2 (Step 2 retrofit, 2026-12-06) ---------- */
+.lesson-rail { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; padding: 0; list-style: none; }
+.lesson-rail a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--hair); border-radius: 999px; background: var(--card); color: var(--body); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.lesson-rail a.done { border-color: var(--green); color: #14532d; background: var(--mint); }
+.lesson-rail .rail-tick { margin-right: 5px; font-weight: 700; }
+.rf-card { background: var(--card); border: 1px solid var(--hair); border-radius: 14px; padding: 16px; margin: 18px 0; box-shadow: var(--shadow-card); }
+.rf-card h2 { margin-top: 0; }
+.rf-hook { border-left: 5px solid var(--amber); }
+.rf-outcome { font-weight: 700; color: var(--ink); margin: 8px 0 0; }
+.rf-predict { background: #fffbeb; border-color: #f2c94c; }
+.rf-predict summary { cursor: pointer; font-weight: 700; color: var(--blue-dark); min-height: 48px; display: flex; align-items: center; }
+.rf-mistake { display: grid; gap: 10px; margin: 14px 0; }
+.rf-wrong, .rf-right { border-radius: 10px; padding: 12px 14px; font-size: 14.5px; }
+.rf-wrong { background: #fef2f2; border: 1px solid #fecaca; }
+.rf-right { background: var(--mint); border: 1px solid #bbf7d0; }
+.rf-wrong code, .rf-right code { display: block; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rf-verify { font-size: 14.5px; margin: 10px 0 0; }
+.rf-run { margin-top: 12px; }
+.faded-editor { width: 100%; min-height: 150px; font-family: var(--mono); font-size: 16px; line-height: 1.5; color: #f8fafc; background: var(--ink); border: 1px solid #2e333f; border-radius: 10px; padding: 12px 14px; resize: vertical; }
+.faded-editor:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.faded-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.faded-actions .btn { min-height: 48px; }
+.faded-result { margin-top: 12px; border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+.faded-result.pass { background: var(--mint); border: 1px solid #bbf7d0; color: #14532d; }
+.faded-result.fail { background: #fffbeb; border: 1px solid #f2c94c; color: #713f12; }
+.rf-hints summary, .rf-solution summary, .rf-output summary { cursor: pointer; font-weight: 700; color: var(--blue-dark); min-height: 48px; display: flex; align-items: center; }
+.rf-hints ol { margin: 8px 0 0; padding-left: 22px; }
+.rf-hints li { margin: 6px 0; }
+.rf-lab { border-left: 5px solid var(--blue); }
+.rf-lab .lab-meta { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.rf-done { background: var(--mint); border-color: #bbf7d0; }
+.rf-full-head { margin-top: 30px; }
+@media (prefers-reduced-motion: reduce) { .lesson-rail a, .faded-result { transition: none; } }
 
 /* header sign-in slot */
 .auth-slot { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }

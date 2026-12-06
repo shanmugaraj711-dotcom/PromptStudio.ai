@@ -70,4 +70,77 @@
       });
     });
   }
+  /* Faded worked example (lesson template v2): Check validates the
+     learner's completed text against authored patterns and names the
+     first gap. Progress persists locally; opening the solution marks
+     the step assisted. */
+  var PKEY = 'dk-progress-v1';
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveProgress(p) {
+    try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function markRail(stepId, assisted) {
+    var link = document.querySelector('[data-rail="' + stepId + '"]');
+    if (!link) return;
+    link.classList.add('done');
+    var tick = link.querySelector('.rail-tick');
+    if (tick) tick.textContent = assisted ? '✓ (assisted) ' : '✓ ';
+  }
+  document.querySelectorAll('.faded-editor').forEach(function (ta) {
+    var slug = ta.getAttribute('data-lesson');
+    var starter = ta.value;
+    var result = document.getElementById('faded-result-' + slug);
+    var prog = loadProgress();
+    if (prog[slug] && prog[slug].faded) {
+      markRail('step-yourturn', !!prog[slug].assisted);
+    }
+    var checkBtn = document.querySelector('[data-faded-check="' + slug + '"]');
+    var resetBtn = document.querySelector('[data-faded-reset="' + slug + '"]');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      ta.value = starter;
+      if (result) { result.hidden = true; result.textContent = ''; }
+      ta.focus();
+    });
+    if (!checkBtn || !result) return;
+    checkBtn.addEventListener('click', function () {
+      var checks = [];
+      try { checks = JSON.parse(ta.getAttribute('data-checks') || '[]'); }
+      catch (e) { checks = []; }
+      var text = ta.value || '';
+      var failMsg = '';
+      for (var i = 0; i < checks.length; i++) {
+        var ok = false;
+        try { ok = new RegExp(checks[i].pattern, 'im').test(text); }
+        catch (e) { ok = false; }
+        if (!ok) { failMsg = checks[i].fail; break; }
+      }
+      result.hidden = false;
+      if (failMsg) {
+        result.className = 'faded-result fail';
+        result.textContent = 'Not yet — ' + failMsg;
+      } else {
+        result.className = 'faded-result pass';
+        result.textContent = '✓ Passed. Your completed version does the job. Open the expected output below to compare, then do the practice lab.';
+        var p = loadProgress();
+        p[slug] = p[slug] || {};
+        p[slug].faded = true;
+        saveProgress(p);
+        markRail('step-yourturn', !!p[slug].assisted);
+      }
+    });
+  });
+  document.querySelectorAll('[data-solution]').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      var slug = d.getAttribute('data-solution');
+      var p = loadProgress();
+      p[slug] = p[slug] || {};
+      p[slug].assisted = true;
+      saveProgress(p);
+      if (p[slug].faded) markRail('step-yourturn', true);
+    });
+  });
 })();

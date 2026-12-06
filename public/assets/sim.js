@@ -42,7 +42,7 @@
   function trimEnd(s) { return s.replace(/[ \t]+$/, ''); }
   // a value longer than its column still gets one space after it, so
   // columns never run together (CrashLoopBackOff is longer than STATUS)
-  function padRight(s, w) { s = String(s); while (s.length < w) s += ' '; return s.length > w ? s + ' ' : s; }
+  function padRight(s, w) { s = String(s); while (s.length < w) s += ' '; return /  $/.test(s) ? s : s + '  '; }
   function padLeft(s, w) { s = String(s); while (s.length < w) s = ' ' + s; return s; }
   function padCenter(s, w) {
     s = String(s); var n = w - s.length;
@@ -2907,7 +2907,79 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+  /* Narrow-screen table rendering (Brain §10 fix, 2026-12-06):
+     aligned tool tables stack into label:value rows on phones
+     instead of wrapping mid-column. Mirrors engine/sim2.js. */
+  function splitTableRow(line) {
+    return String(line).trim().split(/\s{2,}/).map(function (c) { return c.trim(); })
+      .filter(function (c) { return c.length > 0; });
+  }
+  function isTableLine(line) {
+    var s = String(line);
+    if (s.length < 24 || s.indexOf('  ') < 0) return false;
+    return splitTableRow(s).length >= 3;
+  }
+  function isHeaderRow(cells) {
+    var joined = cells.join(' ');
+    return /^(CONTAINER ID|NAME|NAMESPACE|IMAGE|STATUS|READY|REPOSITORY)\b/.test(joined) ||
+      cells.every(function (c) { return /^[A-Z][A-Z0-9 /_-]*$/.test(c); });
+  }
+  function parseTableBlock(lines) {
+    if (!lines || lines.length < 2) return null;
+    var rows = lines.map(splitTableRow);
+    var header = null;
+    if (isHeaderRow(rows[0])) { header = rows[0]; rows = rows.slice(1); }
+    if (!rows.length) return null;
+    var width = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    if (width < 3) return null;
+    if (!header) header = rows[0].map(function (_, i) { return 'Column ' + (i + 1); });
+    rows = rows.map(function (r) {
+      while (r.length < header.length) r.push('');
+      if (r.length > header.length) r = r.slice(0, header.length - 1).concat([r.slice(header.length - 1).join(' ')]);
+      return r;
+    });
+    return { header: header, rows: rows };
+  }
+  var tableBuf = [];
+  function flushTable() {
+    if (!tableBuf.length) return;
+    var parsed = parseTableBlock(tableBuf);
+    var buf = tableBuf; tableBuf = [];
+    if (!parsed) {
+      buf.forEach(function (t) {
+        var d = document.createElement('div');
+        d.className = 'tline out'; d.textContent = t; out.appendChild(d);
+      });
+      return;
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'ttablewrap';
+    var table = document.createElement('div');
+    table.className = 'ttable';
+    table.setAttribute('role', 'table');
+    table.setAttribute('aria-label', parsed.header.join(', '));
+    var head = document.createElement('div'); head.className = 'tthead';
+    var hrow = document.createElement('div'); hrow.className = 'ttrow';
+    parsed.header.forEach(function (h) {
+      var c = document.createElement('span'); c.className = 'ttcell'; c.textContent = h; hrow.appendChild(c);
+    });
+    head.appendChild(hrow); table.appendChild(head);
+    parsed.rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'ttrow';
+      r.forEach(function (v, i) {
+        var c = document.createElement('span'); c.className = 'ttcell';
+        c.setAttribute('data-label', parsed.header[i] || '');
+        c.textContent = v; row.appendChild(c);
+      });
+      table.appendChild(row);
+    });
+    wrap.appendChild(table);
+    out.appendChild(wrap);
+    out.scrollTop = out.scrollHeight;
+  }
   function printLine(text, cls) {
+    if ((!cls || cls === 'out') && isTableLine(text)) { tableBuf.push(text); return; }
+    flushTable();
     var d = document.createElement('div');
     d.className = 'tline ' + (cls || 'out');
     d.textContent = text;
@@ -2915,6 +2987,7 @@
     out.scrollTop = out.scrollHeight;
   }
   function printCmd(text) {
+    flushTable();
     var d = document.createElement('div');
     d.className = 'tline cmd';
     d.innerHTML = '<span class="tprompt">' + esc(shell.prompt()) + '</span> ' + esc(text);
@@ -2978,7 +3051,7 @@
       parts.forEach(function (p, i) {
         var rr = shell.run(p);
         if (i === parts.length - 1) r = rr;
-        else rr.lines.forEach(function (l) { printLine(l, rr.kind === 'err' ? 'err' : 'out'); });
+        else { rr.lines.forEach(function (l) { printLine(l, rr.kind === 'err' ? 'err' : 'out'); }); flushTable(); }
       });
     } else {
       r = shell.run(line);
@@ -2989,9 +3062,9 @@
     var s = (!freePlay && stepIdx < steps.length) ? steps[stepIdx] : null;
     var showDoc = s && !s.live && typedNorm && SIMSHELL.normalizeCmd(s.cmd) === typedNorm && shell.getMode() === 'normal';
     if (showDoc) {
-      (s.out || []).forEach(function (l) { printLine(l, 'out'); });
+      (s.out || []).forEach(function (l) { printLine(l, 'out'); }); flushTable();
     } else {
-      r.lines.forEach(function (l) { printLine(l, r.kind === 'err' ? 'err' : 'out'); });
+      r.lines.forEach(function (l) { printLine(l, r.kind === 'err' ? 'err' : 'out'); }); flushTable();
     }
     refreshPrompt();
     checkStep(typedNorm);
@@ -3014,7 +3087,7 @@
   function ctrlC() {
     if (shell.getMode() !== 'normal') {
       var r = shell.run('^C');
-      r.lines.forEach(function (l) { printLine(l, 'out'); });
+      r.lines.forEach(function (l) { printLine(l, 'out'); }); flushTable();
       refreshPrompt();
       checkStep('');
     } else {
