@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 140,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST (all DevOps upgrade steps); production merge held for explicit owner permission after previews per owner correction 2026-12-06 ~19:39 IST"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Lesson pages using these assets ship in the stacked lessons PR; this PR is assets only",
+    "Sim UI keeps the site dark theme with semantic tokens; light-theme values land with the site-wide theme toggle (Wave 1 chrome step)",
+    "Lighthouse/CWV numbers not measured on preview; page weights small (style.css 56KB, sim2.js ~77KB raw) and lesson pages <=100KB HTML"
+  ],
+  "checks": [
+    "Node sim2 test suite: 102 passed, 0 failed (incl. 9 narrow-table tests: docker ps + kubectl pods parsing, header detection, stacked CSS + wrapping chips present)",
+    "Node classic sims suite: 896 passed, 0 failed",
+    "Lesson template suite (tests/test_lessons.py): 18 lessons, all checks passed",
+    "390px/375px sight checks: v2-docker-fix + v2-kubernetes tables stack label:value with PORTS/NAMES/STATUS visible, chips + symbol row inside the terminal card — goal hidden_files/sight-checks-step2",
+    "Sync-base check: remote blobs on devops-sim-v2-sims matched local pre-change files (style.css 846d6200, lesson.js 0fcbbe55, lesson-0.html 7587c5d9)",
+    "No pricing/checkout/payment code touched; fake data only"
+  ],
+  "checked_at": "2026-12-06T21:55:00+05:30",
+  "code_sha": "5c84854fcef89d936bb08c3d16efafa45671cda6"
+}
