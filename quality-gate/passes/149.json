@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 149,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "target_url": "promptstudioai.in/devops/",
+  "scope_paths": [
+    "public/assets/",
+    "public/devops/"
+  ],
+  "known_limits": [
+    "public/index.html (root homepage copy) gate coverage depends on the focus-fix PR's gate-table entry for the root file (Brain authorized that fix; it merges before this PR in the chain). The identical homepage also ships at public/devops/index.html, in scope here",
+    "style.css in this PR also carries the focus-fix overflow-x:clip lines (present in local source) so this last-merging PR preserves them; sim2.js focus-fix changes are owned by the focus-fix PR and are not in this PR",
+    "Homepage review card reads localStorage only; no server-side progress",
+    "Live checks ran in local Chromium (Playwright device emulation) against the local build, not the deployed Vercel preview; Brain's live preview re-verification is the deciding gate",
+    "Sign-in pill verified with the signed-out button injected exactly as auth.js builds it (local render has no Firebase session)",
+    "Lighthouse/CWV lab numbers were not measured on the preview"
+  ],
+  "checks": [
+    "Fix 1 homepage card: seeded-store live checks at 390px show all honest states — due: '2 questions due for a spaced return today · 1 more waiting'; waiting: 'Nothing due today — 2 questions waiting'; clear queue (returning learner): 'Nothing due — your return queue is clear'; first-time visitor: card hidden (sight-checks-step3-fixes/homepage-card-*-390.png)",
+    "Fix 2 checkpoint counts: live failed checkpoint (60%) lists Error Decoder 2 + Lesson 0 2 + Mixed questions (across lessons) 2 = '6 missed in total.'; unit test asserts group sums == missed total and no skill-keyed groups",
+    "Fix 3 chip freshness: after a 4/5 lesson run the summary header chip reads 'Getting there' (was 'Not tried yet'); store-level test asserts mastery transitions after recordLessonResult/recordCheckpointResult",
+    "Fix 4 header containment: live Chromium at 375/390/540 — sim-title untruncated (full title on its own row), language switch 87px showing 'English' unclipped, Sign-in pill fully visible, document width == viewport width; checkpoint summary (8730px) scrolls inside #quiz-root and the bottom nav is fully reachable with padding clearance; sim pages regression-checked (terminal healthy, no overflow)",
+    "Tests: quiz 69/69 (16 new), sim2 102/102, classic sims 896/896, lessons 18/18, quiz bank checks 3194/3194, counts/containment passed",
+    "No pricing/checkout copy touched; quiz bank content, rationales, doc links, 80% gate and lock screens unchanged (quizzes/*.html byte-identical to PR #146)"
+  ],
+  "checked_at": "2026-12-06T23:38:52+05:30",
+  "code_sha": "656977cee57e7f12c13f29159d80dfe6ea875c84"
+}
