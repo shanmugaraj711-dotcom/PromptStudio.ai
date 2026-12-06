@@ -9,12 +9,7 @@
   },
   "target_url": "promptstudioai.in/sims/",
   "scope_paths": [
-    "public/sims/v2-docker-fix.html",
-    "public/sims/v2-redis.html",
-    "public/sims/v2-kubernetes.html",
-    "public/sims/lesson-0.html",
-    "public/sims/redis.html",
-    "public/sims/p2-kubernetes.html"
+    "public/sims/"
   ],
   "known_limits": [
     "Paid v2 pages (redis Phase 1, kubernetes Phase 2) render their unlocked UI only for signed-in owners; unlocked UI verified locally with QC copies, lock screens verified on preview",
