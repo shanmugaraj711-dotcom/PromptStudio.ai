@@ -9,8 +9,7 @@
   },
   "target_url": "promptstudioai.in/assets/",
   "scope_paths": [
-    "public/assets/sim2.js",
-    "public/assets/devops-app.js"
+    "public/assets/"
   ],
   "known_limits": [
     "Sim UI ships on the site dark theme with semantic design tokens; light-theme values land with the site-wide theme toggle (Wave 1 chrome step)",
