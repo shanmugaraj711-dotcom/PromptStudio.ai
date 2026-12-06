@@ -1172,7 +1172,7 @@
   /* Design tokens (ui-spec §5): semantic, AA pairs on the site dark theme.
      Light-theme values drop in with the site-wide theme toggle (Wave 1 chrome). */
   var SIM2_CSS = [
-    '#sim2-root{--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
+    '#sim2-root{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
     '#sim2-root .stepcard{background:var(--s2-surface);color:var(--s2-text);border:1px solid var(--s2-border);box-shadow:none}',
     '#sim2-root .stepcount{color:var(--s2-info)}',
     '#sim2-root code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#fcd34d;background:rgba(245,158,11,.12);padding:1px 6px;border-radius:5px}',
@@ -1181,8 +1181,8 @@
     '.sim2-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}',
     '.sim2-badge{background:var(--s2-warn-bg);color:var(--s2-warn);border:1px solid var(--s2-warn-border);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}',
     '.sim2-level{background:#14202e;color:#7dd3fc;border:1px solid #2b6cb0;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}',
-    '.sim2-grid{display:flex;flex-direction:column;gap:12px}',
-    '@media(min-width:900px){.sim2-grid{flex-direction:row;align-items:flex-start}.sim2-left{width:400px;flex:none}#sim2-root .terminal{flex:1;min-width:0}}',
+    '.sim2-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
+    '@media(min-width:900px){.sim2-grid{flex-direction:row;align-items:flex-start}.sim2-left{width:400px;flex:none}#sim2-root .terminal{flex:1;width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box}}',
     '.sim2-intro{color:var(--s2-text);margin:6px 0 10px;line-height:1.55;font-size:16px}',
     '#sim2-instruction{font-size:17px;line-height:1.55;color:var(--s2-text)}',
     '.sim2-scaffold{display:inline-block;background:var(--s2-info-bg);border:1px solid var(--s2-info-border);color:var(--s2-info);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin:4px 0 6px}',
@@ -1225,13 +1225,13 @@
     '.sim2-note{color:var(--s2-muted)}',
     '#sim2-root .terminal{min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-grid>*{min-width:0}',
-    '#sim2-root .term-out{overflow-x:auto;font-size:14px;min-width:0;max-width:100%}',
-    '.sim2-tablewrap{overflow-x:auto;max-width:100%;margin:4px 0}',
-    '.sim2-table{display:table;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
+    '#sim2-root .term-out{overflow-x:hidden;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
+    '.sim2-tablewrap{overflow-x:auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0}',
+    '.sim2-table{display:table;width:max-content;min-width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
     '.sim2-thead{display:table-header-group;color:var(--s2-muted);font-weight:700}',
     '.sim2-trow{display:table-row}',
     '.sim2-cell{display:table-cell;padding:2px 14px 2px 0;white-space:nowrap;vertical-align:top}',
-    '@media(max-width:560px){.sim2-table{display:block}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:flex;justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);flex:none;font-weight:700}}',
+    '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
     '#sim2-input{font-size:16px}',
     '.sim2-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 2px;max-width:100%;box-sizing:border-box}',
     '.sim2-chip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
@@ -1436,7 +1436,7 @@
       });
       wrap.appendChild(table);
       out.appendChild(wrap);
-      out.scrollTop = out.scrollHeight;
+      out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
     }
 
     function printLine(text, cls) {
@@ -1447,7 +1447,7 @@
       div.className = 'sim2-line' + (text.indexOf('  ') >= 0 ? ' sim2-pre' : '') + (cls ? ' ' + cls : '');
       div.textContent = text;
       out.appendChild(div);
-      out.scrollTop = out.scrollHeight;
+      out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
     }
 
     function printCmd(line) {
@@ -1461,7 +1461,7 @@
       div.appendChild(p);
       div.appendChild(document.createTextNode(line));
       out.appendChild(div);
-      out.scrollTop = out.scrollHeight;
+      out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
     }
 
     function printResult(res) {

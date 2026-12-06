@@ -2975,7 +2975,7 @@
     });
     wrap.appendChild(table);
     out.appendChild(wrap);
-    out.scrollTop = out.scrollHeight;
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
   }
   function printLine(text, cls) {
     if ((!cls || cls === 'out') && isTableLine(text)) { tableBuf.push(text); return; }
@@ -2984,7 +2984,7 @@
     d.className = 'tline ' + (cls || 'out');
     d.textContent = text;
     out.appendChild(d);
-    out.scrollTop = out.scrollHeight;
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
   }
   function printCmd(text) {
     flushTable();
@@ -2992,7 +2992,7 @@
     d.className = 'tline cmd';
     d.innerHTML = '<span class="tprompt">' + esc(shell.prompt()) + '</span> ' + esc(text);
     out.appendChild(d);
-    out.scrollTop = out.scrollHeight;
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
   }
   function refreshPrompt() {
     promptEl.textContent = shell.prompt();
