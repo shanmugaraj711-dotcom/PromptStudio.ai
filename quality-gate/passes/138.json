@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 138,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST (all 6 DevOps upgrade steps); production merge held for explicit owner permission after previews per owner correction 2026-12-06 ~19:39 IST"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/sim2.js",
+    "public/assets/devops-app.js"
+  ],
+  "known_limits": [
+    "Sim UI ships on the site dark theme with semantic design tokens; light-theme values land with the site-wide theme toggle (Wave 1 chrome step)",
+    "Code and quiz runners are proven by synthetic test scenarios only; no shipped code/quiz pages until Steps 3 and 5 (Pyodide registers as the python evaluator in Step 5)",
+    "Scenario pages ship in the stacked sims PR; this PR is assets only"
+  ],
+  "checks": [
+    "Node sim2 test suite: 93 passed, 0 failed (correct paths, wrong-state diagnostics, alternate valid paths, hints, reset, persistence, SEQUENCE/code/quiz synthetics)",
+    "Node classic sims suite: 896 passed, 0 failed (existing sims unbroken)",
+    "375px/390px/320px sight checks of every v2 UI surface (initial, completed, paid lock screens, unlocked paid UIs) \u2014 goal hidden_files/sight-checks-simv2",
+    "Vercel preview deployments success on both projects; preview /assets/sim2.js serves v2.2.0",
+    "Sync-base check: devops-app.js main blob 87eefbc05105e0227ce8b3a2e549ec566a180183 matches local pre-change; sim2.js confirmed absent on main before push",
+    "No pricing/checkout/payment code touched (devops-app.js diff = one FREE_SIMS line)"
+  ],
+  "checked_at": "2026-12-06T20:20:00+05:30",
+  "code_sha": "97c1510c3211deb65b46eb1939d7c081546dd63c"
+}
