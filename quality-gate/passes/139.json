@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 139,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST (all 6 DevOps upgrade steps); production merge held for explicit owner permission after previews per owner correction 2026-12-06 ~19:39 IST"
+  },
+  "target_url": "promptstudioai.in/sims/",
+  "scope_paths": [
+    "public/sims/"
+  ],
+  "known_limits": [
+    "Paid v2 pages (redis Phase 1, kubernetes Phase 2) render their unlocked UI only for signed-in owners; unlocked UI verified locally with QC copies, lock screens verified on preview",
+    "Classic sim pages keep their existing step flow; v2 pages are additive (cross-linked), lessons retrofit to the new template in Step 2",
+    "Stacked on PR #138 (assets); base retargets to main after #138 merges"
+  ],
+  "checks": [
+    "Node sim2 test suite: 93 passed, 0 failed (per scenario: correct path, at least 2 wrong states with expected diagnostics, alternate valid paths incl. docker create+start and kubectl sed+apply, hints 1-2-3, reset, persistence)",
+    "Node classic sims suite: 896 passed, 0 failed (classic sims unbroken)",
+    "375px/390px/320px sight checks: v2-docker-fix initial + completed, v2-redis/v2-kubernetes lock screens and unlocked UIs, classic redis regression \u2014 goal hidden_files/sight-checks-simv2",
+    "Preview verification: /sims/v2-docker-fix.html serves the v2 page (not SPA fallback); /sims/redis.html shows the checked-practice cross-link; /sims/v2-redis.html shows the Phase 1 lock screen with honest practice labelling",
+    "Embedded scenarios play to finish via authored solutions in Node (build-time verification)",
+    "Sync-base check: classic pages main blobs match local pre-change (redis bd1b22b2b6649738e7cfa10679323d25d1c26aa8); v2 pages confirmed absent on main before push",
+    "No pricing/checkout/payment changes; fake data only; honest practice-simulation labelling on every v2 page"
+  ],
+  "checked_at": "2026-12-06T20:48:00+05:30",
+  "code_sha": "577b8f713354f2b2ce365f2de03aefed8f8a07e5"
+}
