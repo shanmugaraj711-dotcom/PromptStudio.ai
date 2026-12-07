@@ -3,11 +3,24 @@
   "checker": "bud",
   "pr": 171,
   "version": 1,
-  "owner_approval": {"given": true, "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"},
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
   "target_url": "promptstudioai.in/lessons/",
-  "scope_paths": ["public/lessons/"],
-  "known_limits": ["Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge", "Workspace frames the existing sim page so locks stay identical; step-sync highlights are Phase 2"],
-  "checks": ["18 lesson pages rebuilt with practice workspace mount, task sheet and sticky action bar markup", "DOM placement verified: desktop pane in sticky column; phone pane inline after Practice step before Questions", "Paid lessons keep body.locked hiding; framed sim pages enforce their own lock screens"],
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Workspace frames the existing sim page so locks stay identical; step-sync highlights are Phase 2"
+  ],
+  "checks": [
+    "18 lesson pages rebuilt with practice workspace mount, task sheet and sticky action bar markup",
+    "DOM placement verified: desktop pane in sticky column; phone pane inline after Practice step before Questions",
+    "Paid lessons keep body.locked hiding; framed sim pages enforce their own lock screens",
+    "Brain QC fix: workspace intro matches framed sim on all 18 (v2 labs use scenario title + intro; verified lesson-0/redis/kubernetes/kafka goal text)"
+  ],
   "checked_at": "2026-12-07T20:50:00+05:30",
-  "code_sha": "fc41655ce60acec824b676541dc7b4b481b01184"
+  "code_sha": "b2ea9a8eb3525ce79fb5ff5b3f4cb404bc755ff0"
 }
