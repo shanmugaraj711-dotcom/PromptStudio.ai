@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST + blanket DevOps approval renewed 2026-12-06 21:53 IST; preview work approved without re-ask 2026-12-07 voice call"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Demo facade loads YouTube iframe only on tap; noscript fallback link included"
+  ],
+  "checks": [
+    "diff vs main additions-only (demo CSS block)",
+    "demo.js click-to-play verified in source",
+    "no pricing changes"
+  ],
+  "checked_at": "2026-12-07T15:45:00+05:30",
+  "code_sha": "b6fdaa6cbe9a7d4221018f776d3ab28c0c1ededf",
+  "checker": "bud",
+  "pr": 162,
+  "version": 1
+}

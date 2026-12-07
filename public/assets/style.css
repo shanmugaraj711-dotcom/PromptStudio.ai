@@ -786,3 +786,19 @@ html[lang=hi] body,html[lang=te] body,html[lang=ta] body{line-height:1.7}
 
 .sim-topbar .lang-switch{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
 .sim-topbar .lang-switch option{color:#111;background:#fff}
+
+/* ---- demo section (Step 4) ---- */
+.hero-demo-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:10px 0 0;color:var(--blue-dark);font-weight:700;font-size:16px}
+.demo-section{border:1px solid var(--hair);background:var(--card);border-radius:16px;padding:20px 16px;margin:18px 0}
+.demo-grid{display:grid;gap:18px}
+.demo-player{max-width:360px;width:100%;margin:0 auto}
+.demo-facade{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:9/16;max-height:560px;border:0;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(160deg,#1d4ed8,#0d1526 70%);padding:20px;text-align:center;font-family:var(--sans)}
+.demo-facade:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.demo-play{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--amber);color:#14161a;font-size:30px}
+.demo-facade-title{font-size:19px;font-weight:800;line-height:1.35}
+.demo-facade-meta{font-size:14px;color:#dbe7ff}
+.demo-frame{width:100%;aspect-ratio:9/16;max-height:560px;border:0;border-radius:16px;background:#000}
+.demo-side p{line-height:1.6;color:var(--body)}
+.demo-side .btn{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 10px;text-align:center}
+.demo-note{font-size:14px;color:var(--muted)}
+@media (min-width:760px){.demo-grid{grid-template-columns:360px 1fr;align-items:start}.demo-player{margin:0}}
