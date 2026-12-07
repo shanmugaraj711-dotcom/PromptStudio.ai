@@ -1,10 +1,25 @@
 {
   "verdict": "PASS",
-  "owner_approval": {"given": true, "via": "Owner 'Merge' 2026-12-07 06:59 IST + blanket DevOps approval renewed 2026-12-06 21:53 IST; preview work approved without re-ask 2026-12-07 voice call"},
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST + blanket DevOps approval renewed 2026-12-06 21:53 IST; preview work approved without re-ask 2026-12-07 voice call"
+  },
   "target_url": "promptstudioai.in/devops/",
-  "scope_paths": ["public/devops/index.html"],
-  "known_limits": ["Demo video 2AQ8QFvLr3M via click-to-play facade; needs assets PR #162 merged for facade CSS/JS"],
-  "checks": ["diff vs main additions-only (24 lines)", "demo section + hero link present", "Try-free CTAs to Lesson 0 + free Docker sim", "no pricing changes"],
+  "scope_paths": [
+    "public/devops/index.html"
+  ],
+  "known_limits": [
+    "Demo video 2AQ8QFvLr3M via click-to-play facade; needs assets PR #162 merged for facade CSS/JS"
+  ],
+  "checks": [
+    "diff vs main additions-only (24 lines)",
+    "demo section + hero link present",
+    "Try-free CTAs to Lesson 0 + free Docker sim",
+    "no pricing changes"
+  ],
   "checked_at": "2026-12-07T16:05:00+05:30",
-  "code_sha": "8314cc4626c27c5845c8aa27c9b0ee0e04b9495a"
+  "code_sha": "8314cc4626c27c5845c8aa27c9b0ee0e04b9495a",
+  "checker": "bud",
+  "pr": 163,
+  "version": 1
 }
