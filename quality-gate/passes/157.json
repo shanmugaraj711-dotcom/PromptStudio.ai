@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-07T13:50:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Brain re-QC PASS 2026-12-07 08:01 IST on Step 3 fixes preview (quiz states, counts, locks verified live)",
+    "21 pages taken verbatim from Brain-PASS stack head 5dc3c22f2ce05d0e4eba1014bb77d2ce37267c44: 18 lesson quizzes + checkpoint-free/phase1/phase2",
+    "Checkpoints: free 15Q / P1 18Q / P2 18Q, 80% gate; paid locks honest Rs399; Day 1/4/14 spaced return",
+    "No pricing/checkout/payment code touched"
+  ],
+  "code_sha": "e07844c171d797f81a74b79797b9c488a633514f",
+  "known_limits": [
+    "/quizzes/ index redirects to homepage (no quiz list page) — accepted at Brain QC; list page candidate for Step 4",
+    "Signed-in paid-quiz unlock unexercised at QC; post-merge live verification covers lock screens"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 157,
+  "scope_paths": [
+    "public/quizzes/"
+  ],
+  "target_url": "promptstudioai.in/quizzes/",
+  "verdict": "PASS",
+  "version": 1
+}
