@@ -2894,6 +2894,36 @@
 
   var out = document.getElementById('term-out');
   var input = document.getElementById('term-input');
+  var termEl = document.getElementById('term');
+
+  /* Focus-scroll guard (mirrors engine/sim2.js): focusing the input makes
+     the browser scroll scrollable ancestors to reveal it; any horizontal
+     scrollable overflow then shifts the terminal left and clips labels
+     and the prompt while the learner types. Focus without scrolling, and
+     reset every horizontal scroll position on focus (immediately, next
+     frame, and after the keyboard settles). */
+  function resetHScroll() {
+    if (out) out.scrollLeft = 0;
+    if (termEl) {
+      termEl.scrollLeft = 0;
+      var wraps = termEl.querySelectorAll('.ttablewrap');
+      for (var i = 0; i < wraps.length; i++) wraps[i].scrollLeft = 0;
+    }
+    var se = document.scrollingElement;
+    if (se && se.scrollLeft) se.scrollLeft = 0;
+  }
+  function guardFocusScroll() {
+    resetHScroll();
+    if (window.requestAnimationFrame) requestAnimationFrame(resetHScroll);
+    setTimeout(resetHScroll, 60);
+    setTimeout(resetHScroll, 350);
+  }
+  function focusInput() {
+    if (!input) return;
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+  if (input) input.addEventListener('focus', guardFocusScroll);
+  if (window.addEventListener) window.addEventListener('resize', resetHScroll);
   var promptEl = document.getElementById('term-prompt');
   var stepCard = document.getElementById('step-card');
   var stepText = document.getElementById('step-text');
@@ -3081,7 +3111,7 @@
         showStep();
       }
     }
-    input.focus();
+    focusInput();
   }
 
   function ctrlC() {
@@ -3093,12 +3123,12 @@
     } else {
       printLine('^C', 'out');
     }
-    input.focus();
+    focusInput();
   }
 
   function clearScreen() {
     out.innerHTML = '';
-    input.focus();
+    focusInput();
   }
 
   function skipStep() {
@@ -3110,7 +3140,7 @@
       printLine('— Guided steps done. Free play: try the lab commands, or type help to see them. —', 'hint');
     }
     showStep();
-    input.focus();
+    focusInput();
   }
 
   function skipAll() {
@@ -3118,7 +3148,7 @@
     freePlay = true;
     printLine('— Free play: try the lab commands, or type help to see them. —', 'hint');
     showStep();
-    input.focus();
+    focusInput();
   }
 
   // wiring
@@ -3161,12 +3191,12 @@
   clearBtn.addEventListener('click', clearScreen);
   skipBtn.addEventListener('click', skipStep);
   skipAllBtn.addEventListener('click', skipAll);
-  document.getElementById('term').addEventListener('click', function () { input.focus(); });
+  document.getElementById('term').addEventListener('click', function () { focusInput(); });
 
   // welcome
   printLine(DATA.welcome || 'Practice terminal. Type a command, or follow the step above.', 'hint');
   printLine('Type help to see what this terminal understands.', 'hint');
   showStep();
   refreshPrompt();
-  input.focus();
+  focusInput();
 })();

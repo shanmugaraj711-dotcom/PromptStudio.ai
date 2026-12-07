@@ -145,6 +145,9 @@ jobs:
           # 3. Mapping table (condition 2: unknown routes fail closed).
           #    Every scope entry and every changed path must map here.
           #    public/<page>/ -> promptstudioai.in/<page>/
+          #    public/index.html -> promptstudioai.in/ (root homepage;
+          #      added 2026-12-06, Brain ruling: gate the root file
+          #      properly instead of an owner override)
           #    src/            -> promptstudioai.in/ (app shell)
           #    api/            -> promptstudioai.in/api/
           #    root config     -> promptstudioai.in/ (site-wide)
@@ -159,6 +162,8 @@ jobs:
 
           def map_path(p):
               parts = p.split("/")
+              if p == "public/index.html":
+                  return "promptstudioai.in/"
               if parts[0] == "public" and len(parts) >= 3 \
                       and PAGE_RE.fullmatch(parts[1]):
                   return f"promptstudioai.in/{parts[1]}/"
@@ -174,6 +179,8 @@ jobs:
               return "UNKNOWN"
 
           def scope_target(s):
+              if s == "public/index.html":
+                  return "promptstudioai.in/"
               if s in ROOT_FILES:
                   return "promptstudioai.in/"
               if s in ("src/", "api/", ".github/workflows/"):
