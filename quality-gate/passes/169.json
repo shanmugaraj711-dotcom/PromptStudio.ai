@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'MMM yes' 2026-12-05 16:41 IST + 'Confirm plan' 16:59 IST; blanket DevOps approval renewed 2026-12-06 21:53 IST"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [
+    "MMM test Phase 1 copy by Gemini free tier; merge only after Brain QC; WhatsApp button skipped pending owner decision"
+  ],
+  "checks": [
+    "Regenerated from build_site.py on demo-merged main",
+    "Bad phrases count 0 in generated page (Live Terminal Lab / Real CLI / exact terminal / live task verification)",
+    "Fixed phrases present x4",
+    "Demo facade present",
+    "Prices 399/799/999 unchanged"
+  ],
+  "checked_at": "2026-12-07T18:40:00+05:30",
+  "code_sha": "419dd8abe98189a1007f46de53fef78bef04202b",
+  "checker": "bud",
+  "pr": 169,
+  "version": 1
+}
