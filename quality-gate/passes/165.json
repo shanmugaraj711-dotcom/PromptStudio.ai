@@ -6,7 +6,7 @@
   },
   "target_url": "promptstudioai.in/devops/",
   "scope_paths": [
-    "public/devops/index.html"
+    "public/devops/"
   ],
   "known_limits": [
     "MMM test Phase 1 copy by Gemini free tier; merge only after Brain QC; WhatsApp button skipped pending owner decision"
