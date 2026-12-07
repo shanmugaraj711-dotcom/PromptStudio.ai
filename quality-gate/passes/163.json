@@ -6,7 +6,7 @@
   },
   "target_url": "promptstudioai.in/devops/",
   "scope_paths": [
-    "public/devops/index.html"
+    "public/devops/"
   ],
   "known_limits": [
     "Demo video 2AQ8QFvLr3M via click-to-play facade; needs assets PR #162 merged for facade CSS/JS"
