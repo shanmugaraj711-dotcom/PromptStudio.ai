@@ -1,10 +1,23 @@
 {
   "verdict": "PASS",
-  "owner_approval": {"given": true, "via": "Owner 'MMM yes' 2026-12-05 16:41 IST + 'Confirm plan' 16:59 IST; blanket DevOps approval renewed 2026-12-06 21:53 IST"},
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'MMM yes' 2026-12-05 16:41 IST + 'Confirm plan' 16:59 IST; blanket DevOps approval renewed 2026-12-06 21:53 IST"
+  },
   "target_url": "promptstudioai.in/",
-  "scope_paths": ["public/index.html"],
-  "known_limits": ["MMM test Phase 1 copy by Gemini free tier; merge only after Brain QC"],
-  "checks": ["verbatim AI copy from hour0 PDF", "prices 399/799/999 asserted unchanged"],
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [
+    "MMM test Phase 1 copy by Gemini free tier; merge only after Brain QC"
+  ],
+  "checks": [
+    "verbatim AI copy from hour0 PDF",
+    "prices 399/799/999 asserted unchanged"
+  ],
   "checked_at": "2026-12-07T16:35:00+05:30",
-  "code_sha": "c413e99d9a1a6a8c2998180ea40bc10ed0e6ca3e"
+  "code_sha": "c413e99d9a1a6a8c2998180ea40bc10ed0e6ca3e",
+  "checker": "bud",
+  "pr": 166,
+  "version": 1
 }
