@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-06T22:52:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Terminal left-clipping fix verified in real Chromium (Playwright device emulation) at 375/390/540px after a live 'docker ps -a' run: document scroll width == viewport width, terminal left 15px / right = width-15, output scroll width == client width, scrollLeft 0; sight checks at goal hidden_files/sight-checks-step2-fixes/ (v2-docker-fix-terminal-375/390/540.png)",
+    "Header Sign-in pill fully inside viewport at 375/390/540 on sim, lesson and site headers (right edge = width-8/10); sight checks sim-header-signin-*, lesson-header-signin-*, site-header-signin-*",
+    "Count table enforced by new tests/test_counts.py: LESSONS 18 = 2 free + 7 Phase 1 + 9 Phase 2; homepage lists 21 simcards (6 free / 6 Phase 1 / 9 Phase 2); Try block 7 freelinks incl. /sims/v2-docker-fix.html; stale claims absent ('20 interactive simulations', 'Five are free to try', '5 free terminal simulations', '6 free practices total', '4 lessons')",
+    "Suites green after final build: sim2 102 passed, classic sims 896 passed, lesson template suite 18 lessons passed, count suite all passed",
+    "Branch diff vs devops-step2-homepage limited to the six staged files (public/index.html, public/devops/index.html, public/assets/style.css, sim2.js +10/-10, sim.js, sim-chrome.js); no pricing/checkout/payment code touched; fake data only"
+  ],
+  "code_sha": "d84fdfae8eaf27090efda61e62768af52e8ad315",
+  "known_limits": [
+    "Header Sign-in verification used the signed-out button injected exactly as auth.js creates it (local render has no Firebase session); the live signed-out button on the Vercel preview still needs Brain's live-browser confirmation",
+    "public/assets/sim2.js in this PR carries only the containment fix lines on the Step 2 version; the Step 3 quiz upgrade (local engine v2.4.0) lands in its own stacked PR and already contains these fix lines",
+    "Lighthouse/CWV lab numbers were not measured on the preview; changes are CSS containment + static copy",
+    "Assets half of Step 2 fixes split from PR #144/#151 for the single-target gate; content identical to #144 assets."
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "pr": 152,
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "target_url": "promptstudioai.in/assets/",
+  "verdict": "PASS",
+  "version": 1
+}
