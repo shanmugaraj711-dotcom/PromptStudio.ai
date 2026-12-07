@@ -21,7 +21,7 @@
   };
   var PHASE1_LESSONS = ["p1-start", "p1-kafka", "p1-postgresql", "p1-redis", "p1-object-store", "p1-load-balancer", "p1-end-to-end"];
   var PHASE2_LESSONS = ["p2-start", "p2-zero-cost", "p2-kubernetes", "p2-break-fix", "p2-cheat-sheets", "p2-interview", "p2-portfolio", "p2-resume", "p2-best-sites"];
-  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true, 'linux-basics': true, 'git-basics': true, 'linux-server-demo': true, 'v2-docker-fix': true };
+  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true, 'linux-basics': true, 'git-basics': true, 'linux-server-demo': true, 'v2-docker-fix': true, 'quiz-lesson-0': true, 'quiz-error-decoder': true, 'quiz-checkpoint-free': true, 'quiz-review': true };
   var FREE_LESSONS = { "lesson-0": true, "error-decoder": true, "linux-basics": true, "git-basics": true };
   var PHASE_NAMES = { phase1: "Phase 1", phase2: "Phase 2", bundle: "Both phases" };
   var PHASE_PRICES = { phase1: "₹399", phase2: "₹799", bundle: "₹999" };
@@ -50,6 +50,13 @@
     return !!(state && state.entitlements && state.entitlements[phase]);
   }
   function isLocked(phase) { return !owns(phase); }
+  /* Read-only ownership hook for the quiz review queue: paid-phase
+     review questions stay locked until the phase is owned. The
+     devops-state event tells the review page to re-render. */
+  window.__DEVOPS_OWNS__ = function (phase) { return owns(phase); };
+  function announceState() {
+    try { document.dispatchEvent(new Event('devops-state')); } catch (e) { /* older browsers */ }
+  }
 
   /* ---- toast ---- */
   var toastEl = null;
@@ -97,7 +104,7 @@
   }
 
   function refreshState() {
-    if (!currentUser) { state = null; stateLoaded = false; statePending = false; applyPage(); return Promise.resolve(null); }
+    if (!currentUser) { state = null; stateLoaded = false; statePending = false; applyPage(); announceState(); return Promise.resolve(null); }
     statePending = true;
     updatePending();
     return api('/api/devops-state', { method: 'GET' }).then(function (data) {
@@ -105,6 +112,7 @@
       stateLoaded = true;
       statePending = false;
       applyPage();
+      announceState();
       return data;
     }).catch(function (err) {
       /* Keep the last good state: a failed load must never flash the
@@ -389,7 +397,8 @@
       document.querySelector('.sim-about'),
       document.getElementById('step-card'),
       document.getElementById('free-banner'),
-      document.getElementById('term')
+      document.getElementById('term'),
+      document.getElementById('quiz-root')
     ];
     for (var i = 0; i < simBits.length; i++) {
       var bit = simBits[i];
