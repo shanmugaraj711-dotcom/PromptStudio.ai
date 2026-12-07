@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-07T14:20:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Brain re-QC PASS 2026-12-07 08:01 IST on Step 3 fixes preview",
+    "18 lesson pages taken verbatim from Brain-PASS stack head 5dc3c22f2ce05d0e4eba1014bb77d2ce37267c44 (Questions rail linking each lesson to its quiz)",
+    "Lesson template suite 18 lessons passed at build; counts pass",
+    "No pricing/checkout/payment code touched"
+  ],
+  "code_sha": "dc20d809ac0a214ca67c28ec7d3d885acd3d89b2",
+  "known_limits": [
+    "Post-merge live verification of Lesson 0 + quiz links runs in the chain live-verification step"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 158,
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "target_url": "promptstudioai.in/lessons/",
+  "verdict": "PASS",
+  "version": 1
+}
