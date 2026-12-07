@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-07T13:45:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Brain re-QC PASS 2026-12-07 08:01 IST on Step 3 fixes preview: honest card states, missed counts 2+2+2=6, fresh chip Solid, header contained at 540 + desktop, paid lock Rs399 no leak",
+    "File contents taken verbatim from Brain-PASS stack head 5dc3c22f2ce05d0e4eba1014bb77d2ce37267c44 (PR #149 pass commit); style.css diff vs main is quiz-block additions only; sim2.js v2.4.0 replaces the older inline quiz with the quiz.js runner per Step 3 design",
+    "Suites green at build: quiz 69, sim2 102, classic 896, lessons 18, quiz bank 3,194 checks, counts pass",
+    "No pricing/checkout/payment code touched"
+  ],
+  "code_sha": "ab75d341a53aedc92171f122fc70bad2184c068b",
+  "known_limits": [
+    "Signed-in paid-quiz unlock on preview was unexercised at Brain QC; post-merge live verification covers paid lock screens",
+    "Rebuilt as single-target branch off main for the gate; content identical to the #145/#149 stack assets"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 156,
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "target_url": "promptstudioai.in/assets/",
+  "verdict": "PASS",
+  "version": 1
+}

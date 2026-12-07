@@ -478,6 +478,85 @@ details.show-more > summary { cursor: pointer; font-weight: 700; color: var(--bl
 .rf-full-head { margin-top: 30px; }
 @media (prefers-reduced-motion: reduce) { .lesson-rail a, .faded-result { transition: none; } }
 
+/* ---- quiz (Step 3) ---- */
+/* The quiz root is the scroll container inside the fixed-height
+   sim shell: without this, tall summaries (checkpoint reveals) were
+   clipped by the shell's overflow:hidden and unreachable. Bottom
+   padding clears the shell's bottom edge / safe area. */
+#quiz-root{flex:1;min-height:0;width:100%;overflow-y:auto;max-width:720px;margin:0 auto;padding:16px 16px calc(48px + env(safe-area-inset-bottom,0px))}
+.quiz-head h1{font-size:26px;line-height:1.25;margin:8px 0 6px;color:var(--ink)}
+.quiz-sub{color:var(--muted);margin:0 0 10px;line-height:1.5}
+.quiz-badges{margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap}
+.quiz-mastery{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--mint);color:#166534;border:1px solid #bbf7d0}
+.quiz-mastery[data-level="new"]{background:var(--canvas);color:var(--muted);border-color:var(--hair)}
+.quiz-mastery[data-level="getting"]{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.quiz-due{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.quiz-modes{display:grid;gap:10px;margin:6px 0 14px}
+.quiz-mode{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 16px;min-height:48px;cursor:pointer;color:var(--body)}
+.quiz-mode b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
+.quiz-mode span{display:block;font-size:14px;color:var(--muted);line-height:1.45}
+.quiz-mode:hover,.quiz-mode:focus-visible{border-color:var(--blue)}
+.quiz-mode-section{cursor:default}
+.quiz-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quiz-chip{min-height:48px;padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:var(--canvas);color:var(--ink);font-size:14px;cursor:pointer}
+.quiz-chip:hover,.quiz-chip:focus-visible{border-color:var(--blue)}
+.quiz-note{color:var(--muted);font-size:14px;line-height:1.55}
+.quiz-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 8px}
+.quiz-kind{margin-left:auto;font-weight:600;color:var(--ink)}
+.quiz-timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);background:var(--canvas);border:1px solid var(--hair);border-radius:8px;padding:2px 8px}
+.quiz-bar{height:8px;border-radius:99px;background:var(--hair);overflow:hidden;margin:0 0 14px}
+.quiz-bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .25s ease}
+.quiz-card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:18px 16px;box-shadow:0 1px 3px rgba(20,22,26,.06)}
+.quiz-prompt{font-size:19px;line-height:1.45;color:var(--ink);margin:0 0 12px}
+.quiz-code{background:#0d1526;color:#dbe7ff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0 0 14px}
+.quiz-options{display:grid;gap:10px}
+.quiz-option{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--hair);border-radius:12px;padding:13px 14px;min-height:48px;font-size:15.5px;line-height:1.45;color:var(--body);cursor:pointer}
+.quiz-option:hover,.quiz-option:focus-visible{border-color:var(--blue)}
+.quiz-option.picked{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#eff6ff}
+.quiz-option.correct{border-color:var(--green);background:var(--mint);box-shadow:inset 0 0 0 1px var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:#fef2f2;box-shadow:inset 0 0 0 1px var(--red)}
+.quiz-multi-note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.quiz-typed-label{display:block;font-weight:600;color:var(--ink);margin:0 0 8px}
+.quiz-typed{display:flex;gap:8px;flex-wrap:wrap}
+.quiz-typed input{flex:1 1 220px;min-height:48px;border:1.5px solid var(--hair);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink);background:var(--card)}
+.quiz-typed input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.quiz-actions{margin-top:14px}
+.quiz-check{min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--amber);color:#14161a;font-weight:700;font-size:16px;cursor:pointer}
+.quiz-check:hover,.quiz-check:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.quiz-rationale{margin-top:16px;border-top:1px solid var(--hair);padding-top:12px}
+.quiz-verdict{font-size:17px;font-weight:700;margin:0 0 8px}
+.quiz-verdict.ok{color:#15803d}
+.quiz-verdict.no{color:#b91c1c}
+.quiz-why{font-size:14.5px;line-height:1.55;margin:0 0 6px;color:var(--body)}
+.quiz-why.ok{color:#166534}
+.quiz-why.no{color:#7f1d1d}
+.quiz-explain{font-size:14.5px;line-height:1.55;color:var(--body);margin:8px 0}
+.quiz-doc{font-size:14px;color:var(--muted);margin:8px 0 0}
+.quiz-doc a{color:var(--blue-dark)}
+.quiz-version{font-weight:600}
+.quiz-tune{font-size:14px;color:var(--muted);margin:12px 0 0}
+.quiz-tune-btn{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:var(--canvas);color:var(--ink);cursor:pointer}
+.quiz-tune-btn.on{border-color:var(--blue);background:#eff6ff}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.quiz-next{min-height:48px;padding:12px 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.quiz-next:hover,.quiz-next:focus-visible{background:var(--blue-dark)}
+.quiz-prev{min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer}
+.quiz-back{color:var(--blue-dark);font-weight:600}
+.quiz-summary h2{font-size:24px;color:var(--ink);margin:0 0 8px}
+.quiz-first{color:var(--body);line-height:1.55}
+.quiz-gate{font-weight:700;line-height:1.55}
+.quiz-gate.ok{color:#15803d}
+.quiz-gate.no{color:#b91c1c}
+.quiz-review-list{margin:8px 0 14px;padding-left:20px;line-height:1.6}
+.quiz-review-list a{color:var(--blue-dark)}
+.quiz-mastery-line{line-height:1.6}
+.quiz-reveal{border-top:1px solid var(--hair);padding:12px 0 4px}
+.quiz-reveal-q{font-weight:600;color:var(--ink);margin:0 0 4px;line-height:1.45}
+.quiz-widget-status{font-weight:600;color:var(--ink)}
+.review-section{border:1px solid #fde68a;background:#fffbeb;border-radius:16px}
+@media (max-width:480px){.quiz-prompt{font-size:17.5px}.quiz-head h1{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.quiz-bar i{transition:none}}
+
 /* header sign-in slot */
 .auth-slot { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 .auth-btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--hair); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; font-family: var(--sans); cursor: pointer; white-space: nowrap; }
@@ -670,6 +749,14 @@ body.locked .sim-shell > #lock-screen { margin-top: auto; margin-bottom: auto; }
   .auth-chip { display: none; }
   .auth-btn { padding: 0 10px; }
   .sim-topbar { padding: 0 8px; gap: 6px; }
+  /* Quiz/sim topbar at phone widths (Brain QC Step 3): one row could
+     not hold home + exit + title + language switch + Sign in at
+     540px — the title ellipsised and "English" clipped to "Englis".
+     Wrap to two rows: controls on row 1 (language switch unclipped),
+     the full title on its own row 2. */
+  .sim-topbar { flex-wrap: wrap; height: auto; padding: 6px 8px; row-gap: 2px; }
+  .sim-topbar .sim-title { flex: 1 1 100%; order: 3; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; padding: 2px 0 4px; }
+  .sim-topbar .lang-switch { flex: 0 0 auto; max-width: none; }
   .sim-topbar .sim-prog-track { display: none; }
   .sim-topbar .exit { font-size: 12px; }
   .sim-topbar .auth-btn { padding: 0 8px; }

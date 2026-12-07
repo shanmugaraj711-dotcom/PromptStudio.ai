@@ -973,9 +973,64 @@
    * quiz.answered, quiz.questions.<id>.correct. Input format:
    * "answer q1 2" (choice index, 0-based) or the answer() method. */
 
+  /* Normalize a quiz question to the v2 shape:
+   *   { id, type: "mcq"|"multi"|"typed", kind, prompt, code,
+   *     options: [{text, correct, why}], accept: [..], answerText,
+   *     explain, doc: {label, url}, version, skill }
+   * Legacy v1 {choices, answer, explain} maps to mcq options so
+   * older scenarios keep working unchanged. */
+  function normalizeQuizQuestion(q) {
+    var type = q.type || 'mcq';
+    var options = [];
+    if (q.options && q.options.length) {
+      options = q.options.map(function (o) {
+        return { text: String(o.text == null ? '' : o.text), correct: !!o.correct, why: String(o.why || '') };
+      });
+    } else if (q.choices) {
+      options = q.choices.map(function (c, i) {
+        return { text: String(c), correct: i === q.answer, why: i === q.answer ? String(q.explain || '') : '' };
+      });
+    }
+    return {
+      id: q.id, type: type, kind: q.kind || '', prompt: q.prompt || '',
+      code: q.code || '', options: options,
+      accept: (q.accept || []).map(function (a) { return String(a); }),
+      answerText: q.answerText || '', explain: q.explain || '',
+      doc: q.doc || null, version: q.version || '', skill: q.skill || '',
+      lesson: q.lesson || ''
+    };
+  }
+
+  function normalizeQuizQuestions(scenario) {
+    return (((scenario || {}).quiz || {}).questions || []).map(normalizeQuizQuestion);
+  }
+
+  function normalizeTyped(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[`'"]/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/[.\s]+$/, '')
+      .trim();
+  }
+
+  function typedCorrect(q, text) {
+    var t = normalizeTyped(text);
+    if (!t) return false;
+    if (q.answerText && normalizeTyped(q.answerText) === t) return true;
+    return q.accept.some(function (a) { return normalizeTyped(a) === t; });
+  }
+
+  function multiCorrect(q, picks) {
+    var want = [];
+    q.options.forEach(function (o, i) { if (o.correct) want.push(i); });
+    var got = picks.slice().sort(function (a, b) { return a - b; });
+    if (got.length !== want.length) return false;
+    return got.every(function (v, i) { return v === want[i]; });
+  }
+
   function createQuizRunner(scenario) {
     var history, answers;
-    var questions = ((scenario.quiz || {}).questions) || [];
+    var questions = normalizeQuizQuestions(scenario);
     var byId = {};
     questions.forEach(function (q) { byId[q.id] = q; });
     var engine = createTaskEngine(scenario, {
@@ -995,13 +1050,24 @@
       }).length;
     }
 
+    function firstScore() {
+      return questions.filter(function (q) {
+        return answers[q.id] && answers[q.id].firstCorrect;
+      }).length;
+    }
+
     function buildView() {
       var qs = {};
       questions.forEach(function (q) {
+        var a = answers[q.id];
         qs[q.id] = {
-          answered: !!answers[q.id],
-          correct: answers[q.id] ? answers[q.id].correct : false,
-          choice: answers[q.id] ? answers[q.id].choice : null
+          answered: !!a,
+          correct: a ? a.correct : false,
+          firstCorrect: a ? !!a.firstCorrect : false,
+          attempts: a ? a.attempts : 0,
+          choice: a ? a.choice : null,
+          choices: a ? a.choices : [],
+          typed: a ? a.typed : ''
         };
       });
       return {
@@ -1010,6 +1076,7 @@
           answers: answers,
           questions: qs,
           score: score(),
+          firstScore: firstScore(),
           total: questions.length,
           answered: Object.keys(answers).length
         },
@@ -1017,29 +1084,74 @@
       };
     }
 
-    function answer(qid, idx) {
+    function record(q, value) {
+      var correct, choice = null, choices = [], typed = '';
+      if (q.type === 'typed') {
+        typed = String(value == null ? '' : value);
+        correct = typedCorrect(q, typed);
+      } else if (q.type === 'multi') {
+        choices = (Array.isArray(value) ? value : String(value).split(','))
+          .map(function (v) { return parseInt(v, 10); })
+          .filter(function (v, i, arr) { return !isNaN(v) && arr.indexOf(v) === i; })
+          .sort(function (a, b) { return a - b; });
+        var bad = choices.some(function (v) { return v < 0 || v >= q.options.length; });
+        if (bad || !choices.length) return null;
+        correct = multiCorrect(q, choices);
+      } else {
+        choice = parseInt(value, 10);
+        if (isNaN(choice) || choice < 0 || choice >= q.options.length) return null;
+        choices = [choice];
+        correct = !!q.options[choice].correct;
+      }
+      var prev = answers[q.id];
+      answers[q.id] = {
+        choice: choice, choices: choices, typed: typed, correct: correct,
+        attempts: prev ? prev.attempts + 1 : 1,
+        firstCorrect: prev ? prev.firstCorrect : correct
+      };
+      return correct;
+    }
+
+    function answer(qid, value) {
       var q = byId[qid];
       if (!q) return errOut(['Unknown question: ' + qid]);
-      idx = parseInt(idx, 10);
-      if (isNaN(idx) || idx < 0 || idx >= q.choices.length) {
-        return errOut(['Choice out of range for ' + qid + ' (0-' + (q.choices.length - 1) + ')']);
+      var correct = record(q, value);
+      if (correct === null) {
+        return errOut(['Choice out of range for ' + qid + ' (0-' + (q.options.length - 1) + ')']);
       }
-      var correct = idx === q.answer;
-      answers[qid] = { choice: idx, correct: correct };
       var reveal = ((scenario.quiz || {}).reveal) || 'immediate';
-      if (reveal === 'immediate') {
-        var lines = [correct ? 'Correct.' : 'Not quite.'];
-        if (q.explain) lines.push(q.explain);
-        return okOut(lines);
+      if (reveal !== 'immediate') return okOut(['Answer recorded.']);
+      var lines = [correct ? 'Correct.' : 'Not quite.'];
+      var a = answers[qid];
+      if (q.type === 'typed') {
+        if (!correct && q.answerText) lines.push('Expected: ' + q.answerText);
+      } else {
+        a.choices.forEach(function (ci) {
+          var o = q.options[ci];
+          if (o && o.why) lines.push((o.correct ? '✓ ' : '✗ ') + o.text + ' — ' + o.why);
+        });
+        if (!correct) {
+          q.options.forEach(function (o) {
+            if (o.correct && o.why && a.choices.indexOf(q.options.indexOf(o)) < 0) {
+              lines.push('✓ ' + o.text + ' — ' + o.why);
+            }
+          });
+        }
       }
-      return okOut(['Answer recorded.']);
+      if (q.explain) lines.push(q.explain);
+      return okOut(lines);
     }
 
     function run(line) {
-      var m = /^(?:answer\s+)?(\S+)[\s=]+(\d+)$/i.exec(String(line).trim());
-      var res = m ? answer(m[1], m[2]) : errOut(['Answer like: answer q1 2']);
+      var s = String(line).trim();
+      var res = null;
+      var mType = /^type\s+(\S+)\s+(.+)$/i.exec(s);
+      var mAns = /^(?:answer\s+)?(\S+)[\s=]+([\d,\s]+)$/i.exec(s);
+      if (mType) res = answer(mType[1], mType[2]);
+      else if (mAns) res = answer(mAns[1], mAns[2].replace(/\s+/g, ''));
+      else res = errOut(['Answer like: answer q1 2']);
       history.push({
-        raw: String(line), norm: String(line).trim().toLowerCase(),
+        raw: String(line), norm: s.toLowerCase(),
         lines: res.lines.slice(), kind: res.kind,
         taskIndex: engine.getTaskIndex()
       });
@@ -1084,7 +1196,14 @@
 
     return {
       run: run,
-      answer: function (qid, idx) { return run('answer ' + qid + ' ' + idx); },
+      answer: function (qid, value) {
+        var q = byId[qid];
+        if (q && q.type === 'typed') {
+          return run('type ' + qid + ' ' + String(value == null ? '' : value).replace(/\s+/g, ' ').trim());
+        }
+        if (Array.isArray(value)) value = value.join(',');
+        return run('answer ' + qid + ' ' + value);
+      },
       check: function () { return engine.check(); },
       hint: function () { return engine.hint(); },
       reset: function () { setup(); },
@@ -1094,6 +1213,7 @@
       evalTask: function (i) { return engine.evalTask(i); },
       evalPreds: function (preds) { return engine.evalPreds(preds); },
       getHistory: function () { return history.slice(); },
+      getQuestions: function () { return questions.slice(); },
       prompt: function () { return 'quiz>'; },
       completions: function () { return []; },
       getWorld: function () { return { answers: answers }; },
@@ -1172,7 +1292,7 @@
   /* Design tokens (ui-spec §5): semantic, AA pairs on the site dark theme.
      Light-theme values drop in with the site-wide theme toggle (Wave 1 chrome). */
   var SIM2_CSS = [
-    '#sim2-root{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;overflow-x:clip;--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
+    '#sim2-root{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
     '#sim2-root .stepcard{background:var(--s2-surface);color:var(--s2-text);border:1px solid var(--s2-border);box-shadow:none}',
     '#sim2-root .stepcount{color:var(--s2-info)}',
     '#sim2-root code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#fcd34d;background:rgba(245,158,11,.12);padding:1px 6px;border-radius:5px}',
@@ -1225,17 +1345,14 @@
     '.sim2-note{color:var(--s2-muted)}',
     '#sim2-root .terminal{min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-grid>*{min-width:0}',
-    '#sim2-root .term-out{overflow-x:hidden;overflow-x:clip;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
+    '#sim2-root .term-out{overflow-x:hidden;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-tablewrap{overflow-x:auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0}',
     '.sim2-table{display:table;width:max-content;min-width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
     '.sim2-thead{display:table-header-group;color:var(--s2-muted);font-weight:700}',
     '.sim2-trow{display:table-row}',
     '.sim2-cell{display:table-cell;padding:2px 14px 2px 0;white-space:nowrap;vertical-align:top}',
-    '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden;overflow-x:clip}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
-    '#sim2-input{font-size:16px;flex:1 1 auto;min-width:0}',
-    '#sim2-root .term-input-row{min-width:0;max-width:100%;box-sizing:border-box}',
-    '#sim2-root .tprompt{flex:none}',
-    '#sim2-root .terminal{overflow-x:clip}',
+    '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
+    '#sim2-input{font-size:16px}',
     '.sim2-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 2px;max-width:100%;box-sizing:border-box}',
     '.sim2-chip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
     '.sim2-chip.sym{min-width:44px;padding:8px 10px;text-align:center}',
@@ -1245,7 +1362,15 @@
     '.sim2-choice{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-size:15px;cursor:pointer}',
     '.sim2-choice.correct{border-color:var(--s2-ok-border);background:#12241a}',
     '.sim2-choice.wrong{border-color:var(--s2-err-border);background:var(--s2-err-bg)}',
-    '.sim2-quiz-explain{font-size:14px;color:var(--s2-muted);margin-top:6px;line-height:1.5}'
+    '.sim2-quiz-explain{font-size:14px;color:var(--s2-muted);margin-top:6px;line-height:1.5}',
+    '.sim2-quiz-code{background:var(--s2-code-bg,#0d1526);color:#dbe7ff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0 0 10px}',
+    '.sim2-choice.picked{border-color:var(--s2-accent,#0f766e);box-shadow:inset 0 0 0 1px var(--s2-accent,#0f766e)}',
+    '.sim2-choice.reveal{border-color:#15803d}',
+    '.sim2-quiz-typed{display:flex;gap:8px;flex-wrap:wrap}',
+    '.sim2-quiz-input{flex:1 1 200px;min-height:48px;border:1px solid var(--s2-border);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--s2-surface);color:var(--s2-text)}',
+    '.sim2-quiz-why{font-size:14px;line-height:1.5;margin-top:6px}',
+    '.sim2-quiz-why.ok{color:#15803d}',
+    '.sim2-quiz-why.no{color:#b91c1c}'
   ].join('\n');
 
   function defaultRows(e) {
@@ -1403,35 +1528,6 @@
     } catch (e) { /* storage unavailable */ }
     function focusInput() { if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } }
 
-    /* Focus-scroll guard. When the input gains focus, the browser scrolls
-       every scrollable ancestor so the field is visible. Any ancestor with
-       horizontal scrollable overflow (the overflow:hidden root, the output
-       scroller, a table wrap, the document itself) can be shifted left by
-       that scroll, clipping the stacked-table labels and the prompt at the
-       exact moment the learner starts typing. Reset every horizontal
-       scroll position on focus — immediately, next frame, and after the
-       on-screen keyboard settles — so the terminal can never sit shifted.
-       The CSS half of the fix (overflow-x:clip + shrinkable input) removes
-       the overflow this scroll feeds on. */
-    function resetHScroll() {
-      if (root) root.scrollLeft = 0;
-      if (out) out.scrollLeft = 0;
-      if (root) {
-        var term = root.querySelector('.terminal');
-        if (term) term.scrollLeft = 0;
-        var wraps = root.querySelectorAll('.sim2-tablewrap');
-        for (var i = 0; i < wraps.length; i++) wraps[i].scrollLeft = 0;
-      }
-      var se = document.scrollingElement;
-      if (se && se.scrollLeft) se.scrollLeft = 0;
-    }
-    function guardFocusScroll() {
-      resetHScroll();
-      if (window.requestAnimationFrame) requestAnimationFrame(resetHScroll);
-      setTimeout(resetHScroll, 60);
-      setTimeout(resetHScroll, 350);
-    }
-
     var tableBuf = [];
     function flushTable() {
       if (!tableBuf.length || !out) { tableBuf = []; return; }
@@ -1537,22 +1633,87 @@
     function renderQuiz() {
       if (!quizEl) return;
       var view = runner.getState().view;
-      var questions = ((scenario.quiz || {}).questions) || [];
+      var questions = runner.getQuestions ? runner.getQuestions() : normalizeQuizQuestions(scenario);
       quizEl.innerHTML = questions.map(function (q, qi) {
         var st = view.quiz.questions[q.id] || {};
-        var choices = q.choices.map(function (c, ci) {
-          var cls = 'sim2-choice';
-          if (st.answered && st.choice === ci) cls += st.correct ? ' correct' : ' wrong';
-          return '<button class="' + cls + '" type="button" data-qid="' + esc(q.id) + '" data-choice="' + ci + '">' +
-            esc(c) + '</button>';
-        }).join('');
-        var explain = st.answered && q.explain
-          ? '<div class="sim2-quiz-explain">' + (st.correct ? '✓ ' : '✗ ') + esc(q.explain) + '</div>' : '';
-        return '<div class="sim2-quiz-q"><h4>' + (qi + 1) + '. ' + esc(q.prompt) + '</h4>' + choices + explain + '</div>';
+        var code = q.code ? '<pre class="sim2-quiz-code">' + esc(q.code) + '</pre>' : '';
+        var body = '';
+        if (q.type === 'typed') {
+          body = '<div class="sim2-quiz-typed"><input type="text" class="sim2-quiz-input" data-qid="' + esc(q.id) +
+            '" value="' + esc(st.typed || '') + '" placeholder="Type your answer" aria-label="Your answer">' +
+            '<button class="sim2-choice sim2-quiz-submit" type="button" data-qid="' + esc(q.id) + '">Check</button></div>';
+        } else {
+          body = q.options.map(function (o, ci) {
+            var cls = 'sim2-choice';
+            var picked = (st.choices || []).indexOf(ci) >= 0;
+            if (st.answered && picked) cls += o.correct ? ' correct' : ' wrong';
+            if (st.answered && o.correct && !st.correct) cls += ' reveal';
+            if (q.type === 'multi' && picked && !st.answered) cls += ' picked';
+            return '<button class="' + cls + '" type="button" data-qid="' + esc(q.id) + '" data-choice="' + ci + '"' +
+              (q.type === 'multi' ? ' aria-pressed="' + (picked ? 'true' : 'false') + '"' : '') + '>' +
+              esc(o.text) + '</button>';
+          }).join('');
+          if (q.type === 'multi') {
+            body += '<button class="sim2-choice sim2-quiz-submit" type="button" data-qid="' + esc(q.id) + '">Check my picks</button>';
+          }
+        }
+        var why = '';
+        if (st.answered) {
+          var bits = [];
+          if (q.type === 'typed') {
+            bits.push('<div class="sim2-quiz-why ' + (st.correct ? 'ok' : 'no') + '">' +
+              (st.correct ? '✓ ' : '✗ ') + esc(q.answerText || '') +
+              (q.explain ? ' — ' + esc(q.explain) : '') + '</div>');
+          } else {
+            q.options.forEach(function (o, ci) {
+              var picked = (st.choices || []).indexOf(ci) >= 0;
+              if ((picked || o.correct) && o.why) {
+                bits.push('<div class="sim2-quiz-why ' + (o.correct ? 'ok' : 'no') + '">' +
+                  (o.correct ? '✓ ' : '✗ ') + esc(o.text) + ' — ' + esc(o.why) + '</div>');
+              }
+            });
+            if (q.explain) bits.push('<div class="sim2-quiz-explain">' + esc(q.explain) + '</div>');
+          }
+          why = bits.join('');
+        }
+        return '<div class="sim2-quiz-q"><h4>' + (qi + 1) + '. ' + esc(q.prompt) + '</h4>' + code + body + why + '</div>';
       }).join('');
-      Array.prototype.forEach.call(quizEl.querySelectorAll('.sim2-choice'), function (btn) {
+      Array.prototype.forEach.call(quizEl.querySelectorAll('.sim2-choice[data-choice]'), function (btn) {
         btn.addEventListener('click', function () {
-          runner.run('answer ' + btn.getAttribute('data-qid') + ' ' + btn.getAttribute('data-choice'));
+          var qid = btn.getAttribute('data-qid');
+          var q = null;
+          questions.forEach(function (x) { if (x.id === qid) q = x; });
+          if (q && q.type === 'multi') {
+            var st2 = runner.getState().view.quiz.questions[qid] || {};
+            var picks = (st2.choices || []).slice();
+            var ci = parseInt(btn.getAttribute('data-choice'), 10);
+            var at = picks.indexOf(ci);
+            if (at >= 0) picks.splice(at, 1); else picks.push(ci);
+            btn.classList.toggle('picked', at < 0);
+            btn.setAttribute('aria-pressed', at < 0 ? 'true' : 'false');
+            btn._picks = picks;
+            quizEl._picks = quizEl._picks || {};
+            quizEl._picks[qid] = picks;
+            return;
+          }
+          runner.answer(qid, btn.getAttribute('data-choice'));
+          renderAll();
+          saveProgress();
+        });
+      });
+      Array.prototype.forEach.call(quizEl.querySelectorAll('.sim2-quiz-submit'), function (btn) {
+        btn.addEventListener('click', function () {
+          var qid = btn.getAttribute('data-qid');
+          var q = null;
+          questions.forEach(function (x) { if (x.id === qid) q = x; });
+          if (q && q.type === 'typed') {
+            var inp = quizEl.querySelector('.sim2-quiz-input[data-qid="' + qid + '"]');
+            runner.answer(qid, inp ? inp.value : '');
+          } else {
+            var picks = (quizEl._picks && quizEl._picks[qid]) || [];
+            if (!picks.length) return;
+            runner.answer(qid, picks);
+          }
           renderAll();
           saveProgress();
         });
@@ -1743,12 +1904,6 @@
       });
     }
 
-    /* Any focus inside the sim (input, code editor, buttons) re-asserts
-       the no-horizontal-shift rule; resize/orientation can strand a
-       scroll position too. */
-    if (root) root.addEventListener('focusin', guardFocusScroll);
-    if (window.addEventListener) window.addEventListener('resize', resetHScroll);
-
     checkBtn.addEventListener('click', doCheck);
     hintBtn.addEventListener('click', doHint);
     var resetBtn = document.getElementById('sim2-reset');
@@ -1826,7 +1981,7 @@
     registerCodeEvaluator: registerCodeEvaluator,
     parseTableBlock: parseTableBlock,
     isTableLine: isTableLine,
-    version: '2.3.0'
+    version: '2.4.0'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SIM2;
   global.SIM2 = SIM2;
