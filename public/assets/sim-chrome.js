@@ -37,6 +37,35 @@
   }
   function scrollBottom() { out.scrollLeft = 0; out.scrollTop = out.scrollHeight; }
 
+  /* Focus-scroll guard (mirrors engine/sim.js): focusing the input makes
+     the browser scroll scrollable ancestors to reveal it; any horizontal
+     scrollable overflow then shifts the terminal left and clips labels
+     and the prompt while the learner types. Reset every horizontal
+     scroll position on focus, and bring the input into view with a
+     vertical-only scroll — never scrollIntoView, which also moves
+     ancestors horizontally. */
+  function resetHScroll() {
+    if (out) out.scrollLeft = 0;
+    var term = document.getElementById('term');
+    if (term) {
+      term.scrollLeft = 0;
+      var wraps = term.querySelectorAll('.ttablewrap');
+      for (var i = 0; i < wraps.length; i++) wraps[i].scrollLeft = 0;
+    }
+    var se = document.scrollingElement;
+    if (se && se.scrollLeft) se.scrollLeft = 0;
+  }
+  function bringInputIntoView() {
+    if (!input) return;
+    var rect = input.getBoundingClientRect();
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    var dy = 0;
+    if (rect.bottom > vh - 8) dy = rect.bottom - (vh - 8);
+    else if (rect.top < 8) dy = rect.top - 8;
+    if (dy) window.scrollBy(0, dy);
+    resetHScroll();
+  }
+
   /* --- done flash: the engine prints "— Step done. Next: —" into the
          terminal right when a step completes. Flash the card green for
          900ms with a "✓ STEP N COMPLETE" badge. Skips print a different
@@ -106,7 +135,7 @@
       var pill = e.target.closest ? e.target.closest('.scmd') : null;
       if (!pill) return;
       input.value = pill.textContent.trim();
-      input.focus();
+      try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
     });
   }
 
@@ -114,7 +143,7 @@
   function sendKey(key) {
     var ev = new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true });
     input.dispatchEvent(ev);
-    input.focus();
+    try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
   }
   if (tabBtn) tabBtn.addEventListener('click', function () { sendKey('Tab'); });
   if (upBtn) upBtn.addEventListener('click', function () { sendKey('ArrowUp'); });
@@ -172,11 +201,13 @@
          keyboard animation has settled, and bring the input into
          view. Secondary to the card collapse. --- */
   input.addEventListener('focus', function () {
+    resetHScroll();
+    if (window.requestAnimationFrame) requestAnimationFrame(resetHScroll);
     updateKbd();
     setTimeout(updateKbd, 350);
     setTimeout(function () {
       if (document.activeElement !== input) return;
-      if (input.scrollIntoView) input.scrollIntoView({ block: 'nearest' });
+      bringInputIntoView();
       scrollBottom();
     }, 300);
   });
