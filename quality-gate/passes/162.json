@@ -6,8 +6,7 @@
   },
   "target_url": "promptstudioai.in/assets/",
   "scope_paths": [
-    "public/assets/style.css",
-    "public/assets/demo.js"
+    "public/assets/"
   ],
   "known_limits": [
     "Demo facade loads YouTube iframe only on tap; noscript fallback link included"
