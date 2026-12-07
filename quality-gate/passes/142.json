@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 142,
+  "checker": "bud",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner blanket approval 2026-12-06 ~19:32 IST; renewed 2026-12-06 21:53 IST ('Approve all for devops no need to ask again'): DevOps build steps/fixes proceed without owner asks, and production merge is authorized once previews pass Brain QC (previews go to Brain first; parent coordinates merge order). Pricing changes still need the owner's word. This agent does not merge until the parent confirms Brain QC pass."
+  },
+  "target_url": "promptstudioai.in/sims/",
+  "scope_paths": [
+    "public/sims/"
+  ],
+  "known_limits": [
+    "Only four classic sim pages changed (embedded lab-output spacing); v2 sim pages are unchanged in this PR because the engine changes ship in the stacked assets PR",
+    "Preview text fetch confirms the sim shell copy; interactive terminal behavior is verified by the Node suites and local 390px/375px sight checks, not by the text fetcher",
+    "Lighthouse/CWV lab numbers were not measured on the preview; sim pages are small static HTML shells"
+  ],
+  "checks": [
+    "Classic sims suite: 896 passed, 0 failed (engine output vs lab output equality restored for p1-start, p2-cheat-sheets, p2-kubernetes, postgresql)",
+    "sim2 suite: 102 passed, 0 failed; lesson template suite: 18 lessons, all checks passed",
+    "Preview verified: main Vercel deployment for PR #142 completed successfully; fetched the PostgreSQL sim preview page and confirmed the practice-simulation shell and lesson back-link",
+    "390px/375px sight checks in goal hidden_files/sight-checks-step2 show docker/kubectl tables stacked with all columns visible and chips/symbol row inside the terminal card",
+    "No scenario logic, commands, pricing, checkout, or payment code touched; fake data only"
+  ],
+  "checked_at": "2026-12-06T21:55:27+05:30",
+  "code_sha": "49fc8a82c697ec5a9727c22852f546fbe50cda23"
+}
