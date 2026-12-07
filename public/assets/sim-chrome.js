@@ -35,7 +35,7 @@
       ? Math.round(((currentStep - 1) / totalSteps) * 100) : 0);
     progFill.style.width = pct + '%';
   }
-  function scrollBottom() { out.scrollTop = out.scrollHeight; }
+  function scrollBottom() { out.scrollLeft = 0; out.scrollTop = out.scrollHeight; }
 
   /* --- done flash: the engine prints "— Step done. Next: —" into the
          terminal right when a step completes. Flash the card green for
