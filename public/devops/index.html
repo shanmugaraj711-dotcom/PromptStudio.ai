@@ -443,7 +443,54 @@ $ cd my-app
   <a class="btn" id="sticky-continue" href="/lessons/p1-start.html" hidden>Continue learning &rarr;</a>
 </div>
 <script defer src="/assets/hero.js"></script>
-<script defer src="/assets/demo.js"></script>
+<style>
+/* ---- demo section (Step 4) ---- */
+.hero-demo-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:10px 0 0;color:var(--blue-dark);font-weight:700;font-size:16px}
+.demo-section{border:1px solid var(--hair);background:var(--card);border-radius:16px;padding:20px 16px;margin:18px 0}
+.demo-grid{display:grid;gap:18px}
+.demo-player{max-width:360px;width:100%;margin:0 auto}
+.demo-facade{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:9/16;max-height:560px;border:0;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(160deg,#1d4ed8,#0d1526 70%);padding:20px;text-align:center;font-family:var(--sans)}
+.demo-facade:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.demo-play{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--amber);color:#14161a;font-size:30px}
+.demo-facade-title{font-size:19px;font-weight:800;line-height:1.35}
+.demo-facade-meta{font-size:14px;color:#dbe7ff}
+.demo-frame{width:100%;aspect-ratio:9/16;max-height:560px;border:0;border-radius:16px;background:#000}
+.demo-side p{line-height:1.6;color:var(--body)}
+.demo-side .btn{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 10px;text-align:center}
+.demo-note{font-size:14px;color:var(--muted)}
+@media (min-width:760px){.demo-grid{grid-template-columns:360px 1fr;align-items:start}.demo-player{margin:0}}
+</style>
+<script>
+/* demo.js — click-to-play YouTube facade (Step 4).
+ * The iframe (and every byte of YouTube) loads only after the
+ * learner taps play, so the homepage keeps its LCP/byte budget.
+ * No autoplay on page load, ever. */
+(function () {
+  'use strict';
+  function mount(btn) {
+    var id = btn.getAttribute('data-demo-video');
+    if (!id || !/^[A-Za-z0-9_-]{6,20}$/.test(id)) return;
+    var frame = document.createElement('iframe');
+    frame.className = 'demo-frame';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id +
+      '?autoplay=1&rel=0';
+    frame.title = 'DevOps Kit demo video';
+    frame.setAttribute('allow',
+      'accelerometer; autoplay; encrypted-media; picture-in-picture');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    btn.parentNode.replaceChild(frame, btn);
+    frame.focus();
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var buttons = document.querySelectorAll('[data-demo-video]');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () { mount(btn); });
+    });
+  });
+})();
+
+</script>
 <script defer src="/assets/quiz.js"></script>
 
 <div class="auth-modal" id="auth-modal" hidden>
