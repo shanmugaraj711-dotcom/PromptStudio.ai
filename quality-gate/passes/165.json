@@ -14,10 +14,11 @@
   "checks": [
     "verbatim AI copy from hour0 PDF",
     "prices 399/799/999 asserted unchanged",
-    "diff 51 lines copy-only"
+    "diff 51 lines copy-only",
+    "Brain QC honesty wording fixes applied (4 phrases)"
   ],
   "checked_at": "2026-12-07T16:30:00+05:30",
-  "code_sha": "2d788a32f21a6eb57a2711f19de189c29ebf5657",
+  "code_sha": "096f7620ff456f7eab3019fdb9b0095d2da740df",
   "checker": "bud",
   "pr": 165,
   "version": 1
