@@ -12,9 +12,9 @@
     "public/devops/"
   ],
   "known_limits": [
-    "public/index.html (the root homepage copy) has no entry in the quality-gate mapping table, which maps public/<page>/ paths; same known gap recorded on PR #120. The identical homepage is also shipped at public/devops/index.html, which is in scope. Merge coordinator needs the PR #120-style owner override or a gate-table update for the root file",
     "The text fetcher returned a stale 'Deployment is building' cache for the branch preview alias at check time, after GitHub reported the main Vercel deployment successful; homepage card verified in branch HTML and local 390px sight check, rendered preview to be confirmed in Brain's live-browser check",
-    "Lighthouse/CWV lab numbers were not measured on the preview; homepage change is one static card"
+    "Lighthouse/CWV lab numbers were not measured on the preview; homepage change is one static card",
+    "Root homepage change split out of this PR (revert commit 2285ef8); it ships in its own root-target PR after the gate mapping in PR #150. This PR now changes only public/devops/index.html."
   ],
   "checks": [
     "Discoverability (Brain S10 fix 3): homepage free-practice card 'Fix the Broken Web Server' links to /sims/v2-docker-fix.html with 'Launch Checked Practice'; verified by grep in local build and in branch public/index.html via GitHub file read",
@@ -24,5 +24,5 @@
     "No pricing/checkout/payment code touched; fake data only"
   ],
   "checked_at": "2026-12-06T22:01:57+05:30",
-  "code_sha": "230d36ba0b332d08084c9e9c4d70756d02bada67"
+  "code_sha": "2285ef82ed42d15c7ea8bc8f7a3e0bf97eb9bbdc"
 }
