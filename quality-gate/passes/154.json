@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-07T13:20:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Focus-scroll fix Brain re-QC PASS 2026-12-06 23:42 IST: input flex/min-width + overflow-x:clip + resetHScroll on focus; measured scrollLeft 59px@375 -> 0 on preview",
+    "Workflow gate mapping committed via GitHub web editor bd7671c871b89e492ac00886127aa4272bee2ce6: Preview diff + commit page both show exactly 3 hunks, 7 additions, 0 deletions (mapping comment + map_path guard + scope_target guard for public/index.html -> promptstudioai.in/)",
+    "Branch devops-step2-focusfix-v2 off main carries only: public/assets/sim-chrome.js, sim.js, sim2.js, style.css (focus-fix versions) + .github/workflows/gate-check.yml; no pricing/checkout/payment code touched"
+  ],
+  "code_sha": "bd7671c871b89e492ac00886127aa4272bee2ce6",
+  "known_limits": [
+    "The public/index.html gate mapping takes effect for later PRs once this PR merges; the root-homepage PR follows immediately after",
+    "Post-merge live verification of the focus fix on production still to run in the chain's live-verification step"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 154,
+  "scope_paths": [
+    "public/assets/",
+    ".github/workflows/"
+  ],
+  "target_url": "promptstudioai.in/assets/",
+  "verdict": "PASS",
+  "version": 1
+}
