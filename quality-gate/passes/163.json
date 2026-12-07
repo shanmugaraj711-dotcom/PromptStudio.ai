@@ -15,10 +15,11 @@
     "diff vs main additions-only (24 lines)",
     "demo section + hero link present",
     "Try-free CTAs to Lesson 0 + free Docker sim",
-    "no pricing changes"
+    "no pricing changes",
+    "Brain QC fix: facade JS+CSS inlined so click plays without assets PR"
   ],
   "checked_at": "2026-12-07T16:05:00+05:30",
-  "code_sha": "8314cc4626c27c5845c8aa27c9b0ee0e04b9495a",
+  "code_sha": "eaa8072cd5efce728794799fbd8b62b4754ce422",
   "checker": "bud",
   "pr": 163,
   "version": 1
