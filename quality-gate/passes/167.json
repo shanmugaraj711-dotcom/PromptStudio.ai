@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST + blanket DevOps approval renewed 2026-12-06 21:53 IST; preview work approved without re-ask 2026-12-07 voice call"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [
+    "Mirror of demo section; needs assets PR #162 for facade CSS/JS"
+  ],
+  "checks": [
+    "diff vs main additions-only",
+    "demo section + hero link present",
+    "no pricing changes"
+  ],
+  "checked_at": "2026-12-07T17:40:00+05:30",
+  "code_sha": "e24c756d248ff6a23a3949efaf24b33b1183a8a0",
+  "checker": "bud",
+  "pr": 167,
+  "version": 1
+}
