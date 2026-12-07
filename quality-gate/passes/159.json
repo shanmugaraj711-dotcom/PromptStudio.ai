@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-07T14:35:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Brain re-QC PASS 2026-12-07 08:01 IST on Step 3 fixes preview (review card honest states verified)",
+    "Diff vs current main verified locally: review-card block + per-lesson quiz-link additions only; no other page changes",
+    "File taken verbatim from Brain-PASS stack head 5dc3c22f2ce05d0e4eba1014bb77d2ce37267c44",
+    "No pricing/checkout/payment code touched"
+  ],
+  "code_sha": "bec22f6a12bc86d7e86103601d69f1f8be7297c1",
+  "known_limits": [
+    "Review card links to /quizzes/review.html, which lands in the immediately following PR"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 159,
+  "scope_paths": [
+    "public/devops/"
+  ],
+  "target_url": "promptstudioai.in/devops/",
+  "verdict": "PASS",
+  "version": 1
+}
