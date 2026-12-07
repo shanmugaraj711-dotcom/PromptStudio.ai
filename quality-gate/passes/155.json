@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-07T13:30:00+05:30",
+  "checker": "bud",
+  "checks": [
+    "Root homepage file verified locally: 60,541 B, md5 a6eeb9c98b1f1dfffbe955c7daf5fe28, contains '18 lessons + 21 interactive simulations' and 'Try 7 Practices'",
+    "Count table Brain QC PASS 2026-12-06 22:39 IST (18 lessons = 2 free + 7 Phase 1 + 9 Phase 2; 21 simcards 6/6/9; Try block 7 free links)",
+    "Gate mapping for public/index.html -> promptstudioai.in/ landed on main via PR #154 (merge 0572d85f8ed6a681f220b3039140aaaa25fd8627)",
+    "No pricing/checkout/payment code touched; homepage copy + entry card only"
+  ],
+  "code_sha": "4189ccc5ee2e9c0da68c18210fcfc3f125a28e95",
+  "known_limits": [
+    "Post-merge live verification of homepage counts runs in the chain live-verification step"
+  ],
+  "owner_approval": {
+    "given": true,
+    "via": "Owner 'Merge' 2026-12-07 06:59 IST (relayed by Brain) authorizing the DevOps merge chain resumption, on top of owner blanket DevOps approval renewed 2026-12-06 21:53 IST. Pricing unchanged."
+  },
+  "pr": 155,
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "target_url": "promptstudioai.in/",
+  "verdict": "PASS",
+  "version": 1
+}
