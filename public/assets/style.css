@@ -752,7 +752,10 @@ body.locked .sim-shell > #lock-screen { margin-top: auto; margin-bottom: auto; }
   #btn-sidebar .sb-label, .nav-back .nb-label { display: none; }
   #btn-sidebar { min-width: 44px; justify-content: center; padding: 0 8px; }
   .nav-back { min-width: 44px; justify-content: center; padding: 0 6px; }
-  .lang-switch { flex: 0 1 76px; max-width: 76px; min-width: 0; margin-right: 0; padding: 6px 4px; }
+  /* Brain QC 2026-12-08: 76px cap clipped "English" to "Englis" on
+     the roadmap header — the switch keeps its natural width and the
+     wordmark/title ellipsises instead (same fix as lesson header). */
+  .lang-switch { flex: 0 0 auto; max-width: none; min-width: 0; margin-right: 0; padding: 6px 4px; }
   .auth-slot { gap: 4px; }
   .auth-chip { display: none; }
   .auth-btn { padding: 0 10px; }
@@ -841,6 +844,8 @@ html[lang=hi] body,html[lang=te] body,html[lang=ta] body{line-height:1.7}
 .rm-node{display:flex;gap:10px;align-items:center;border:1px solid var(--hair);border-radius:12px;padding:10px 12px;min-height:48px;background:var(--canvas)}
 .rm-node a{color:var(--blue-dark);font-weight:600}
 .rm-node-state{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rm-node-review{font-size:12.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.rm-node{flex-wrap:wrap}
 .rm-node[data-state="solid"] .rm-node-state,.rm-node[data-state="mastered"] .rm-node-state{color:#166534}
 .rm-node[data-state="getting"] .rm-node-state{color:#92400e}
 .ql-group{margin:18px 0}
