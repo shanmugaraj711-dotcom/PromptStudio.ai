@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 180,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Roadmap page adds Continue CTA slot (data-continue) filled by progress.js with first not-yet-solid lesson",
+    "Rebased onto roadmap assets main (#179 merged 6997697f: earned states, lab progress, review pills, lang fix)",
+    "Local verify: lang switch 87px at 390/375, no horizontal scroll; seeded-store node states + review pill + Continue verified",
+    "Brain QC addition: Phase 1 \u20b9399 / Phase 2 \u20b9799 one-time price tags on roadmap headings (display only, no pricing change)"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "80cc3c3ea80a39e8c06d730708773dfbab56e5a1"
+}
