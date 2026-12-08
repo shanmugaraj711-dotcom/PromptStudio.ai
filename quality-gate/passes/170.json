@@ -3,11 +3,23 @@
   "checker": "bud",
   "pr": 170,
   "version": 1,
-  "owner_approval": {"given": true, "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"},
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
   "target_url": "promptstudioai.in/assets/",
-  "scope_paths": ["public/assets/"],
-  "known_limits": ["Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge", "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"],
-  "checks": ["Local build + full test suites green (counts, lessons 18, quizzes 3194, focus-guard, step4, sim2 102, sims 896, quiz 69, sticky-bar)", "Local sight-check screenshots at 1440/1024/768/390/375: split view, stacked workspace, sticky bar, sim-page rail all render; no horizontal scroll", "Sim logic, quiz logic, pricing, checkout untouched (presentation CSS + layout JS only)"],
-  "checked_at": "2026-12-07T20:50:00+05:30",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Local build + full test suites green (counts, lessons 18, quizzes 3194, focus-guard, step4, sim2 102, sims 896, quiz 69, sticky-bar)",
+    "Local sight-check screenshots at 1440/1024/768/390/375: split view, stacked workspace, sticky bar, sim-page rail all render; no horizontal scroll",
+    "Sim logic, quiz logic, pricing, checkout untouched (presentation CSS + layout JS only)"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
   "code_sha": "3fc5d52b636683b596a47e05f4897fe83daa4579"
 }
