@@ -895,6 +895,12 @@ body.sim-sheet-open{overflow:hidden}
 .lesson-content{padding-bottom:110px}
 .sim-actionbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:var(--sim-kbd,0px);z-index:60;background:var(--card);border-top:1px solid var(--hair);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
 .sim-actionbar .btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px}
+/* Gemini review 2026-12-08: current-task banner pinned above the
+   keyboard while the terminal input is focused on phone. */
+.sim-taskbanner{display:flex;gap:8px;align-items:flex-start;position:fixed;left:0;right:0;bottom:calc(var(--sim-kbd,0px) + 72px);z-index:61;background:var(--ink);color:#fff;padding:9px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.sim-taskbanner[hidden]{display:none}
+.sim-taskbanner-label{font-weight:800;color:#fbbf24;flex-shrink:0}
+.sim-taskbanner-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sim-pane-actions{display:none}
 .sim-frame-wrap{height:62dvh;min-height:440px}
 .lesson-rail-card{margin-bottom:16px}
