@@ -21,6 +21,6 @@
     "Paid lessons keep body.locked hiding; framed sim pages enforce their own lock screens",
     "Brain QC fix: workspace intro matches framed sim on all 18 (v2 labs use scenario title + intro; verified lesson-0/redis/kubernetes/kafka goal text)"
   ],
-  "checked_at": "2026-12-07T20:50:00+05:30",
+  "checked_at": "2026-12-08T20:25:45+05:30",
   "code_sha": "b2ea9a8eb3525ce79fb5ff5b3f4cb404bc755ff0"
 }
