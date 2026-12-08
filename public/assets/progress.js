@@ -1,0 +1,228 @@
+/* progress.js — Step 4 roadmap + quizzes-list progress display.
+ * Reads the Step 3 quiz store (localStorage 'quiz:v1', written by
+ * engine/quiz.js) and fills earned states into the page. Read-only:
+ * this file never writes progress. States use icon + text, never
+ * colour alone. Safe when storage is empty or blocked. */
+(function () {
+  'use strict';
+  var STORE_KEY = 'quiz:v1';
+  var LESSON_TOTAL = 18;
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 1) return null;
+      d.q = d.q || {}; d.lessons = d.lessons || {};
+      d.checkpoints = d.checkpoints || {};
+      return d;
+    } catch (e) { return null; }
+  }
+
+  function lessonState(data, slug) {
+    if (!data) return 'new';
+    var l = data.lessons[slug];
+    if (!l || !l.attempts) return 'new';
+    if (l.mastered) return 'mastered';
+    if (l.solid) return 'solid';
+    return 'getting';
+  }
+
+  function stateLabel(state, best) {
+    var pct = Math.round((best || 0) * 100);
+    if (state === 'mastered') return '★ Mastered · best ' + pct + '%';
+    if (state === 'solid') return '✓ Solid · best ' + pct + '%';
+    if (state === 'getting') return 'Getting it · best ' + pct + '%';
+    return 'Not started';
+  }
+
+  function dueCount(data) {
+    if (!data) return 0;
+    var t = Date.now();
+    return Object.keys(data.q).filter(function (qid) {
+      var r = data.q[qid];
+      return r.due != null && r.due <= t && r.stage < 3;
+    }).length;
+  }
+
+  function dueByLesson(data) {
+    var out = {};
+    if (!data) return out;
+    var t = Date.now();
+    Object.keys(data.q).forEach(function (qid) {
+      var r = data.q[qid];
+      if (r.due != null && r.due <= t && r.stage < 3 && r.lesson) {
+        out[r.lesson] = (out[r.lesson] || 0) + 1;
+      }
+    });
+    return out;
+  }
+
+  function nextDue(data) {
+    if (!data) return null;
+    var t = Date.now(), best = null;
+    Object.keys(data.q).forEach(function (qid) {
+      var r = data.q[qid];
+      if (r.due != null && r.due > t && r.stage < 3) {
+        if (best == null || r.due < best) best = r.due;
+      }
+    });
+    return best;
+  }
+
+  /* Break-fix lab progress (sim2 store) + worked-example completion
+     (lesson store). Read-only, same honesty rule: only earned state
+     shows. Scenario id -> lesson slug + task total. */
+  var LABS = {
+    'lesson-0': { key: 'sim2:docker-fix-web', total: 5 },
+    'p1-redis': { key: 'sim2:redis-replica', total: 5 },
+    'p2-kubernetes': { key: 'sim2:k8s-crashloop', total: 4 }
+  };
+
+  function labState(slug) {
+    var lab = LABS[slug];
+    if (!lab) return null;
+    try {
+      var raw = window.localStorage.getItem(lab.key);
+      if (!raw) return { done: 0, total: lab.total };
+      var d = JSON.parse(raw);
+      var idx = Math.min(d.taskIndex || 0, lab.total);
+      return { done: idx, total: lab.total };
+    } catch (e) { return null; }
+  }
+
+  function exampleDone(slug) {
+    try {
+      var p = JSON.parse(window.localStorage.getItem('dk-progress-v1') || '{}');
+      return !!(p[slug] && p[slug].faded);
+    } catch (e) { return false; }
+  }
+
+  function hasHistory(data) {
+    return !!data && (Object.keys(data.q).length > 0 ||
+      Object.keys(data.lessons).length > 0 ||
+      Object.keys(data.checkpoints).length > 0);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var data = load();
+
+    document.querySelectorAll('[data-quiz-state]').forEach(function (el) {
+      var slug = el.getAttribute('data-quiz-state');
+      var state = lessonState(data, slug);
+      var best = data && data.lessons[slug] ? data.lessons[slug].best : 0;
+      el.setAttribute('data-state', state);
+      el.textContent = stateLabel(state, best);
+    });
+
+    document.querySelectorAll('[data-checkpoint-state]').forEach(function (el) {
+      var cid = el.getAttribute('data-checkpoint-state');
+      var c = data && data.checkpoints[cid];
+      if (!c || !c.attempts) {
+        el.setAttribute('data-state', 'new');
+        el.textContent = 'Not started';
+      } else if (c.passed) {
+        el.setAttribute('data-state', 'passed');
+        el.textContent = '✓ Passed · best ' + Math.round(c.best * 100) + '%';
+      } else {
+        el.setAttribute('data-state', 'getting');
+        el.textContent = 'Best ' + Math.round(c.best * 100) + '% · 80% passes';
+      }
+    });
+
+    var dueMap = dueByLesson(data);
+    var labsFinished = 0;
+    document.querySelectorAll('[data-lesson-node]').forEach(function (el) {
+      var slug = el.getAttribute('data-lesson-node');
+      var state = lessonState(data, slug);
+      el.setAttribute('data-state', state);
+      var label = el.querySelector('[data-node-state]');
+      if (label) {
+        var best = data && data.lessons[slug] ? data.lessons[slug].best : 0;
+        var text = stateLabel(state, best);
+        var lab = labState(slug);
+        if (lab) {
+          if (lab.done >= lab.total) { text += ' · Lab done'; labsFinished += 1; }
+          else if (lab.done > 0) text += ' · Lab ' + lab.done + '/' + lab.total;
+        } else if (exampleDone(slug)) {
+          text += ' · Example done';
+        }
+        label.textContent = text;
+      }
+      if (dueMap[slug]) {
+        var pill = document.createElement('span');
+        pill.className = 'rm-node-review';
+        pill.textContent = '↩ ' + dueMap[slug] + ' review due';
+        el.appendChild(pill);
+      }
+    });
+
+    var due = dueCount(data);
+    var upcoming = nextDue(data);
+    document.querySelectorAll('[data-review-due]').forEach(function (el) {
+      if (due > 0) {
+        el.textContent = due + (due === 1 ? ' question is' : ' questions are') +
+          ' due for review today — two minutes keeps them stuck.';
+      } else if (hasHistory(data)) {
+        el.textContent = 'No reviews due right now. Missed questions return on Day 1, Day 4 and Day 14.' +
+          (upcoming ? ' Next review lands ' +
+            new Date(upcoming).toLocaleDateString(undefined,
+              { weekday: 'short', day: 'numeric', month: 'short' }) + '.' : '');
+      }
+    });
+
+    /* Continue CTA: first lesson in roadmap order that is not yet
+       solid/mastered. Honest: earned states only, device-local. */
+    document.querySelectorAll('[data-continue]').forEach(function (el) {
+      var nodes = document.querySelectorAll('[data-lesson-node]');
+      var next = null;
+      nodes.forEach(function (n) {
+        if (next) return;
+        var s = n.getAttribute('data-state');
+        if (s !== 'solid' && s !== 'mastered') next = n;
+      });
+      if (next) {
+        var a = next.querySelector('a');
+        var title = a ? a.textContent.trim() : 'your next lesson';
+        var href = a ? a.getAttribute('href') : '/lessons/lesson-0.html';
+        el.innerHTML = '';
+        var link = document.createElement('a');
+        link.className = 'btn amber';
+        link.href = href;
+        link.textContent = (hasHistory(data) ? 'Continue: ' : 'Start: ') +
+          title + ' →';
+        el.appendChild(link);
+      } else {
+        el.textContent = 'Every lesson quiz is solid or mastered. Keep the review queue green — that is what makes it stick.';
+      }
+    });
+
+    var solid = 0, passed = 0;
+    if (data) {
+      Object.keys(data.lessons).forEach(function (slug) {
+        var s = lessonState(data, slug);
+        if (s === 'solid' || s === 'mastered') solid += 1;
+      });
+      Object.keys(data.checkpoints).forEach(function (cid) {
+        if (data.checkpoints[cid].passed) passed += 1;
+      });
+    }
+    var pct = Math.round((solid / LESSON_TOTAL) * 100);
+    document.querySelectorAll('[data-devops-progress]').forEach(function (el) {
+      if (hasHistory(data)) {
+        el.textContent = solid + ' of ' + LESSON_TOTAL +
+          ' lesson quizzes solid or mastered · ' + passed +
+          ' checkpoint' + (passed === 1 ? '' : 's') + ' passed · ' +
+          labsFinished + ' of 3 break-fix labs finished. ' +
+          'Keep going — the next lesson is one tap away.';
+      }
+    });
+    document.querySelectorAll('[data-devops-progress-bar]').forEach(function (el) {
+      el.style.width = pct + '%';
+    });
+    document.querySelectorAll('[data-devops-progressbar]').forEach(function (el) {
+      el.setAttribute('aria-valuenow', String(pct));
+    });
+  });
+})();
