@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 175,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Brain #174 fix 1: terminal tables stack by container width (@container max-width 680px on .terminal; classic .ttable + sim2 .sim2-table) \u2014 docker ps -a reads fully in narrow pane, no horizontal scroll",
+    "Brain #174 fix 2: workspace pane capped to viewport (flex column, max-height calc(100dvh-108px), frame flexes 180-420px, control row pinned visible)",
+    "Local Playwright 1440x800: pane 681px, actions bottom 758 < 800 visible inside pane; 1440x620: pane 512px, actions bottom 589 < 620 visible; table wrap scrollWidth==clientWidth (481), shop-web cell present, no h-overflow",
+    "Tests: sim2 102 PASS; build clean"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "0d1b4a5a14b402babf028f37cb8cff8ff51943f3"
+}
