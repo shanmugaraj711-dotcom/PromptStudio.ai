@@ -126,6 +126,14 @@
       var hidden = stepCard.classList.toggle('hint-hidden');
       hintBtn.textContent = hidden ? 'Show hint' : 'Hide hint';
       hintBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      /* Showing the hint must bring it into view (Brain QC 2026-12-08:
+         hint feedback landed off-screen). Vertical-only scroll. */
+      if (!hidden) {
+        var note = stepCard.querySelector('.snote');
+        if (note) {
+          try { note.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+        }
+      }
     });
   }
 

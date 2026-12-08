@@ -761,6 +761,12 @@ body.locked .sim-shell > #lock-screen { margin-top: auto; margin-bottom: auto; }
   .sim-topbar { flex-wrap: wrap; height: auto; padding: 6px 8px; row-gap: 2px; }
   .sim-topbar .sim-title { flex: 1 1 100%; order: 3; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; padding: 2px 0 4px; }
   .sim-topbar .lang-switch { flex: 0 0 auto; max-width: none; }
+  /* Lesson header at phone widths (Brain QC 2026-12-08): the language
+     switch truncated to "Englis" — keep it full width, ellipsise the
+     title side instead. */
+  .lesson-header .lang-switch { flex: 0 0 auto; max-width: none; }
+  .lesson-header .lh-row > * { min-width: 0; }
+  .lesson-header .lh-title, .lesson-header .wordmark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sim-topbar .sim-prog-track { display: none; }
   .sim-topbar .exit { font-size: 12px; }
   .sim-topbar .auth-btn { padding: 0 8px; }
@@ -887,6 +893,17 @@ body.sim-sheet-open{overflow:hidden}
 }
 /* Sim page inside the lesson workspace: pane chrome carries context. */
 body.embedded .sim-topbar,body.embedded .sim-about,body.embedded .sim-resume-note{display:none}
+/* Brain QC 2026-12-08 fixes: ONE control row in embedded mode (outer
+   bar proxies Check/Hint/Reset), terminal input never clips, sticky
+   bar labels never split, workspace heading clears the sticky header. */
+body.embedded .sim2-bar,body.embedded .stepactions{display:none}
+.terminal{min-width:0;max-width:100%}
+.term-input-row{width:100%;box-sizing:border-box}
+#term-input,#sim2-input{width:100%}
+#sim2-root{min-width:0;max-width:100%}
+#sim2-root .term-input-row{width:100%}
+.sim-act{white-space:nowrap}
+.sim-pane,.sim-col{scroll-margin-top:96px}
 body.embedded .sim-shell{height:100%}
 /* Standalone sim pages: task rail left, workspace right on desktop. */
 @media (min-width:1024px){

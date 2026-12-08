@@ -101,8 +101,30 @@
   }
 
   function doHint() {
-    if (clickInFrame('#btn-hint, #sim2-hint-btn')) return;
+    if (clickInFrame('#btn-hint, #sim2-hint-btn')) {
+      /* Belt and braces (Brain QC 2026-12-08): make sure the hint
+         feedback is visible inside the frame after the click. */
+      setTimeout(function () {
+        var doc = frameDoc();
+        if (!doc) return;
+        var hints = doc.querySelectorAll('.sim2-hint');
+        var el = hints.length ? hints[hints.length - 1]
+          : doc.querySelector('.stepcard .snote');
+        if (el && el.scrollIntoView) {
+          try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+        }
+      }, 60);
+      return;
+    }
     openSheet();
+  }
+
+  function doReset() {
+    /* Embedded mode hides the inner control row, so Reset lives here.
+       v2: #sim2-reset. Classic: the engine's reset button if present,
+       else reload the frame (progress persists in the sim store). */
+    if (clickInFrame('#sim2-reset, #btn-reset')) return;
+    try { frame.contentWindow.location.reload(); } catch (e) { /* ignore */ }
   }
 
   function currentTaskText() {
@@ -146,6 +168,9 @@
   });
   document.querySelectorAll('[data-sim-goto]').forEach(function (b) {
     b.addEventListener('click', goToPractice);
+  });
+  document.querySelectorAll('[data-sim-reset]').forEach(function (b) {
+    b.addEventListener('click', doReset);
   });
   if (sheetClose) sheetClose.addEventListener('click', closeSheet);
   if (backdrop) backdrop.addEventListener('click', closeSheet);
