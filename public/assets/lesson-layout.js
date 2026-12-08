@@ -43,14 +43,16 @@
     doc.__taskBannerWired = true;
     doc.addEventListener('focusin', function (ev) {
       var t = ev.target;
-      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input')) return;
+      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input' &&
+                 t.id !== 'sim2-code')) return;
       if (splitQuery.matches) return;
       if (taskBannerText) taskBannerText.textContent = currentTaskText();
       taskBanner.hidden = false;
     });
     doc.addEventListener('focusout', function (ev) {
       var t = ev.target;
-      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input')) return;
+      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input' &&
+                 t.id !== 'sim2-code')) return;
       taskBanner.hidden = true;
     });
   }
@@ -85,7 +87,7 @@
   function focusSimInput() {
     var doc = frameDoc();
     if (!doc) return;
-    var input = doc.querySelector('.term-input-row input, #sim2-root input, .term input');
+    var input = doc.querySelector('.term-input-row input, #sim2-root input, #sim2-code, .term input');
     if (input) input.focus({ preventScroll: true });
   }
 

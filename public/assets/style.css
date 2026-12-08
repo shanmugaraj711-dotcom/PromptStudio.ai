@@ -198,7 +198,8 @@ details.curriculum .cbody-inner { overflow: hidden; min-height: 0; }
 .stickybar .sb-prices { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.35; white-space: nowrap; }
 .stickybar .sb-prices small { display: block; font-size: 11px; font-weight: 400; color: #667085; }
 .stickybar .btn { height: 44px; min-height: 44px; padding: 0 16px; font-size: 13px; flex-shrink: 0; }
-.has-sticky footer.site { padding-bottom: 110px; }
+.has-sticky footer.site { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+.has-sticky body, body.has-sticky { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 footer.site { border-top: 1px solid var(--hair); padding: 22px 18px 40px; color: var(--muted); font-size: 13px; text-align: center; }
 footer.site b { color: var(--ink); }
 
@@ -319,7 +320,7 @@ footer.site b { color: var(--ink); }
 .freebanner span { font-size: 14px; line-height: 1.5; }
 
 /* terminal pane */
-.terminal { flex: 1; min-height: 0; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 0 12px 12px; background: var(--ink); border-radius: 12px; border: 1px solid #2e333f; display: flex; flex-direction: column; overflow: hidden; overflow-x: clip; container-type: inline-size; }
+.terminal { flex: 1; min-height: 0; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 0 12px 12px; background: linear-gradient(180deg, #0d1117, #0a0e14); border-radius: 12px; border: 1px solid #2e333f; display: flex; flex-direction: column; overflow: hidden; overflow-x: clip; container-type: inline-size; }
 .term-chrome { height: 44px; flex-shrink: 0; background: #1b1e24; border-bottom: 1px solid #2e333f; display: flex; align-items: center; gap: 8px; padding: 0 10px; }
 .term-chrome .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
 .term-chrome .container-name { font-family: var(--mono); font-size: 11.5px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
@@ -345,8 +346,17 @@ footer.site b { color: var(--ink); }
 .tline.err { color: var(--red-soft); border-left: 2px solid var(--red); padding-left: 8px; margin: 2px 0; }
 .tline.hint { color: var(--amber); }
 .term-input-row { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid #232730; background: #181b20; }
-.term-input-row .tprompt { color: var(--amber); font-size: 14px; font-family: var(--mono); white-space: nowrap; }
-#term-input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: var(--mono); font-size: 16px; line-height: 1.5; min-width: 0; }
+.term-input-row .tprompt { color: #7ee787; font-size: 14px; font-weight: 700; font-family: var(--mono); white-space: nowrap; text-shadow: 0 0 6px rgba(126,231,135,.25); }
+.term-input-row:focus-within { background: #161b22; box-shadow: inset 0 0 0 1px rgba(126,231,135,.35); }
+.term-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; overflow: hidden; }
+#term-input { flex: 1; background: transparent; border: none; outline: none; color: #e6edf3; caret-color: #7ee787; font-family: var(--mono); font-size: 16px; line-height: 1.5; min-width: 0; }
+#term-input:focus::placeholder { opacity: .35; }
+/* Blinking block cursor (look only): positioned by JS at the caret;
+   native caret stays as the fallback if JS positioning is off. */
+.term-cursor { position: absolute; top: 50%; width: 9px; height: 18px; margin-top: -9px; background: rgba(126,231,135,.85); pointer-events: none; opacity: 0; }
+.term-input-wrap:focus-within .term-cursor.on { opacity: 1; animation: term-blink 1.06s steps(1) infinite; }
+@keyframes term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .term-input-wrap:focus-within .term-cursor.on { animation: none; } }
 .termbar { display: none; }
 .termhint { display: none; }
 .simfoot { padding: 0 16px 20px; font-size: 14px; color: var(--body); }
@@ -867,6 +877,26 @@ html[lang=hi] body,html[lang=te] body,html[lang=ta] body{line-height:1.7}
 body.locked .lesson-rail-card,body.locked .sim-col{display:none}
 .sim-col{min-width:0}
 .lesson-content section[id],.lesson-content h2[id]{scroll-margin-top:96px}
+/* Gemini-fix 2026-12-08: after a Hook jump the pill row above
+   #step-hook was clipped by the sticky header — give the hook
+   target room for the rail above it, and the rail its own margin. */
+.lesson-content #step-hook{scroll-margin-top:156px}
+.lesson-rail{scroll-margin-top:96px}
+/* Visible progress strip (streak + track bar), filled by
+   progress.js from real stored events only. */
+.lesson-progress-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.lesson-progress-strip .lps-text{font-size:14px;font-weight:700;color:var(--ink)}
+.lesson-progress-strip .lps-bar{flex:1 1 140px;height:8px;border-radius:9999px;background:#e8ebf0;overflow:hidden}
+.lesson-progress-strip .lps-bar i{display:block;height:100%;background:var(--green,#16a34a);border-radius:9999px;width:0%}
+.lesson-progress-strip .lps-note{font-size:12.5px;color:var(--muted)}
+/* Planned tracks collapse (roadmap): compact below live tracks. */
+.rm-planned{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px;margin:18px 0}
+.rm-planned>summary{cursor:pointer;font-size:17px;font-weight:800;color:var(--ink)}
+.rm-planned .rm-track{margin-top:14px}
+.rm-vote-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.rm-vote-btn{border:1px solid var(--hair);background:#fff;border-radius:9999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.rm-vote-btn[aria-pressed="true"]{background:#e6f7e6;border-color:#16a34a}
+.rm-vote-note{font-size:12.5px;color:var(--muted)}
 .sim-pane{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:14px;margin:16px 0}
 .sim-pane-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sim-pane-title{font-size:16px;color:var(--ink);margin:0}
@@ -897,7 +927,8 @@ body.sim-sheet-open{overflow:hidden}
 .sim-actionbar{display:none!important}
 }
 @media (max-width:1023px){
-.lesson-content{padding-bottom:110px}
+.lesson-content{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sim-actionbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:var(--sim-kbd,0px);z-index:60;background:var(--card);border-top:1px solid var(--hair);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
 .sim-actionbar .btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px}
 /* Gemini review 2026-12-08: current-task banner pinned above the
@@ -917,6 +948,7 @@ body.embedded .sim-topbar,body.embedded .sim-about,body.embedded .sim-resume-not
    bar labels never split, workspace heading clears the sticky header. */
 body.embedded .sim2-bar,body.embedded .stepactions{display:none}
 .terminal{min-width:0;max-width:100%}
+.terminal{overflow: hidden; overflow-x: clip; }
 .term-input-row{width:100%;box-sizing:border-box}
 #term-input,#sim2-input{width:100%}
 #sim2-root{min-width:0;max-width:100%}

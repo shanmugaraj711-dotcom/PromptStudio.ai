@@ -844,9 +844,18 @@
   /* ---------------- code runner ----------------
    * Executes learner code through a registered evaluator. The
    * evaluator receives (code, scenario, vars) and returns
-   * {stdout: [lines], error: string|null, vars: {...}}. Checks read
-   * code.vars.*, code.lastStdout, code.lastError, code.runs.
-   * Pyodide registers as 'python' in Step 5; until then a code
+   * {stdout: [lines], error: string|null, vars: {...}} — or a
+   * Promise of that object (async evaluators such as Pyodide while
+   * the engine loads). Checks read code.vars.*, code.lastStdout,
+   * code.lastError, code.runs.
+   *
+   * An evaluator may also expose:
+   *   fn.prepare(hooks, scenario) -> Promise  (lazy engine load;
+   *     hooks: {onStatus(text), isCancelled()}); the UI shows the
+   *     loading state and only enables Run/Check when it resolves.
+   *   fn.reset(scenario)  (clear the persistent namespace; called
+   *     on setup/reset so Reset truly starts over).
+   * Pyodide registers as 'python' (assets/python-runner.js). A code
    * scenario without an evaluator reports that honestly. */
 
   var CODE_EVALUATORS = {};
@@ -862,10 +871,19 @@
       history: function () { return history; }
     });
 
+    function evaluator() {
+      var cfg = scenario.code || {};
+      return CODE_EVALUATORS[cfg.evaluator || cfg.language] || null;
+    }
+
     function setup() {
       history = [];
       codeState = { vars: {}, lastStdout: [], lastError: null, runs: 0, lastCode: '' };
       engine.resetProgress();
+      var ev = evaluator();
+      if (ev && ev.reset) {
+        try { ev.reset(scenario); } catch (e) { /* engine not loaded yet */ }
+      }
     }
 
     function buildView() {
@@ -882,28 +900,14 @@
       };
     }
 
-    function run(code) {
-      code = String(code);
-      var cfg = scenario.code || {};
-      var evName = cfg.evaluator || cfg.language;
-      var ev = CODE_EVALUATORS[evName];
-      var res;
-      if (!ev) {
-        res = errOut(['The ' + (evName || 'code') + ' runner is not loaded in this build yet.']);
-        codeState.lastError = res.lines[0];
-      } else {
-        try {
-          var out = ev(code, scenario, clone(codeState.vars)) || {};
-          if (out.vars) codeState.vars = out.vars;
-          codeState.lastStdout = out.stdout || [];
-          codeState.lastError = out.error || null;
-          res = out.error ? errOut([out.error]) : okOut(out.stdout || []);
-        } catch (e) {
-          codeState.lastError = String((e && e.message) || e);
-          codeState.lastStdout = [];
-          res = errOut([codeState.lastError]);
-        }
-      }
+    function applyResult(code, out) {
+      out = out || {};
+      if (out.vars) codeState.vars = out.vars;
+      codeState.lastStdout = out.stdout || [];
+      codeState.lastError = out.error || null;
+      var res = out.error
+        ? errOut(String(out.error).split('\n'))
+        : okOut(out.stdout || []);
       codeState.runs++;
       codeState.lastCode = code;
       history.push({
@@ -912,6 +916,48 @@
         taskIndex: engine.getTaskIndex()
       });
       return res;
+    }
+
+    function run(code) {
+      code = String(code);
+      var cfg = scenario.code || {};
+      var evName = cfg.evaluator || cfg.language;
+      var ev = CODE_EVALUATORS[evName];
+      if (!ev) {
+        var res = errOut(['The ' + (evName || 'code') + ' runner is not loaded in this build yet.']);
+        codeState.lastError = res.lines[0];
+        codeState.runs++;
+        codeState.lastCode = code;
+        history.push({
+          raw: code, norm: code,
+          lines: res.lines.slice(), kind: res.kind,
+          taskIndex: engine.getTaskIndex()
+        });
+        return res;
+      }
+      try {
+        var out = ev(code, scenario, clone(codeState.vars));
+        if (out && typeof out.then === 'function') {
+          /* Async evaluator: state + history land when it resolves;
+             the UI awaits this promise before printing or checking. */
+          return out.then(function (resolved) {
+            return applyResult(code, resolved);
+          }, function (e) {
+            return applyResult(code, {
+              stdout: [],
+              error: String((e && e.message) || e),
+              vars: codeState.vars
+            });
+          });
+        }
+        return applyResult(code, out);
+      } catch (e) {
+        return applyResult(code, {
+          stdout: [],
+          error: String((e && e.message) || e),
+          vars: codeState.vars
+        });
+      }
     }
 
     function getState() {
@@ -941,11 +987,60 @@
     function restore(progress) {
       setup();
       if (!progress) return;
+      /* Replay in order; async evaluators chain so each run sees
+         the namespace the previous run left behind. Returns a
+         promise when any replayed run is async. */
+      var chain = null;
       (progress.history || []).forEach(function (h) {
-        engine._setTaskIndex(h.taskIndex || 0);
-        run(h.raw);
+        var step = function () {
+          engine._setTaskIndex(h.taskIndex || 0);
+          return run(h.raw);
+        };
+        if (chain) chain = chain.then(step);
+        else {
+          var r = step();
+          if (r && typeof r.then === 'function') chain = r;
+        }
       });
-      engine.setProgress(progress.taskIndex || 0, progress.hintsUsed || {});
+      var finish = function () {
+        engine.setProgress(progress.taskIndex || 0, progress.hintsUsed || {});
+      };
+      if (chain) return chain.then(finish);
+      finish();
+    }
+
+    /* Tier-3 light friction (Gemini review 2026-12-08): the exact-
+       solution hint unlocks only after at least one Run since
+       tier 2 was opened. Code runner only — terminal hints are
+       unchanged. */
+    var tier2RunsAt = {}; /* taskId -> codeState.runs when tier 2 opened */
+    function hint() {
+      var task = engine.currentTask();
+      if (!task) return null;
+      var used = engine.getHintsUsed()[task.id] || 0;
+      var total = (task.hints || []).length;
+      if (used >= total) return null;
+      if (used === total - 1 && total >= 3 &&
+          tier2RunsAt[task.id] !== undefined &&
+          codeState.runs <= tier2RunsAt[task.id]) {
+        return {
+          locked: true, tier: used + 1, total: total,
+          text: 'Try one run first — then this unlocks.'
+        };
+      }
+      var h = engine.hint();
+      if (h && h.tier === 2) tier2RunsAt[task.id] = codeState.runs;
+      return h;
+    }
+    function hintGate() {
+      var task = engine.currentTask();
+      if (!task) return { locked: false };
+      var used = engine.getHintsUsed()[task.id] || 0;
+      var total = (task.hints || []).length;
+      var locked = used === total - 1 && total >= 3 &&
+        tier2RunsAt[task.id] !== undefined &&
+        codeState.runs <= tier2RunsAt[task.id];
+      return { locked: locked };
     }
 
     setup();
@@ -953,11 +1048,13 @@
     return {
       run: run,
       check: function () { return engine.check(); },
-      hint: function () { return engine.hint(); },
-      reset: function () { setup(); },
+      hint: hint,
+      hintGate: hintGate,
+      reset: function () { tier2RunsAt = {}; setup(); },
       getState: getState,
       getProgress: getProgress,
       restore: restore,
+      evaluator: evaluator,
       evalTask: function (i) { return engine.evalTask(i); },
       evalPreds: function (preds) { return engine.evalPreds(preds); },
       getHistory: function () { return history.slice(); },
@@ -1356,13 +1453,37 @@
        narrow on wide screens too — stack by container width. */
     '@container(max-width:680px){.sim2-tablewrap{overflow-x:hidden;overflow-x:clip}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
     '#sim2-input{font-size:16px;flex:1 1 auto;min-width:0}',
-    '#sim2-root .term-input-row{min-width:0;max-width:100%;box-sizing:border-box}',
-    '#sim2-root .tprompt{flex:none}',
-    '#sim2-root .terminal{overflow-x:clip}',
+    '#sim2-input{color:#e6edf3;caret-color:#7ee787;font-family:ui-monospace,Menlo,Consolas,monospace}',
+    '#sim2-input:focus::placeholder{opacity:.35}',
+    '#sim2-root .term-input-row{min-width:0;max-width:100%;box-sizing:border-box;background:#0d1117}',
+    '#sim2-root .term-input-row:focus-within{background:#161b22;box-shadow:inset 0 0 0 1px rgba(126,231,135,.35)}',
+    '#sim2-root .tprompt{flex:none;color:#7ee787;font-weight:700;text-shadow:0 0 6px rgba(126,231,135,.25)}',
+    '#sim2-root .terminal{overflow-x:clip;background:linear-gradient(180deg,#0d1117,#0a0e14)}',
+    /* Blinking block cursor (look only; native caret is fallback). */
+    '.term-input-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;overflow:hidden}',
+    '.term-cursor{position:absolute;top:50%;width:9px;height:18px;margin-top:-9px;background:rgba(126,231,135,.85);pointer-events:none;opacity:0}',
+    '.term-input-wrap:focus-within .term-cursor.on{opacity:1;animation:term-blink 1.06s steps(1) infinite}',
+    '@keyframes term-blink{0%,49%{opacity:1}50%,100%{opacity:0}}',
+    '@media(prefers-reduced-motion:reduce){.term-input-wrap:focus-within .term-cursor.on{animation:none}}',
     '.sim2-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 2px;max-width:100%;box-sizing:border-box}',
     '.sim2-chip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
     '.sim2-chip.sym{min-width:44px;padding:8px 10px;text-align:center}',
-    '.sim2-code{width:100%;box-sizing:border-box;min-height:150px;background:#10131c;color:var(--s2-text);border:1px solid var(--s2-border);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}',
+    '.sim2-code{width:100%;box-sizing:border-box;min-height:150px;background:#0d1117;color:#e6edf3;caret-color:#7ee787;border:1px solid var(--s2-border);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5}',
+    '.sim2-code:focus{border-color:rgba(126,231,135,.5);outline:none;box-shadow:0 0 0 1px rgba(126,231,135,.3)}',
+    '.sim2-code[readonly]{opacity:.65}',
+    /* Symbol accessory bar (Gemini review 2026-12-08): one row of
+       code symbols for phone keyboards, narrow screens only. */
+    '.sim2-symbar{display:none;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}',
+    '@media(max-width:1023px){.sim2-symbar{display:flex}}',
+    '.sim2-sym{flex:1 0 auto;min-width:40px;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;cursor:pointer}',
+    '.sim2-hint.locked{border-color:var(--s2-warn,#b45309)}',
+    '.sim2-engine{border:1px solid var(--s2-info-border);background:var(--s2-info-bg);color:#dbeafe;border-radius:10px;padding:12px;margin-bottom:10px;line-height:1.55;font-size:15px}',
+    '.sim2-engine.err{border-color:var(--s2-err-border);background:var(--s2-err-bg);color:#fecaca}',
+    '.sim2-engine-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0}',
+    '.sim2-engine-fill{height:100%;width:35%;border-radius:999px;background:var(--s2-info);animation:sim2-eng-slide 1.2s ease-in-out infinite alternate}',
+    '@keyframes sim2-eng-slide{from{margin-left:0}to{margin-left:65%}}',
+    '.sim2-engine-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}',
+    '.sim2-actions{display:flex;gap:8px;margin-top:10px}',
     '.sim2-quiz-q{border:1px solid var(--s2-border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--s2-surface);color:var(--s2-text)}',
     '.sim2-quiz-q h4{margin:0 0 8px;font-size:16px;line-height:1.45}',
     '.sim2-choice{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-size:15px;cursor:pointer}',
@@ -1460,7 +1581,9 @@
           '<div class="sim2-chips" aria-label="Symbol keys">' + symbols + '</div>' +
           '<div class="term-input-row">' +
             '<span class="tprompt" id="sim2-prompt">learner@devops:~$</span>' +
+            '<span class="term-input-wrap">' +
             '<input id="sim2-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type a command, press Enter" aria-label="Command input">' +
+            '<span class="term-cursor" aria-hidden="true"></span></span>' +
           '</div>' +
         '</div>';
     } else if (kind === 'code') {
@@ -1470,8 +1593,22 @@
           '<div class="term-chrome"><span class="status-dot"></span>' +
           '<span class="container-name">' + esc(((scenario.code || {}).language) || 'code') + ' — practice</span></div>' +
           '<div style="padding:10px">' +
-            '<textarea class="sim2-code" id="sim2-code" spellcheck="false" aria-label="Your code"></textarea>' +
-            '<div class="sim2-actions"><button class="sim2-btn primary" id="sim2-run" type="button">Run</button></div>' +
+            '<div class="sim2-engine" id="sim2-engine" role="status" aria-live="polite" hidden>' +
+              '<div id="sim2-engine-text"></div>' +
+              '<div class="sim2-engine-bar" id="sim2-engine-bar"><div class="sim2-engine-fill"></div></div>' +
+              '<div class="sim2-engine-actions">' +
+                '<button class="sim2-btn" id="sim2-engine-cancel" type="button">Cancel</button>' +
+                '<button class="sim2-btn primary" id="sim2-engine-retry" type="button" hidden>Retry loading</button>' +
+              '</div>' +
+            '</div>' +
+            '<textarea class="sim2-code" id="sim2-code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your code"></textarea>' +
+            '<div class="sim2-symbar" id="sim2-symbar" aria-label="Code symbol keys">' +
+              ['"', "'", '(', ')', ':', '=', '_', 'Tab', '+', '-', '*', '/'].map(function (s) {
+                return '<button class="sim2-sym" type="button" data-sym="' + esc(s) + '" aria-label="insert ' + esc(s) + '">' + esc(s) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="sim2-actions"><button class="sim2-btn primary" id="sim2-run" type="button">Run</button>' +
+            '<button class="sim2-btn" id="sim2-stop" type="button" hidden>Stop</button></div>' +
             '<div class="term-out" id="sim2-out" role="log" aria-live="polite" style="margin-top:10px"></div>' +
           '</div>' +
         '</div>';
@@ -1510,6 +1647,42 @@
 
     var out = document.getElementById('sim2-out');
     var input = document.getElementById('sim2-input');
+
+    /* Blinking block cursor (look only): green block at the caret,
+       measured from the input font; native caret is the fallback. */
+    if (input) {
+      var cursorEl = root.querySelector('.term-cursor');
+      var measureCtx = null;
+      var placeCursor = function () {
+        if (!cursorEl) return;
+        var show = document.activeElement === input &&
+          input.selectionStart === input.selectionEnd;
+        if (!show) { cursorEl.classList.remove('on'); return; }
+        try {
+          if (!measureCtx) {
+            measureCtx = document.createElement('canvas').getContext('2d');
+          }
+          var cs = window.getComputedStyle(input);
+          measureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' +
+            cs.fontFamily;
+          var before = input.value.slice(0, input.selectionStart || 0);
+          var left = measureCtx.measureText(before).width -
+            (input.scrollLeft || 0);
+          if (left < 0 || left > input.clientWidth - 10) {
+            cursorEl.classList.remove('on');
+            return;
+          }
+          cursorEl.style.left = left + 'px';
+          cursorEl.classList.add('on');
+        } catch (e) { cursorEl.classList.remove('on'); }
+      };
+      ['input', 'keyup', 'click', 'focus', 'select'].forEach(function (ev) {
+        input.addEventListener(ev, placeCursor);
+      });
+      input.addEventListener('blur', function () {
+        if (cursorEl) cursorEl.classList.remove('on');
+      });
+    }
     var codeEl = document.getElementById('sim2-code');
     var quizEl = document.getElementById('sim2-quiz');
     var promptEl = document.getElementById('sim2-prompt');
@@ -1808,11 +1981,13 @@
         countEl.textContent = 'Task ' + (st.taskIndex + 1) + ' of ' + scenario.tasks.length;
         scaffoldEl.textContent = SCAFFOLD_LABELS[tstate.scaffold] || tstate.scaffold;
         instrEl.innerHTML = fmt(task.instruction);
-        checkBtn.disabled = false;
+        checkBtn.disabled = engineFailed;
         var used = st.hintsUsed[task.id] || 0;
         var total = (task.hints || []).length;
-        hintBtn.disabled = used >= total;
+        hintBtn.disabled = used >= total || engineFailed;
+        var gate = runner.hintGate ? runner.hintGate() : { locked: false };
         hintBtn.textContent = used >= total ? 'Solution shown'
+          : gate.locked ? 'Try one run first — then this unlocks'
           : used === total - 1 ? 'Show solution'
           : 'Hint (' + (used + 1) + ' of ' + total + ')';
       }
@@ -1835,7 +2010,33 @@
       saveProgress();
     }
 
+    /* Honest activity log for the streak (Gemini-fix 2026-12-08):
+       a passed sim task is a real pass event for today. */
+    function markActivity() {
+      try {
+        var d = new Date();
+        var m = d.getMonth() + 1, day = d.getDate();
+        var key = d.getFullYear() + '-' + (m < 10 ? '0' : '') + m +
+          '-' + (day < 10 ? '0' : '') + day;
+        var log = { v: 1, dates: {} };
+        var raw = window.localStorage.getItem('dk-activity-v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.dates) log = parsed;
+        }
+        log.dates[key] = (log.dates[key] || 0) + 1;
+        window.localStorage.setItem('dk-activity-v1', JSON.stringify(log));
+      } catch (e) { /* best-effort */ }
+    }
+
+    var pendingRun = null;
     function doCheck() {
+      /* A code run may still be in flight (async evaluator): check
+         only after it lands, so Check never grades stale state. */
+      if (pendingRun) {
+        pendingRun.then(function () { doCheck(); });
+        return;
+      }
       var prevIndex = runner.getState().taskIndex;
       var res = runner.check();
       diagEl.innerHTML = res.results.map(function (r) {
@@ -1843,6 +2044,7 @@
           (r.pass ? '✓ ' : '✗ ') + fmt(r.message) + '</div>';
       }).join('');
       if (res.advanced) {
+        markActivity();
         var doneTask = scenario.tasks[prevIndex];
         if (doneTask && doneTask.solution) {
           diagEl.innerHTML += '<div class="clean"><b>Clean way:</b> <code>' + esc(doneTask.solution) + '</code></div>';
@@ -1856,23 +2058,46 @@
         printLine('— All tasks complete. Scenario finished.', 'sim2-note');
         hintsEl.innerHTML = '';
       }
-      /* Check feedback must be visible where the learner is looking. */
-      try { diagEl.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+      /* Check feedback must be visible where the learner is looking.
+         Vertical-only window scroll — never the scroll-into-view
+         API (focus guard: it also moves ancestors horizontally). */
+      revealEl(diagEl);
       renderAll();
       saveProgress();
+    }
+
+    /* Vertical-only reveal: scroll this window just enough to show
+       the element's bottom. Never the scroll-into-view API — in an
+       iframe it also moves ancestors horizontally (focus guard). */
+    function revealEl(node) {
+      try {
+        var r = node.getBoundingClientRect();
+        if (r.bottom > window.innerHeight) {
+          window.scrollBy(0, r.bottom - window.innerHeight + 8);
+        } else if (r.top < 0) {
+          window.scrollBy(0, r.top - 8);
+        }
+      } catch (e) { /* ignore */ }
     }
 
     function doHint() {
       var h = runner.hint();
       if (!h) return;
-      var label = h.tier >= h.total ? 'Solution' : 'Hint ' + h.tier + ' of ' + h.total;
       var div = document.createElement('div');
+      if (h.locked) {
+        div.className = 'sim2-hint locked';
+        div.innerHTML = '<b>Solution locked:</b> ' + fmt(h.text);
+        hintsEl.appendChild(div);
+        revealEl(div);
+        return;
+      }
+      var label = h.tier >= h.total ? 'Solution' : 'Hint ' + h.tier + ' of ' + h.total;
       div.className = 'sim2-hint';
       div.innerHTML = '<b>' + esc(label) + ':</b> ' + fmt(h.text);
       hintsEl.appendChild(div);
       /* Brain QC 2026-12-08: hint feedback landed off-screen above
          the terminal — bring it into view (vertical only). */
-      try { div.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+      revealEl(div);
       renderTasks();
       saveProgress();
     }
@@ -1995,30 +2220,195 @@
         });
       });
     }
+    var engineReady = kind !== 'code';
+    var engineFailed = false;
+    var readyGateResolve = null;
+    var readyGate = new Promise(function (res) { readyGateResolve = res; });
+    if (kind !== 'code') readyGateResolve();
     if (kind === 'code') {
-      document.getElementById('sim2-run').addEventListener('click', function () {
-        var res = runner.run(codeEl.value);
+      var runBtn = document.getElementById('sim2-run');
+      var stopBtn = document.getElementById('sim2-stop');
+      /* Symbol bar: insert at cursor without stealing focus from
+         the editor (mousedown preventDefault keeps the keyboard). */
+      var symbar = document.getElementById('sim2-symbar');
+      if (symbar && codeEl) {
+        Array.prototype.forEach.call(symbar.querySelectorAll('.sim2-sym'), function (b) {
+          b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          b.addEventListener('click', function () {
+            var sym = b.getAttribute('data-sym');
+            var insert = sym === 'Tab' ? '    ' : sym;
+            var start = codeEl.selectionStart || 0;
+            var end = codeEl.selectionEnd || 0;
+            codeEl.setRangeText(insert, start, end, 'end');
+            codeEl.focus();
+          });
+        });
+        /* Phone keyboards love curly quotes; Python does not.
+           Normalize them to straight quotes as the learner types. */
+        codeEl.addEventListener('input', function () {
+          var v = codeEl.value;
+          if (!/[“”‘’]/.test(v)) return;
+          var pos = codeEl.selectionStart;
+          codeEl.value = v.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+          try { codeEl.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+        });
+      }
+      if (stopBtn) {
+        stopBtn.addEventListener('click', function () {
+          var ev2 = runner.evaluator ? runner.evaluator() : null;
+          if (ev2 && ev2.stop) ev2.stop();
+        });
+      }
+      runBtn.addEventListener('click', function () {
+        if (pendingRun) return;
         out.innerHTML = '';
-        printResult(res);
-        renderAll();
-        saveProgress();
+        runBtn.disabled = true;
+        var execute = function () {
+          runBtn.textContent = 'Running…';
+          if (stopBtn) stopBtn.hidden = false;
+          var done = function (res) {
+            pendingRun = null;
+            runBtn.disabled = false;
+            runBtn.textContent = 'Run';
+            if (stopBtn) stopBtn.hidden = true;
+            printResult(res);
+            renderAll();
+            saveProgress();
+          };
+          var res = runner.run(codeEl.value);
+          if (res && typeof res.then === 'function') {
+            pendingRun = res.then(done, function () {
+              done(errOut(['The code runner hit an unexpected problem. Press Run again.']));
+            });
+          } else {
+            done(res);
+          }
+        };
+        if (!engineReady) {
+          /* Run during engine load queues and shows progress; the
+             editor stays editable meanwhile. */
+          runBtn.textContent = 'Queued — engine loading…';
+          pendingRun = readyGate.then(function () {
+            pendingRun = null;
+            if (engineReady) execute();
+            else {
+              runBtn.disabled = false;
+              runBtn.textContent = 'Run';
+              printResult(errOut(['The engine could not load — press Retry loading above, then press Run again.']));
+            }
+          });
+        } else {
+          execute();
+        }
       });
     }
 
-    /* restore saved progress by replaying the input history */
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem('sim2:' + scenario.id) || 'null'); } catch (e) { saved = null; }
-    printWelcome();
-    if (saved && saved.history && saved.history.length) {
-      runner.restore(saved);
-      runner.getHistory().slice(-24).forEach(function (h) {
-        printCmd(h.raw);
-        h.lines.forEach(function (l) { printLine(l, h.kind === 'err' ? 'sim2-err' : ''); });
-        flushTable();
-      });
-      printLine('(progress restored — Reset starts over)', 'sim2-note');
+    function startSim() {
+      engineReady = true;
+      /* restore saved progress by replaying the input history */
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('sim2:' + scenario.id) || 'null'); } catch (e) { saved = null; }
+      printWelcome();
+      var afterRestore = function () {
+        if (saved && saved.history && saved.history.length) {
+          runner.getHistory().slice(-24).forEach(function (h) {
+            printCmd(h.raw);
+            h.lines.forEach(function (l) { printLine(l, h.kind === 'err' ? 'sim2-err' : ''); });
+            flushTable();
+          });
+          printLine('(progress restored — Reset starts over)', 'sim2-note');
+        }
+        renderAll();
+      };
+      if (saved && saved.history && saved.history.length) {
+        var rp = runner.restore(saved);
+        if (rp && typeof rp.then === 'function') rp.then(afterRestore, afterRestore);
+        else afterRestore();
+      } else {
+        afterRestore();
+      }
     }
-    renderAll();
+
+    /* Code engines (Pyodide) load lazily on first sim use with an
+       honest loading state: progress, cancel, and a read-only
+       fallback that keeps the lesson readable offline. */
+    var ev = kind === 'code' && runner.evaluator ? runner.evaluator() : null;
+    if (ev && ev.prepare) {
+      var engEl = document.getElementById('sim2-engine');
+      var engText = document.getElementById('sim2-engine-text');
+      var engBar = document.getElementById('sim2-engine-bar');
+      var engCancel = document.getElementById('sim2-engine-cancel');
+      var engRetry = document.getElementById('sim2-engine-retry');
+      var runBtn2 = document.getElementById('sim2-run');
+      var cancelled = false;
+      var langName = ((scenario.code || {}).language || 'code');
+      langName = langName.charAt(0).toUpperCase() + langName.slice(1);
+      function setEngineUI(mode, text) {
+        engEl.hidden = mode === 'ready';
+        engEl.classList.toggle('err', mode === 'error');
+        engBar.hidden = mode !== 'loading';
+        engCancel.hidden = mode !== 'loading';
+        engRetry.hidden = mode !== 'error';
+        if (text) engText.textContent = text;
+        /* Pre-warm (Gemini review 2026-12-08): the editor stays
+           editable while the engine loads and Run queues. The
+           read-only fallback applies only on load FAILURE. */
+        var failed = mode === 'error';
+        if (codeEl) codeEl.readOnly = failed;
+        if (runBtn2) runBtn2.disabled = failed;
+        checkBtn.disabled = failed;
+        hintBtn.disabled = failed;
+      }
+      function loadEngine() {
+        cancelled = false;
+        setEngineUI('loading', 'Loading ' + langName + ' engine — one time only. ' +
+          'It downloads from a public CDN, then your browser caches it.');
+        var started = Date.now();
+        var tick = setInterval(function () {
+          if (cancelled) { clearInterval(tick); return; }
+          var secs = Math.round((Date.now() - started) / 1000);
+          engText.textContent = 'Loading ' + langName + ' engine — one time only (' +
+            secs + 's). It downloads from a public CDN, then your browser caches it.';
+        }, 1000);
+        ev.prepare({
+          onStatus: function (t) { if (!cancelled) engText.textContent = t; },
+          isCancelled: function () { return cancelled; }
+        }, scenario).then(function () {
+          clearInterval(tick);
+          if (cancelled) return;
+          engineFailed = false;
+          setEngineUI('ready');
+          startSim();
+          readyGateResolve();
+        }, function (err) {
+          clearInterval(tick);
+          if (cancelled) return;
+          engineFailed = true;
+          setEngineUI('error', 'The ' + langName + ' engine could not load — ' +
+            'you may be offline, or the download was blocked. The lesson and ' +
+            'worked example still read fine. Check your connection, then retry. (' +
+            String((err && err.message) || err) + ')');
+          printWelcome();
+          renderAll();
+          readyGateResolve();
+        });
+      }
+      engCancel.addEventListener('click', function () {
+        cancelled = true;
+        engineFailed = true;
+        setEngineUI('error', 'Loading cancelled. The lesson and worked example ' +
+          'still read fine — retry when you are ready to run code.');
+        printWelcome();
+        renderAll();
+        readyGateResolve();
+      });
+      engRetry.addEventListener('click', loadEngine);
+      printWelcome();
+      renderAll();
+      loadEngine();
+    } else {
+      startSim();
+    }
     /* No autofocus on load: on phones it pops the keyboard and scrolls the task away. */
   }
 
@@ -2027,16 +2417,21 @@
     registerCodeEvaluator: registerCodeEvaluator,
     parseTableBlock: parseTableBlock,
     isTableLine: isTableLine,
-    version: '2.4.0'
+    version: '2.5.0'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SIM2;
   global.SIM2 = SIM2;
 
   if (typeof window !== 'undefined' && window.SIM2_SCENARIO && window.SIMSHELL) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initUI);
-    } else {
+    /* Deferred scripts run while readyState is already 'interactive',
+       before later deferred scripts (e.g. python-runner.js) have
+       registered their evaluator. Only 'complete' means
+       DOMContentLoaded already fired — otherwise wait for it so
+       every deferred script has run before the UI boots. */
+    if (document.readyState === 'complete') {
       initUI();
+    } else {
+      document.addEventListener('DOMContentLoaded', initUI);
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);

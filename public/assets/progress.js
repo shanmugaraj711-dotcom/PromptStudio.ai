@@ -1,8 +1,10 @@
 /* progress.js — Step 4 roadmap + quizzes-list progress display.
  * Reads the Step 3 quiz store (localStorage 'quiz:v1', written by
- * engine/quiz.js) and fills earned states into the page. Read-only:
- * this file never writes progress. States use icon + text, never
- * colour alone. Safe when storage is empty or blocked. */
+ * engine/quiz.js) and fills earned states into the page. Progress
+ * itself is read-only here (the one write is the planned-track
+ * vote key 'dk-track-votes-v1', Gemini-fix 2026-12-08). States use
+ * icon + text, never colour alone. Safe when storage is empty or
+ * blocked. */
 (function () {
   'use strict';
   var STORE_KEY = 'quiz:v1';
@@ -77,8 +79,19 @@
   var LABS = {
     'lesson-0': { key: 'sim2:docker-fix-web', total: 5 },
     'p1-redis': { key: 'sim2:redis-replica', total: 5 },
-    'p2-kubernetes': { key: 'sim2:k8s-crashloop', total: 4 }
+    'p2-kubernetes': { key: 'sim2:k8s-crashloop', total: 4 },
+    'py-0': { key: 'sim2:py-0-obey', total: 5 },
+    'py-1': { key: 'sim2:py-1-decisions', total: 5 },
+    'py-2': { key: 'sim2:py-2-loops', total: 5 },
+    'py-3': { key: 'sim2:py-3-collections', total: 5 },
+    'py-4': { key: 'sim2:py-4-functions', total: 5 },
+    'py-5': { key: 'sim2:py-5-files', total: 5 },
+    'py-6': { key: 'sim2:py-6-errors', total: 5 },
+    'py-7': { key: 'sim2:py-7-modules', total: 5 }
   };
+  var PYTHON_TOTAL = 8;
+
+  function isPythonSlug(slug) { return slug.indexOf('py-') === 0; }
 
   function labState(slug) {
     var lab = LABS[slug];
@@ -103,6 +116,64 @@
     return !!data && (Object.keys(data.q).length > 0 ||
       Object.keys(data.lessons).length > 0 ||
       Object.keys(data.checkpoints).length > 0);
+  }
+
+  /* ---- streak (Gemini-fix 2026-12-08) ----
+   * Honest activity days only: the dk-activity-v1 log written on
+   * real pass events (quiz correct / review answered / sim task
+   * pass), plus past answer days derivable from the quiz store —
+   * each question's due timestamp minus its stage interval is the
+   * exact moment of its last recorded answer (see quiz.js
+   * recordAnswer). No other source, no invented days. */
+  var ACTIVITY_KEY = 'dk-activity-v1';
+  var INTERVALS = [1, 4, 14];
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  function dayKey(ms) {
+    var d = new Date(ms);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' +
+      (day < 10 ? '0' : '') + day;
+  }
+
+  function activityDays(data) {
+    var days = {};
+    try {
+      var raw = window.localStorage.getItem(ACTIVITY_KEY);
+      if (raw) {
+        var log = JSON.parse(raw);
+        var dates = (log && log.dates) || {};
+        Object.keys(dates).forEach(function (k) {
+          if (dates[k] > 0) days[k] = true;
+        });
+      }
+    } catch (e) { /* storage blocked: quiz-derived days only */ }
+    if (data) {
+      Object.keys(data.q).forEach(function (qid) {
+        var r = data.q[qid];
+        if (r.due != null && r.stage < 3 && r.attempts > 0) {
+          days[dayKey(r.due - INTERVALS[r.stage] * DAY_MS)] = true;
+        }
+      });
+    }
+    return days;
+  }
+
+  function streakDays(data) {
+    var days = activityDays(data);
+    var t = Date.now();
+    /* Streak stays current through yesterday while today is still
+       open; a gap of a full day ends it. */
+    if (!days[dayKey(t)]) t -= DAY_MS;
+    var n = 0;
+    while (days[dayKey(t)]) { n += 1; t -= DAY_MS; }
+    return n;
+  }
+
+  function streakLabel(data) {
+    var n = streakDays(data);
+    if (n === 0) return 'Start today — pass one check to begin your streak';
+    return n + '-day streak';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -143,7 +214,10 @@
         var text = stateLabel(state, best);
         var lab = labState(slug);
         if (lab) {
-          if (lab.done >= lab.total) { text += ' · Lab done'; labsFinished += 1; }
+          if (lab.done >= lab.total) {
+            text += ' · Lab done';
+            if (!isPythonSlug(slug)) labsFinished += 1;
+          }
           else if (lab.done > 0) text += ' · Lab ' + lab.done + '/' + lab.total;
         } else if (exampleDone(slug)) {
           text += ' · Example done';
@@ -198,16 +272,32 @@
       }
     });
 
-    var solid = 0, passed = 0;
+    var solid = 0, passed = 0, pySolid = 0, pyPassed = false;
     if (data) {
       Object.keys(data.lessons).forEach(function (slug) {
         var s = lessonState(data, slug);
-        if (s === 'solid' || s === 'mastered') solid += 1;
+        if (s === 'solid' || s === 'mastered') {
+          if (isPythonSlug(slug)) pySolid += 1; else solid += 1;
+        }
       });
       Object.keys(data.checkpoints).forEach(function (cid) {
-        if (data.checkpoints[cid].passed) passed += 1;
+        if (data.checkpoints[cid].passed) {
+          if (cid === 'py-checkpoint') pyPassed = true; else passed += 1;
+        }
       });
     }
+    var pyPct = Math.round((pySolid / PYTHON_TOTAL) * 100);
+    document.querySelectorAll('[data-python-progress]').forEach(function (el) {
+      el.textContent = 'Python track: ' + pySolid + ' of ' + PYTHON_TOTAL +
+        ' lesson quizzes solid or mastered' +
+        (pyPassed ? ' · Python checkpoint passed.' : '.');
+    });
+    document.querySelectorAll('[data-python-progress-bar]').forEach(function (el) {
+      el.style.width = pyPct + '%';
+    });
+    document.querySelectorAll('[data-python-progressbar]').forEach(function (el) {
+      el.setAttribute('aria-valuenow', String(pyPct));
+    });
     var pct = Math.round((solid / LESSON_TOTAL) * 100);
     document.querySelectorAll('[data-devops-progress]').forEach(function (el) {
       if (hasHistory(data)) {
@@ -224,5 +314,73 @@
     document.querySelectorAll('[data-devops-progressbar]').forEach(function (el) {
       el.setAttribute('aria-valuenow', String(pct));
     });
+
+    /* Streak line (roadmap card + lesson strip share the math). */
+    var sLabel = streakLabel(data);
+    document.querySelectorAll('[data-streak]').forEach(function (el) {
+      el.textContent = sLabel +
+        ' · ' + solid + ' of ' + LESSON_TOTAL + ' DevOps lessons solid' +
+        ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python lessons solid.';
+    });
+
+    /* Lesson header strip: streak + this lesson's track bar. */
+    document.querySelectorAll('[data-lesson-progress]').forEach(function (el) {
+      var slug = el.getAttribute('data-lesson-slug') || '';
+      var py = isPythonSlug(slug);
+      var done = py ? pySolid : solid;
+      var total = py ? PYTHON_TOTAL : LESSON_TOTAL;
+      var trackPct = Math.round((done / total) * 100);
+      var text = el.querySelector('.lps-text');
+      if (text) {
+        text.textContent = sLabel + ' · ' + done + ' of ' + total +
+          ' lessons solid';
+      }
+      var bar = el.querySelector('[data-lps-bar]');
+      if (bar) bar.style.width = trackPct + '%';
+      var barWrap = el.querySelector('.lps-bar');
+      if (barWrap) barWrap.setAttribute('aria-valuenow', String(trackPct));
+    });
+
+    /* Planned-track vote: local pick only, honest label. */
+    var VOTE_KEY = 'dk-track-votes-v1';
+    var votes = {};
+    try {
+      votes = JSON.parse(window.localStorage.getItem(VOTE_KEY) || '{}') || {};
+    } catch (e) { votes = {}; }
+    function paintVote(btn) {
+      var tid = btn.getAttribute('data-track-vote');
+      var on = !!votes[tid];
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '✓ Picked on this device' : 'I’d learn this';
+      var note = document.querySelector('[data-vote-note="' + tid + '"]');
+      if (note) {
+        note.textContent = on
+          ? 'Picked on this device. Mail us to make it count beyond this phone.'
+          : 'Your pick saves on this device only — no fake totals.';
+      }
+    }
+    document.querySelectorAll('[data-track-vote]').forEach(function (btn) {
+      paintVote(btn);
+      btn.addEventListener('click', function () {
+        var tid = btn.getAttribute('data-track-vote');
+        if (votes[tid]) delete votes[tid]; else votes[tid] = true;
+        try {
+          window.localStorage.setItem(VOTE_KEY, JSON.stringify(votes));
+        } catch (e) { /* private mode: pick lives for this view */ }
+        paintVote(btn);
+      });
+    });
+
+    /* Door links (#track-sql) target tracks inside the collapsed
+       planned section — open it when the hash points inside. */
+    function openPlannedForHash() {
+      if (!window.location.hash) return;
+      var target = document.querySelector(window.location.hash);
+      if (!target) return;
+      var det = target.closest ? target.closest('details') : null;
+      if (det && !det.open) det.open = true;
+    }
+    openPlannedForHash();
+    window.addEventListener('hashchange', openPlannedForHash);
   });
 })();

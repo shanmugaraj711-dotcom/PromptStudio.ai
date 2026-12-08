@@ -76,6 +76,25 @@
     stepCard.classList.add('done-flash');
     setTimeout(function () { stepCard.classList.remove('done-flash'); }, 900);
   }
+
+  /* Honest activity log for the streak (Gemini-fix 2026-12-08):
+     a completed classic-sim step is a real pass event for today. */
+  function markActivity() {
+    try {
+      var d = new Date();
+      var m = d.getMonth() + 1, day = d.getDate();
+      var key = d.getFullYear() + '-' + (m < 10 ? '0' : '') + m +
+        '-' + (day < 10 ? '0' : '') + day;
+      var log = { v: 1, dates: {} };
+      var raw = window.localStorage.getItem('dk-activity-v1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.dates) log = parsed;
+      }
+      log.dates[key] = (log.dates[key] || 0) + 1;
+      window.localStorage.setItem('dk-activity-v1', JSON.stringify(log));
+    } catch (e) { /* best-effort */ }
+  }
   if (out && 'MutationObserver' in window) {
     var outObs = new MutationObserver(function (records) {
       records.forEach(function (rec) {
@@ -84,6 +103,7 @@
           var txt = node.textContent || '';
           if (txt.indexOf('— Step done.') === 0) {
             flashDone(currentStep);
+            markActivity();
             currentStep++;
             setProgress();
           } else if (txt.indexOf('— Skipped step ') === 0) {
@@ -131,7 +151,14 @@
       if (!hidden) {
         var note = stepCard.querySelector('.snote');
         if (note) {
-          try { note.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+          /* Vertical-only: scroll the window just enough to show
+             the note's bottom; never scrollIntoView. */
+          try {
+            var r = note.getBoundingClientRect();
+            if (r.bottom > window.innerHeight) {
+              window.scrollBy(0, r.bottom - window.innerHeight + 8);
+            }
+          } catch (e) { /* ignore */ }
         }
       }
     });
@@ -204,6 +231,42 @@
     fitViewport();
   });
   fitViewport();
+
+  /* --- blinking block cursor (look only): a green block parked at
+         the caret, measured from the input's own font. Hidden when
+         unfocused, when text is selected, or when measuring fails
+         (the native caret-color caret remains the fallback). --- */
+  var cursorEl = term.querySelector('.term-cursor');
+  var measureCtx = null;
+  function placeCursor() {
+    if (!cursorEl) return;
+    var show = document.activeElement === input &&
+      input.selectionStart === input.selectionEnd;
+    if (!show) { cursorEl.classList.remove('on'); return; }
+    try {
+      if (!measureCtx) {
+        measureCtx = document.createElement('canvas').getContext('2d');
+      }
+      var cs = window.getComputedStyle(input);
+      measureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var before = input.value.slice(0, input.selectionStart || 0);
+      var w = measureCtx.measureText(before).width;
+      var left = w - (input.scrollLeft || 0);
+      var maxLeft = input.clientWidth - 10;
+      if (left < 0 || left > maxLeft) {
+        cursorEl.classList.remove('on');
+        return;
+      }
+      cursorEl.style.left = left + 'px';
+      cursorEl.classList.add('on');
+    } catch (e) { cursorEl.classList.remove('on'); }
+  }
+  ['input', 'keyup', 'click', 'focus', 'select'].forEach(function (ev) {
+    input.addEventListener(ev, placeCursor);
+  });
+  input.addEventListener('blur', function () {
+    if (cursorEl) cursorEl.classList.remove('on');
+  });
 
   /* --- keyboard nudge: on focus, re-check the viewport once the
          keyboard animation has settled, and bring the input into
