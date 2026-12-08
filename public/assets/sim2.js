@@ -1352,6 +1352,9 @@
     '.sim2-trow{display:table-row}',
     '.sim2-cell{display:table-cell;padding:2px 14px 2px 0;white-space:nowrap;vertical-align:top}',
     '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden;overflow-x:clip}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
+    /* Brain QC 2026-12-08: in the lesson workspace the terminal is
+       narrow on wide screens too — stack by container width. */
+    '@container(max-width:680px){.sim2-tablewrap{overflow-x:hidden;overflow-x:clip}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
     '#sim2-input{font-size:16px;flex:1 1 auto;min-width:0}',
     '#sim2-root .term-input-row{min-width:0;max-width:100%;box-sizing:border-box}',
     '#sim2-root .tprompt{flex:none}',
