@@ -18,8 +18,9 @@
   "checks": [
     "Roadmap page adds Continue CTA slot (data-continue) filled by progress.js with first not-yet-solid lesson",
     "Rebased onto roadmap assets main (#179 merged 6997697f: earned states, lab progress, review pills, lang fix)",
-    "Local verify: lang switch 87px at 390/375, no horizontal scroll; seeded-store node states + review pill + Continue verified"
+    "Local verify: lang switch 87px at 390/375, no horizontal scroll; seeded-store node states + review pill + Continue verified",
+    "Brain QC addition: Phase 1 \u20b9399 / Phase 2 \u20b9799 one-time price tags on roadmap headings (display only, no pricing change)"
   ],
   "checked_at": "2026-12-08T20:25:45+05:30",
-  "code_sha": "9e4a59a3819b714669fe32f9817cc84b4d019802"
+  "code_sha": "80cc3c3ea80a39e8c06d730708773dfbab56e5a1"
 }
