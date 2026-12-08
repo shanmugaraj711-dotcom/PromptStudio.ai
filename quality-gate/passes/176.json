@@ -1,0 +1,29 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 176,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Workspace frames the existing sim page so locks stay identical; step-sync highlights are Phase 2"
+  ],
+  "checks": [
+    "18 lesson pages rebuilt with practice workspace mount, task sheet and sticky action bar markup",
+    "DOM placement verified: desktop pane in sticky column; phone pane inline after Practice step before Questions",
+    "Paid lessons keep body.locked hiding; framed sim pages enforce their own lock screens",
+    "Brain QC fix: workspace intro matches framed sim on all 18 (v2 labs use scenario title + intro; verified lesson-0/redis/kubernetes/kafka goal text)",
+    "Rebased onto layout-assets main (#170 merged d7147b6b) so preview renders combined split; Brain QC step 1 PASS on preview presence",
+    "Rebased onto QC-fix assets main (#173 merged dc05abfc); lessons markup adds Reset buttons (pane + sticky bar); Brain step-1 PASS on assets fixes",
+    "Rebased onto fix-round-2 assets main (#175 merged 79995c76: container-query table stacking + pane viewport cap); Brain step-1 PASS"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "900b4e94118f7a15e3404b9abb8effb32fa7c5b3"
+}
