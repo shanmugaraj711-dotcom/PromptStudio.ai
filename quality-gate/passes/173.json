@@ -1,0 +1,29 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 173,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Brain #172 FAIL list fixed in assets: embedded one control row (sim2-bar + classic stepactions hidden; outer bar proxies Check/Hint/Reset)",
+    "Hint + check feedback scroll into view (sim2 doHint/doCheck scrollIntoView; classic snote scroll; outer proxy assist)",
+    "Terminal input clip fix: .terminal min-width 0/max-width 100%, input row + inputs width 100%",
+    "Lesson-header language switch untruncated at phone widths (flex 0 0 auto; title ellipsises)",
+    "Sticky-bar labels nowrap; workspace scroll-margin-top 96px",
+    "Local Playwright verify 540/1440/390: inner bar hidden, input right edge inside viewport, hint visible after outer Hint click, lang 87px full 'English', Practice single-line 48px, no horizontal scroll, margin 96px",
+    "Tests: lessons 18 PASS, counts PASS, sim2 102 PASS"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "d5d964cb72334d5e590d5d65401b269e5f63b3ba"
+}
