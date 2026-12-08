@@ -1292,7 +1292,7 @@
   /* Design tokens (ui-spec §5): semantic, AA pairs on the site dark theme.
      Light-theme values drop in with the site-wide theme toggle (Wave 1 chrome). */
   var SIM2_CSS = [
-    '#sim2-root{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
+    '#sim2-root{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;overflow-x:clip;--s2-surface:#171a22;--s2-surface2:#1d2029;--s2-btn:#232633;--s2-text:#e8eaf0;--s2-muted:#b6bdcc;--s2-border:#3a4054;--s2-accent:#f59e0b;--s2-accent-text:#1a1205;--s2-ok:#4ade80;--s2-ok-bg:#0f2a1e;--s2-ok-border:#22c55e;--s2-warn:#fbbf24;--s2-warn-bg:#2a2410;--s2-warn-border:#a16207;--s2-err:#fca5a5;--s2-err-bg:#2a1414;--s2-err-border:#b91c1c;--s2-info:#93c5fd;--s2-info-bg:#1c2233;--s2-info-border:#3b5bdb;--s2-focus:#7dd3fc;font-size:16px;line-height:1.5;background:#0d1017;border:1px solid #3a4054;border-radius:16px;padding:14px;margin:12px 0;color:#e8eaf0}',
     '#sim2-root .stepcard{background:var(--s2-surface);color:var(--s2-text);border:1px solid var(--s2-border);box-shadow:none}',
     '#sim2-root .stepcount{color:var(--s2-info)}',
     '#sim2-root code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#fcd34d;background:rgba(245,158,11,.12);padding:1px 6px;border-radius:5px}',
@@ -1345,14 +1345,17 @@
     '.sim2-note{color:var(--s2-muted)}',
     '#sim2-root .terminal{min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-grid>*{min-width:0}',
-    '#sim2-root .term-out{overflow-x:hidden;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
+    '#sim2-root .term-out{overflow-x:hidden;overflow-x:clip;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-tablewrap{overflow-x:auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0}',
     '.sim2-table{display:table;width:max-content;min-width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
     '.sim2-thead{display:table-header-group;color:var(--s2-muted);font-weight:700}',
     '.sim2-trow{display:table-row}',
     '.sim2-cell{display:table-cell;padding:2px 14px 2px 0;white-space:nowrap;vertical-align:top}',
-    '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
-    '#sim2-input{font-size:16px}',
+    '@media(max-width:560px){.sim2-tablewrap{overflow-x:hidden;overflow-x:clip}.sim2-table{display:block;width:100%;max-width:100%;min-width:0}.sim2-thead{display:none}.sim2-trow{display:block;border-bottom:1px solid var(--s2-border);padding:6px 0;min-width:0}.sim2-trow:last-child{border-bottom:none}.sim2-cell{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);justify-content:space-between;gap:12px;white-space:normal;overflow-wrap:anywhere;padding:1px 0;min-width:0}.sim2-cell::before{content:attr(data-label);color:var(--s2-muted);min-width:0;font-weight:700;overflow-wrap:anywhere}}',
+    '#sim2-input{font-size:16px;flex:1 1 auto;min-width:0}',
+    '#sim2-root .term-input-row{min-width:0;max-width:100%;box-sizing:border-box}',
+    '#sim2-root .tprompt{flex:none}',
+    '#sim2-root .terminal{overflow-x:clip}',
     '.sim2-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 2px;max-width:100%;box-sizing:border-box}',
     '.sim2-chip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;cursor:pointer}',
     '.sim2-chip.sym{min-width:44px;padding:8px 10px;text-align:center}',
@@ -1527,6 +1530,35 @@
       else localStorage.setItem('sim2:' + scenario.id + ':startedAt', String(startedAt));
     } catch (e) { /* storage unavailable */ }
     function focusInput() { if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } }
+
+    /* Focus-scroll guard. When the input gains focus, the browser scrolls
+       every scrollable ancestor so the field is visible. Any ancestor with
+       horizontal scrollable overflow (the overflow:hidden root, the output
+       scroller, a table wrap, the document itself) can be shifted left by
+       that scroll, clipping the stacked-table labels and the prompt at the
+       exact moment the learner starts typing. Reset every horizontal
+       scroll position on focus — immediately, next frame, and after the
+       on-screen keyboard settles — so the terminal can never sit shifted.
+       The CSS half of the fix (overflow-x:clip + shrinkable input) removes
+       the overflow this scroll feeds on. */
+    function resetHScroll() {
+      if (root) root.scrollLeft = 0;
+      if (out) out.scrollLeft = 0;
+      if (root) {
+        var term = root.querySelector('.terminal');
+        if (term) term.scrollLeft = 0;
+        var wraps = root.querySelectorAll('.sim2-tablewrap');
+        for (var i = 0; i < wraps.length; i++) wraps[i].scrollLeft = 0;
+      }
+      var se = document.scrollingElement;
+      if (se && se.scrollLeft) se.scrollLeft = 0;
+    }
+    function guardFocusScroll() {
+      resetHScroll();
+      if (window.requestAnimationFrame) requestAnimationFrame(resetHScroll);
+      setTimeout(resetHScroll, 60);
+      setTimeout(resetHScroll, 350);
+    }
 
     var tableBuf = [];
     function flushTable() {
@@ -1821,6 +1853,8 @@
         printLine('— All tasks complete. Scenario finished.', 'sim2-note');
         hintsEl.innerHTML = '';
       }
+      /* Check feedback must be visible where the learner is looking. */
+      try { diagEl.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
       renderAll();
       saveProgress();
     }
@@ -1833,6 +1867,9 @@
       div.className = 'sim2-hint';
       div.innerHTML = '<b>' + esc(label) + ':</b> ' + fmt(h.text);
       hintsEl.appendChild(div);
+      /* Brain QC 2026-12-08: hint feedback landed off-screen above
+         the terminal — bring it into view (vertical only). */
+      try { div.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
       renderTasks();
       saveProgress();
     }
@@ -1903,6 +1940,12 @@
         else if (e.key === 'c' && e.ctrlKey) { e.preventDefault(); doCtrlC(); }
       });
     }
+
+    /* Any focus inside the sim (input, code editor, buttons) re-asserts
+       the no-horizontal-shift rule; resize/orientation can strand a
+       scroll position too. */
+    if (root) root.addEventListener('focusin', guardFocusScroll);
+    if (window.addEventListener) window.addEventListener('resize', resetHScroll);
 
     checkBtn.addEventListener('click', doCheck);
     hintBtn.addEventListener('click', doHint);
