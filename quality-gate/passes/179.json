@@ -20,8 +20,9 @@
     "Per-lesson review-due pills from Day 1/4/14 queue (q.lesson mapping); next-review date surfaced when none due",
     "Continue CTA targets first not-yet-solid lesson in roadmap order; progress text adds labs-finished count",
     "Local Playwright seeded-store verify: lesson-0 'Solid \u00b7 Lab done', p1-redis 'Getting it \u00b7 Lab 2/5' + review pill, kafka 'Example done', Continue -> Error Decoder, progress bar 6%",
-    "Tests: lessons PASS, counts PASS, quiz 69 PASS"
+    "Tests: lessons PASS, counts PASS, quiz 69 PASS",
+    "Brain conditional fix: global header .lang-switch flex 0 0 auto (76px cap removed); Playwright 390+375 roadmap/lesson/quiz lang width 87px full, no horizontal scroll"
   ],
   "checked_at": "2026-12-08T20:25:45+05:30",
-  "code_sha": "9ebf43ea63b797171642c409cd8f9819c9f39f47"
+  "code_sha": "016dd75a4c9e7bbc1244a2a7ad6dea2047d5a23d"
 }
