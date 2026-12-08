@@ -359,14 +359,18 @@ footer.site b { color: var(--ink); }
 .lesson-sidebar a.sb-link { display: block; font-size: 14px; line-height: 1.4; color: var(--body); text-decoration: none; padding: 7px 14px 7px 17px; border-left: 3px solid transparent; }
 .lesson-sidebar a.sb-link:hover { background: #f2f7ff; color: var(--ink); }
 .lesson-sidebar a.sb-link.current { background: #eef4ff; color: var(--blue); font-weight: 700; border-left-color: var(--blue); }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sidebar-toggle { display: none; }
-  .lesson-header .lh-row { max-width: 960px; }
-  .lesson-wrap { max-width: 960px; display: flex; gap: 28px; align-items: flex-start; }
+  .lesson-header .lh-row { max-width: 1600px; }
+  .lesson-wrap { max-width: 1600px; display: flex; gap: 28px; align-items: flex-start; }
   .lesson-main { flex: 1; min-width: 0; }
   .lesson-sidebar { display: block; width: 240px; flex-shrink: 0; position: sticky; top: 64px; max-height: calc(100dvh - 80px); overflow-y: auto; }
 }
-@media (max-width: 1023px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lesson-header .lh-row { max-width: 1240px; }
+  .lesson-wrap { max-width: 1240px; }
+}
+@media (max-width: 1279px) {
   .lesson-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw; z-index: 90; background: #fff; overflow-y: auto; padding: 16px 0; box-shadow: 0 0 40px rgba(0,0,0,0.25); }
   body.sidebar-open .lesson-sidebar { display: block; }
 }
@@ -802,3 +806,98 @@ html[lang=hi] body,html[lang=te] body,html[lang=ta] body{line-height:1.7}
 .demo-side .btn{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 10px;text-align:center}
 .demo-note{font-size:14px;color:var(--muted)}
 @media (min-width:760px){.demo-grid{grid-template-columns:360px 1fr;align-items:start}.demo-player{margin:0}}
+/* ---- roadmap + quizzes list (Step 4) ---- */
+.rm-page{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+.rm-page h1{font-size:26px;line-height:1.25;color:var(--ink);margin:8px 0 8px}
+.rm-lead{font-size:16.5px;line-height:1.6;color:var(--body)}
+.rm-card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:18px 16px;margin:16px 0}
+.rm-card h2{font-size:20px;color:var(--ink);margin:0 0 8px}
+.rm-card p{line-height:1.6;color:var(--body)}
+.rm-doors{display:grid;gap:10px;margin:12px 0}
+.rm-door{display:block;border:1.5px solid var(--hair);border-radius:14px;padding:14px 16px;min-height:48px;color:var(--body);text-decoration:none;background:var(--canvas)}
+.rm-door b{display:block;color:var(--ink);font-size:16.5px;margin-bottom:2px}
+.rm-door:hover,.rm-door:focus-visible{border-color:var(--blue)}
+.rm-track{border:1px solid var(--hair);border-radius:16px;padding:16px;margin:12px 0;background:var(--card)}
+.rm-track-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.rm-rank{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--canvas);border:1px solid var(--hair);font-weight:800;color:var(--ink);flex-shrink:0}
+.rm-track h3{margin:2px 0 4px;font-size:18px;color:var(--ink)}
+.rm-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--hair);background:var(--canvas);color:var(--muted)}
+.rm-badge-now{background:var(--mint);color:#166534;border-color:#bbf7d0}
+.rm-track p{line-height:1.6;color:var(--body);margin:6px 0}
+.rm-demand{font-size:14px;color:var(--muted)}
+.rm-progress{height:10px;border-radius:99px;background:var(--hair);overflow:hidden;margin:10px 0 6px}
+.rm-progress i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.rm-nodes{display:grid;gap:8px;margin:12px 0 4px}
+.rm-node{display:flex;gap:10px;align-items:center;border:1px solid var(--hair);border-radius:12px;padding:10px 12px;min-height:48px;background:var(--canvas)}
+.rm-node a{color:var(--blue-dark);font-weight:600}
+.rm-node-state{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rm-node[data-state="solid"] .rm-node-state,.rm-node[data-state="mastered"] .rm-node-state{color:#166534}
+.rm-node[data-state="getting"] .rm-node-state{color:#92400e}
+.ql-group{margin:18px 0}
+.ql-row{display:flex;gap:10px;align-items:center;border:1px solid var(--hair);border-radius:12px;padding:12px 14px;min-height:48px;margin:8px 0;background:var(--card)}
+.ql-row a{color:var(--blue-dark);font-weight:600}
+.ql-meta{font-size:13.5px;color:var(--muted)}
+.ql-state{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;text-align:right}
+.ql-state[data-state="solid"],.ql-state[data-state="mastered"],.ql-state[data-state="passed"]{color:#166534}
+.ql-state[data-state="getting"]{color:#92400e}
+@media (min-width:760px){.rm-doors{grid-template-columns:repeat(3,1fr)}}
+/* ---- horizontal learning layout: browse vertical, learn horizontal ----
+   Desktop >=1024: lesson left, practice workspace right (sticky).
+   Below 1024: workspace stacks inline at the Practice step; a sticky
+   Check/Hint/Task bar and a task bottom sheet keep actions in reach. */
+.lesson-rail-card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.lesson-rail-card .lrc-title{display:block;font-size:16px;color:var(--ink);margin:0 0 6px}
+.lesson-rail-card .lrc-note{display:block;font-size:13.5px;color:var(--muted);line-height:1.5;margin:4px 0 0}
+.lesson-rail-card .btn{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;width:100%}
+body.locked .lesson-rail-card,body.locked .sim-col{display:none}
+.sim-col{min-width:0}
+.lesson-content section[id],.lesson-content h2[id]{scroll-margin-top:96px}
+.sim-pane{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:14px;margin:16px 0}
+.sim-pane-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sim-pane-title{font-size:16px;color:var(--ink);margin:0}
+.sim-pane-open{font-size:13.5px;font-weight:700;color:var(--blue);white-space:nowrap}
+.sim-pane-goal{font-size:14.5px;line-height:1.55;color:var(--body);margin:8px 0 4px}
+.sim-pane-note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.sim-frame-wrap{border:1px solid var(--hair);border-radius:12px;overflow:hidden;background:var(--canvas);height:min(70dvh,720px);min-height:480px}
+.sim-frame{display:block;width:100%;height:100%;border:0}
+.sim-pane-actions{display:flex;gap:10px;margin-top:12px}
+.sim-pane-actions .btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px}
+.sim-actionbar{display:none}
+.sim-backdrop{position:fixed;inset:0;background:rgba(10,14,24,.45);z-index:70}
+.sim-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--card);border-top:1px solid var(--hair);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:70dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.sim-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sim-sheet-title{font-size:16px;color:var(--ink);margin:0}
+.sim-sheet-body{font-size:15.5px;line-height:1.6;color:var(--body);white-space:pre-wrap}
+.sim-sheet-note{font-size:13px;color:var(--muted)}
+body.sim-sheet-open{overflow:hidden}
+@media (min-width:1024px){
+.lesson-main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(480px,1.15fr);gap:28px;align-items:start}
+.sim-col{position:sticky;top:92px;max-height:calc(100dvh - 108px);overflow-y:auto;scrollbar-width:thin}
+.sim-pane{margin:0}
+.sim-frame-wrap{height:calc(100dvh - 330px);min-height:460px}
+.sim-actionbar{display:none!important}
+}
+@media (max-width:1023px){
+.lesson-content{padding-bottom:110px}
+.sim-actionbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:var(--sim-kbd,0px);z-index:60;background:var(--card);border-top:1px solid var(--hair);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.sim-actionbar .btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px}
+.sim-pane-actions{display:none}
+.sim-frame-wrap{height:62dvh;min-height:440px}
+.lesson-rail-card{margin-bottom:16px}
+}
+/* Sim page inside the lesson workspace: pane chrome carries context. */
+body.embedded .sim-topbar,body.embedded .sim-about,body.embedded .sim-resume-note{display:none}
+body.embedded .sim-shell{height:100%}
+/* Standalone sim pages: task rail left, workspace right on desktop. */
+@media (min-width:1024px){
+.sim-shell{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "about about" "step term"}
+.sim-topbar{grid-area:top}
+.sim-about{grid-area:about}
+.stepcard{grid-area:step;overflow-y:auto;min-height:0}
+.term{grid-area:term;min-height:0}
+#sim2-root{grid-area:term;overflow-y:auto;min-height:0}
+#lock-screen{grid-column:1/-1;grid-row:1/-1}
+.sim-resume-note{grid-column:1/-1}
+body.embedded .sim-shell{grid-template-rows:minmax(0,1fr);grid-template-areas:"step term"}
+}
+@media (prefers-reduced-motion:reduce){.rm-progress i{transition:none}}
