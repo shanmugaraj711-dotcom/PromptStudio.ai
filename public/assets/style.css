@@ -752,7 +752,10 @@ body.locked .sim-shell > #lock-screen { margin-top: auto; margin-bottom: auto; }
   #btn-sidebar .sb-label, .nav-back .nb-label { display: none; }
   #btn-sidebar { min-width: 44px; justify-content: center; padding: 0 8px; }
   .nav-back { min-width: 44px; justify-content: center; padding: 0 6px; }
-  .lang-switch { flex: 0 1 76px; max-width: 76px; min-width: 0; margin-right: 0; padding: 6px 4px; }
+  /* Brain QC 2026-12-08: 76px cap clipped "English" to "Englis" on
+     the roadmap header — the switch keeps its natural width and the
+     wordmark/title ellipsises instead (same fix as lesson header). */
+  .lang-switch { flex: 0 0 auto; max-width: none; min-width: 0; margin-right: 0; padding: 6px 4px; }
   .auth-slot { gap: 4px; }
   .auth-chip { display: none; }
   .auth-btn { padding: 0 10px; }
