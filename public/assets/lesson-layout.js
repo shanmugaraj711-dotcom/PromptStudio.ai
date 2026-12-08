@@ -16,6 +16,9 @@
   var sheetBody = sheet ? sheet.querySelector('[data-sim-sheet-body]') : null;
   var sheetClose = sheet ? sheet.querySelector('[data-sim-sheet-close]') : null;
   var backdrop = document.querySelector('[data-sim-backdrop]');
+  var taskBanner = document.querySelector('[data-sim-taskbanner]');
+  var taskBannerText = taskBanner ?
+    taskBanner.querySelector('.sim-taskbanner-text') : null;
   var lastFocus = null;
   var splitQuery = window.matchMedia('(min-width: 1024px)');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,8 +32,28 @@
   function markEmbedded() {
     var doc = frameDoc();
     if (doc && doc.body) doc.body.classList.add('embedded');
+    wireTaskBanner(doc);
   }
   if (frame) frame.addEventListener('load', markEmbedded);
+
+  /* Phone: while the terminal input is focused, pin the current task
+     above the keyboard so the learner never types blind. */
+  function wireTaskBanner(doc) {
+    if (!doc || !taskBanner || doc.__taskBannerWired) return;
+    doc.__taskBannerWired = true;
+    doc.addEventListener('focusin', function (ev) {
+      var t = ev.target;
+      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input')) return;
+      if (splitQuery.matches) return;
+      if (taskBannerText) taskBannerText.textContent = currentTaskText();
+      taskBanner.hidden = false;
+    });
+    doc.addEventListener('focusout', function (ev) {
+      var t = ev.target;
+      if (!t || (t.id !== 'sim2-input' && t.id !== 'term-input')) return;
+      taskBanner.hidden = true;
+    });
+  }
 
   /* Keep the workspace beside the lesson on wide screens and inline at
      its step on narrow ones. Moving the node keeps one mount; sim

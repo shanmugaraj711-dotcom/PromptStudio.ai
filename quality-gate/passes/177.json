@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 177,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Phone task banner: focusin on terminal input shows live current-task text pinned above keyboard (bottom = --sim-kbd + 72px), focusout hides; desktop unaffected",
+    "Terminal inputs verified hardened in both engines: autocapitalize/autocorrect/autocomplete off, spellcheck false (sim2-input + term-input)",
+    "Hint tiers verified in docker-fix scenario: tier 1 conceptual (no exact command), tier 2 pointer, tier 3 exact command",
+    "Local Playwright 390: banner visible on focus with live task text, hidden on blur; tests lessons/counts/step4/sim2 102/sims 896/quiz 69/sticky PASS"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "cbd25c77e33fa47973a48716cb092404fab274ba"
+}
