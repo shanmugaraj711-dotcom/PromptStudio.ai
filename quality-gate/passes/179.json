@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 179,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner DevOps blanket approval 2026-12-06 21:53 IST + Brain layout build order 2026-12-07"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Vercel daily deployment cap blocks preview rendering tonight; Brain QC runs on preview after cap reset before merge",
+    "Layout MVP: step-sync highlights and focus modes are Phase 2/3, not in this PR"
+  ],
+  "checks": [
+    "Roadmap node states combine quiz mastery + break-fix lab progress (sim2 store: docker-fix-web/5, redis-replica/5, k8s-crashloop/4) + worked-example completion (dk-progress-v1 faded)",
+    "Per-lesson review-due pills from Day 1/4/14 queue (q.lesson mapping); next-review date surfaced when none due",
+    "Continue CTA targets first not-yet-solid lesson in roadmap order; progress text adds labs-finished count",
+    "Local Playwright seeded-store verify: lesson-0 'Solid \u00b7 Lab done', p1-redis 'Getting it \u00b7 Lab 2/5' + review pill, kafka 'Example done', Continue -> Error Decoder, progress bar 6%",
+    "Tests: lessons PASS, counts PASS, quiz 69 PASS"
+  ],
+  "checked_at": "2026-12-08T20:25:45+05:30",
+  "code_sha": "9ebf43ea63b797171642c409cd8f9819c9f39f47"
+}
