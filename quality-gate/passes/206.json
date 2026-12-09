@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 206,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/devops/",
+  "scope_paths": [
+    "public/devops/"
+  ],
+  "known_limits": [
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "devops page mirror of homepage fixes; prices unchanged",
+    "clean rebuild without stray manifest file"
+  ],
+  "checked_at": "2026-12-09T22:20:00+05:30",
+  "code_sha": "c1e33995306e46814fc47e98c43d0c0cab8e1d99"
+}
