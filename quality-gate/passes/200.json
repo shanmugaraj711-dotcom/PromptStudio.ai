@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 200,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/sims/",
+  "scope_paths": [
+    "public/sims/"
+  ],
+  "known_limits": [
+    "Refund/support wording draft flagged for owner word before merge (root/devops)",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "sims test 896 pass; mobile nudge box-checked zero overlap with input/Check at 390, absent at 1440"
+  ],
+  "checked_at": "2026-12-09T21:55:00+05:30",
+  "code_sha": "3ded74e39b29b23d3d0fa720e12a5460af05b117"
+}
