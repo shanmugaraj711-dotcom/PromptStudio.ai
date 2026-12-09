@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 191,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Hard-coded correct print with matching vars/probes can pass Your-turn (narrowed by probes); all erroring/wrong-output attempts rejected"
+  ],
+  "checks": [
+    "faded-python 11 tests: print(hello) NameError, text+number TypeError, endless loop timeout, equivalents pass",
+    "Streak: pass advances + persists after reload; failed checks log nothing",
+    "Playwright 390 24/24 with real Pyodide wasm"
+  ],
+  "checked_at": "2026-12-09T07:31:00+05:30",
+  "code_sha": "8cc448e18eaeac5c4295906d1a703520e7d49867"
+}

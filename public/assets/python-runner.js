@@ -62,6 +62,7 @@
   var runSeq = 0;
   var inFlight = null; /* {id, resolve, stdout, timer, scenario, vars} */
   var lastScenario = null;
+  var resetWaiters = [];
 
   /* Plain-English translations for the top-5 beginner errors.
      Matched against the cleaned error text from the worker. */
@@ -132,6 +133,10 @@
           if (inFlight && msg.id === inFlight.id) {
             finishRun(msg.error, msg.vars);
           }
+        } else if (msg.type === 'reset-done') {
+          var waiters = resetWaiters;
+          resetWaiters = [];
+          waiters.forEach(function (fn) { fn(); });
         }
       });
       w.addEventListener('error', function (e) {
@@ -260,9 +265,37 @@
     });
   }
 
+  /* Soft reset: fresh namespace + files rewritten inside the
+     SAME worker (no Pyodide reboot). Used by the lesson-page
+     "Your turn" checker so every Check grades only the code in
+     the editor, never leftovers from an earlier attempt. */
+  function softReset(scenario) {
+    lastScenario = scenario || lastScenario;
+    var ready = (worker && readyPromise) ? readyPromise
+      : spawnWorker(lastScenario);
+    return ready.then(function () {
+      return new Promise(function (resolve) {
+        resetWaiters.push(resolve);
+        worker.postMessage({
+          type: 'reset',
+          files: scenarioFiles(lastScenario)
+        });
+      });
+    });
+  }
+
+  function evaluateFresh(code, scenario, vars) {
+    return softReset(scenario).then(function () {
+      return evaluate(code, scenario, vars);
+    }, function () {
+      return evaluate(code, scenario, vars);
+    });
+  }
+
   evaluate.prepare = prepare;
   evaluate.reset = resetNamespace;
   evaluate.stop = stop;
+  evaluate.evaluateFresh = evaluateFresh;
 
   if (global.SIM2 && global.SIM2.registerCodeEvaluator) {
     global.SIM2.registerCodeEvaluator('python', evaluate);
@@ -270,6 +303,7 @@
   global.PYTHON_RUNNER = {
     prepare: prepare,
     evaluate: evaluate,
+    evaluateFresh: evaluateFresh,
     stop: stop,
     isReady: function () { return !!worker; },
     bootError: function () { return bootError; },

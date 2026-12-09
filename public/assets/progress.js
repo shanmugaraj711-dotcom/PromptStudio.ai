@@ -176,7 +176,7 @@
     return n + '-day streak';
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function renderProgress() {
     var data = load();
 
     document.querySelectorAll('[data-quiz-state]').forEach(function (el) {
@@ -224,6 +224,8 @@
         }
         label.textContent = text;
       }
+      var oldPill = el.querySelector('.rm-node-review');
+      if (oldPill) oldPill.parentNode.removeChild(oldPill);
       if (dueMap[slug]) {
         var pill = document.createElement('span');
         pill.className = 'rm-node-review';
@@ -332,14 +334,43 @@
       var trackPct = Math.round((done / total) * 100);
       var text = el.querySelector('.lps-text');
       if (text) {
-        text.textContent = sLabel + ' · ' + done + ' of ' + total +
+        var stripText = sLabel + ' · ' + done + ' of ' + total +
           ' lessons solid';
+        var lab = labState(slug);
+        if (lab) {
+          stripText += lab.done >= lab.total
+            ? ' · Lab done'
+            : ' · Lab ' + lab.done + '/' + lab.total;
+        } else if (exampleDone(slug)) {
+          stripText += ' · Example done';
+        }
+        text.textContent = stripText;
       }
       var bar = el.querySelector('[data-lps-bar]');
       if (bar) bar.style.width = trackPct + '%';
       var barWrap = el.querySelector('.lps-bar');
       if (barWrap) barWrap.setAttribute('aria-valuenow', String(trackPct));
     });
+
+  }
+
+  /* Live refresh (Brain QC fix 2026-12-09): a pass inside the
+     workspace sim iframe writes localStorage in another document,
+     which fires a storage event here; a Your-turn pass in this
+     page calls __DK_REFRESH_PROGRESS__ directly. Either way the
+     streak + progress strip advance immediately, no reload. */
+  window.__DK_REFRESH_PROGRESS__ = renderProgress;
+  window.addEventListener('storage', function (e) {
+    if (!e.key) { renderProgress(); return; }
+    if (e.key === ACTIVITY_KEY || e.key === STORE_KEY ||
+        e.key === 'dk-progress-v1' ||
+        e.key.indexOf('sim2:') === 0) {
+      renderProgress();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderProgress();
 
     /* Planned-track vote: local pick only, honest label. */
     var VOTE_KEY = 'dk-track-votes-v1';
