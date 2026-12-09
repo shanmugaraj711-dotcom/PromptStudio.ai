@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 203,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [
+    "Refund/support wording draft flagged for owner word before merge (root/devops)",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "Python bridge copy + streak Saved-on-this-device line; step4 test pass"
+  ],
+  "checked_at": "2026-12-09T21:55:00+05:30",
+  "code_sha": "8461ea71bfaf1a6c357b4b25ec31d3d87eacf2f1"
+}
