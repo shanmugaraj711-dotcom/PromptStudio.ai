@@ -89,6 +89,52 @@
     var tick = link.querySelector('.rail-tick');
     if (tick) tick.textContent = assisted ? '✓ (assisted) ' : '✓ ';
   }
+  /* Honest activity log for the streak (Brain QC fix 2026-12-09):
+     a passed Your-turn is a real pass event for today, same as a
+     passed sim task or quiz answer. The progress strip refreshes
+     immediately after the write. */
+  function markActivity() {
+    try {
+      var d = new Date();
+      var m = d.getMonth() + 1, day = d.getDate();
+      var key = d.getFullYear() + '-' + (m < 10 ? '0' : '') + m +
+        '-' + (day < 10 ? '0' : '') + day;
+      var log = { v: 1, dates: {} };
+      var raw = window.localStorage.getItem('dk-activity-v1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.dates) log = parsed;
+      }
+      log.dates[key] = (log.dates[key] || 0) + 1;
+      window.localStorage.setItem('dk-activity-v1', JSON.stringify(log));
+    } catch (e) { /* best-effort */ }
+    if (window.__DK_REFRESH_PROGRESS__) window.__DK_REFRESH_PROGRESS__();
+  }
+  function fadedPassed(slug, result, extraText) {
+    result.hidden = false;
+    result.className = 'faded-result pass';
+    result.textContent = '✓ Passed. Your completed version does the job. Open the expected output below to compare, then do the practice lab.' +
+      (extraText ? '\n' + extraText : '');
+    var p = loadProgress();
+    p[slug] = p[slug] || {};
+    var firstPass = !p[slug].faded;
+    p[slug].faded = true;
+    saveProgress(p);
+    markRail('step-yourturn', !!p[slug].assisted);
+    if (firstPass) markActivity();
+    else if (window.__DK_REFRESH_PROGRESS__) window.__DK_REFRESH_PROGRESS__();
+  }
+  function fadedFailed(result, failMsg, stdout) {
+    result.hidden = false;
+    result.className = 'faded-result fail';
+    result.textContent = 'Not yet — ' + failMsg;
+    if (stdout && stdout.length && failMsg.indexOf('Your output:') === -1) {
+      var out = document.createElement('span');
+      out.className = 'faded-out';
+      out.textContent = 'Your output:\n' + stdout.join('\n');
+      result.appendChild(out);
+    }
+  }
   document.querySelectorAll('.faded-editor').forEach(function (ta) {
     var slug = ta.getAttribute('data-lesson');
     var starter = ta.value;
@@ -105,6 +151,84 @@
       ta.focus();
     });
     if (!checkBtn || !result) return;
+
+    /* Python faded examples (data-run-checks): really execute via
+       the Pyodide worker and grade output/state (Brain QC fix
+       2026-12-09). DevOps faded examples keep the pattern checker
+       below, unchanged. */
+    var runChecks = ta.getAttribute('data-run-checks');
+    if (runChecks) {
+      var runCfg = null;
+      try { runCfg = JSON.parse(runChecks); } catch (e) { runCfg = null; }
+      /* Symbol bar + curly-quote normalize (same as the sim code
+         editor): insert at cursor without stealing focus. */
+      var symbar = document.querySelector('[data-faded-symbar="' + slug + '"]');
+      if (symbar) {
+        symbar.querySelectorAll('.faded-sym').forEach(function (b) {
+          b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          b.addEventListener('click', function () {
+            var sym = b.getAttribute('data-sym');
+            var insert = sym === 'Tab' ? '    ' : sym;
+            var start = ta.selectionStart || 0;
+            var end = ta.selectionEnd || 0;
+            ta.setRangeText(insert, start, end, 'end');
+            ta.focus();
+          });
+        });
+      }
+      ta.addEventListener('input', function () {
+        var v = ta.value;
+        if (!/[“”‘’]/.test(v)) return;
+        var pos = ta.selectionStart;
+        ta.value = v.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+        try { ta.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+      });
+      var checking = false;
+      checkBtn.addEventListener('click', function () {
+        if (checking || !runCfg) return;
+        checking = true;
+        checkBtn.disabled = true;
+        var btnLabel = checkBtn.textContent;
+        checkBtn.textContent = 'Running…';
+        result.hidden = false;
+        result.className = 'faded-result fail';
+        result.textContent = 'Running your code…';
+        var done = function () {
+          checking = false;
+          checkBtn.disabled = false;
+          checkBtn.textContent = btnLabel;
+        };
+        var runner = window.PYTHON_RUNNER;
+        var checker = window.FADED_PYTHON;
+        if (!runner || !checker) {
+          fadedFailed(result, 'The Python engine could not load. Check your connection, then press Check my work again.');
+          done();
+          return;
+        }
+        var scenario = checker.scenarioFor(runCfg);
+        runner.prepare({
+          onStatus: function (text) {
+            result.textContent = text;
+          }
+        }, scenario).then(function () {
+          result.textContent = 'Running your code…';
+          return checker.checkWithEvaluator(runner, ta.value || '', runCfg);
+        }).then(function (res) {
+          if (res.pass) {
+            fadedPassed(slug, result, res.stdout && res.stdout.length
+              ? 'Your output:\n' + res.stdout.join('\n') : '');
+          } else {
+            fadedFailed(result, res.message, res.stdout);
+          }
+          done();
+        }, function () {
+          fadedFailed(result, 'The Python engine could not load — you may be offline, or the download was blocked. The lesson still reads fine. Check your connection, then press Check my work again.');
+          done();
+        });
+      });
+      return;
+    }
+
     checkBtn.addEventListener('click', function () {
       var checks = [];
       try { checks = JSON.parse(ta.getAttribute('data-checks') || '[]'); }
@@ -117,18 +241,10 @@
         catch (e) { ok = false; }
         if (!ok) { failMsg = checks[i].fail; break; }
       }
-      result.hidden = false;
       if (failMsg) {
-        result.className = 'faded-result fail';
-        result.textContent = 'Not yet — ' + failMsg;
+        fadedFailed(result, failMsg);
       } else {
-        result.className = 'faded-result pass';
-        result.textContent = '✓ Passed. Your completed version does the job. Open the expected output below to compare, then do the practice lab.';
-        var p = loadProgress();
-        p[slug] = p[slug] || {};
-        p[slug].faded = true;
-        saveProgress(p);
-        markRail('step-yourturn', !!p[slug].assisted);
+        fadedPassed(slug, result);
       }
     });
   });

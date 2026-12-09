@@ -209,10 +209,50 @@
       });
     }
 
+    /* Brain polish 2026-12-09: an errored run must be diagnosed
+       as an error — never with wording that implies output
+       happened ("Your code printed something" after a NameError).
+       The error is named plainly, with its plain-English line
+       when the evaluator supplied one. */
+    function errorFirstMessage(view) {
+      var err = view && view.code && view.code.lastError;
+      if (!err) return null;
+      var text = String(err);
+      var m = text.match(/([A-Za-z]+Error):?\s*([^\n]*)/);
+      var plain = text.split('\n').filter(function (l) {
+        return /^In plain words:/.test(l);
+      })[0];
+      var msg;
+      if (/ran too long/.test(text)) {
+        msg = 'Your last run stopped: ' + text.split('\n')[0];
+      } else if (m) {
+        msg = 'Your last run stopped with a ' + m[1] +
+          (m[2] && m[2].trim() ? ': ' + m[2].trim() : '') +
+          '. Fix that error first — lines after the error did not run.';
+      } else {
+        msg = 'Your last run stopped with an error. ' +
+          'Fix that error first — lines after the error did not run.';
+      }
+      if (plain) msg += ' ' + plain;
+      return msg;
+    }
+
     function failMessageFor(check, view) {
       var d = check.diagnose || [];
+      /* Diagnose entries written for this exact error win;
+         otherwise the error itself is the diagnosis. */
       for (var i = 0; i < d.length; i++) {
-        if (evalPreds(d[i].when, view)) return renderTemplate(d[i].message, view);
+        var refsError = (d[i].when || []).some(function (p) {
+          return p.path === 'code.lastError';
+        });
+        if (refsError && evalPreds(d[i].when, view)) {
+          return renderTemplate(d[i].message, view);
+        }
+      }
+      var errMsg = errorFirstMessage(view);
+      if (errMsg) return errMsg;
+      for (var j = 0; j < d.length; j++) {
+        if (evalPreds(d[j].when, view)) return renderTemplate(d[j].message, view);
       }
       if (check.failMessage) return renderTemplate(check.failMessage, view);
       if (check.type === 'STATE_MATCH') {
@@ -242,6 +282,19 @@
       var task = scenario.tasks[i];
       if (!task) return { pass: true, results: [] };
       var results = task.checks.map(function (c) { return evalCheck(c, view); });
+      /* One error message, not one per failing check. */
+      var errMsg = errorFirstMessage(view);
+      if (errMsg) {
+        var seenErr = false;
+        results = results.map(function (r) {
+          if (r.pass || r.message !== errMsg) return r;
+          if (!seenErr) { seenErr = true; return r; }
+          return {
+            type: r.type, pass: false,
+            message: 'Fix the error above first, then press Check again.'
+          };
+        });
+      }
       return {
         pass: results.every(function (r) { return r.pass; }),
         results: results
@@ -1804,7 +1857,12 @@
       if (!res || !out) return;
       if (res.clear) { tableBuf = []; out.innerHTML = ''; return; }
       (res.lines || []).forEach(function (l) {
-        printLine(l, res.kind === 'err' ? 'sim2-err' : '');
+        /* Brain polish 2026-12-09: Python panel output lines
+           carry the REPL prompt for terminal feel. Rendering
+           only — checks read the raw history lines. */
+        var text = (kind === 'code' && res.kind !== 'err')
+          ? '>>> ' + l : l;
+        printLine(text, res.kind === 'err' ? 'sim2-err' : '');
       });
       flushTable();
     }
@@ -2313,7 +2371,11 @@
         if (saved && saved.history && saved.history.length) {
           runner.getHistory().slice(-24).forEach(function (h) {
             printCmd(h.raw);
-            h.lines.forEach(function (l) { printLine(l, h.kind === 'err' ? 'sim2-err' : ''); });
+            h.lines.forEach(function (l) {
+              var text = (kind === 'code' && h.kind !== 'err')
+                ? '>>> ' + l : l;
+              printLine(text, h.kind === 'err' ? 'sim2-err' : '');
+            });
             flushTable();
           });
           printLine('(progress restored — Reset starts over)', 'sim2-note');
