@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 190,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/quizzes/",
+  "scope_paths": [
+    "public/quizzes/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Rebase of #184 content on assets merge 983439db"
+  ],
+  "checked_at": "2026-12-09T07:22:00+05:30",
+  "code_sha": "84ee20d6279d28f780662d6b145388bace7611c5"
+}
