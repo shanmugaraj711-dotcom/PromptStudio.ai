@@ -12,12 +12,12 @@
     "public/index.html"
   ],
   "known_limits": [
-    "Refund wording held out pending owner word",
     "Real-device phone rendering unverified; Playwright 390 used"
   ],
   "checks": [
-    "refund line REMOVED pending owner word (grep 0); pricing includes + cap verified in code; prices unchanged"
+    "refund line restored per owner word 2026-12-09 22:28 IST (stays as-is, no day limit)",
+    "pricing includes + cap verified in code; prices unchanged"
   ],
-  "checked_at": "2026-12-09T22:35:00+05:30",
-  "code_sha": "9bd9965a0a14a88a6d3bb4d0bc40b6a0a18d0e7d"
+  "checked_at": "2026-12-09T22:38:00+05:30",
+  "code_sha": "0825054a975c3344fad4f83747b2c4103af8c464"
 }
