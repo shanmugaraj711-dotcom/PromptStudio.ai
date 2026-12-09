@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 196,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; deploy trigger 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "HTML comment only; content identical to Brain-QC-passed roadmap",
+    "Purpose: retrigger Vercel production deploy skipped for merges ea3858/85c720/14d8f60"
+  ],
+  "checked_at": "2026-12-09T09:02:00+05:30",
+  "code_sha": "c4aa0499b372f83af9c84cfc2a0d07fbb08f644a"
+}
