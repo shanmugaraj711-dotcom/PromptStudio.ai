@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 212,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST; Brain QC polish note 22:36 IST"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "faded-python test 11 pass; text-only change"
+  ],
+  "checked_at": "2026-12-09T22:42:00+05:30",
+  "code_sha": "514803b53378b90874146f3ce018451048a6bebd"
+}
