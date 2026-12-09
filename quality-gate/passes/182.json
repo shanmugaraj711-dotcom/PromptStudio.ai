@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 182,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/sims/",
+  "scope_paths": [
+    "public/sims/"
+  ],
+  "known_limits": [
+    "Python sims need assets PR #181 merged to run Pyodide"
+  ],
+  "checks": [
+    "8 py scenarios: solutions pass, starters fail (CPython harness)",
+    "Playwright py-0/py-5 pass paths with real Pyodide wasm",
+    "Terminal styling verified, behavior unchanged"
+  ],
+  "checked_at": "2026-12-09T06:58:00+05:30",
+  "code_sha": "db7a328bdea4602514665580bde275f101a34433"
+}
