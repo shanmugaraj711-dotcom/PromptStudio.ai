@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 193,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Rebase of #192 on fixes merge 2c2edfac; combined preview for Brain re-QC"
+  ],
+  "checked_at": "2026-12-09T07:34:00+05:30",
+  "code_sha": "d58eeacc8a5f4449940f2b179398b1bbba40ba64"
+}
