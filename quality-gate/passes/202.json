@@ -1,0 +1,25 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 202,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [
+    "Refund/support wording draft flagged for owner word before merge (root/devops)",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "pricing cards list exact includes; download cap 10/phase + reset-on-request verified in devops-download handler code",
+    "counts audit clean 18/21/7 + Python 8; prices unchanged 399/799/999",
+    "refund line mirrors existing /refund.html; flagged for owner word before merge"
+  ],
+  "checked_at": "2026-12-09T21:55:00+05:30",
+  "code_sha": "16939e7dd3b1c01f4f187e9e6693362ac92daa4f"
+}
