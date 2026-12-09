@@ -37,6 +37,38 @@
   }
   function scrollBottom() { out.scrollLeft = 0; out.scrollTop = out.scrollHeight; }
 
+  /* Mobile nudge (Gemini 7.8 fix 2026-12-09): at phone widths a
+     small in-flow hint under the topbar — long labs are easier
+     on a laptop. In-flow (never an overlay), so it cannot cover
+     the terminal input or controls. Dismissal persists in
+     localStorage ('dk-mobile-nudge-v1', shared with sim2). */
+  (function mobileNudge() {
+    try {
+      if (window.localStorage.getItem('dk-mobile-nudge-v1') === '1') return;
+      if (!window.matchMedia || !window.matchMedia('(max-width: 680px)').matches) return;
+      var shell = document.querySelector('.sim-shell');
+      var topbar = document.querySelector('.sim-topbar');
+      if (!shell || !topbar) return;
+      var nudge = document.createElement('div');
+      nudge.className = 'sim-nudge';
+      nudge.setAttribute('role', 'note');
+      var text = document.createElement('span');
+      text.textContent = 'Best on a laptop for long labs — this works on your phone too.';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sim-nudge-x';
+      btn.textContent = 'Got it';
+      btn.setAttribute('aria-label', 'Dismiss this hint');
+      btn.addEventListener('click', function () {
+        try { window.localStorage.setItem('dk-mobile-nudge-v1', '1'); } catch (e) {}
+        if (nudge.parentNode) nudge.parentNode.removeChild(nudge);
+      });
+      nudge.appendChild(text);
+      nudge.appendChild(btn);
+      topbar.parentNode.insertBefore(nudge, topbar.nextSibling);
+    } catch (e) { /* storage blocked: no nudge, sim unaffected */ }
+  })();
+
   /* Focus-scroll guard (mirrors engine/sim.js): focusing the input makes
      the browser scroll scrollable ancestors to reveal it; any horizontal
      scrollable overflow then shifts the terminal left and clips labels

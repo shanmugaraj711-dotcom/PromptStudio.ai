@@ -1,0 +1,25 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 198,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Refund/support wording draft flagged for owner word before merge (root/devops)",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "test suite green: counts, sim2 272, faded 11, quiz 71, sims 896 (2 known pre-existing engine failures only)",
+    "why-it-matters feedback text only; zero grading logic change (diff-verified)",
+    "Playwright 390+1440 sight-checks pass; screenshots gemini78-*"
+  ],
+  "checked_at": "2026-12-09T21:55:00+05:30",
+  "code_sha": "4388b8b865b451c6136e4e0a05b7eb2563fbebdd"
+}

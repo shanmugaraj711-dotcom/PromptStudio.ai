@@ -2888,6 +2888,7 @@
   var shell = SIMSHELL.createShell(DATA);
   var steps = DATA.steps || [];
   var stepIdx = 0;
+  var whyHintStep = -1; /* Gemini 7.8 fix: root-cause hint once per guided step */
   var freePlay = false;
   var histPos = -1;
   var draft = '';
@@ -3097,7 +3098,27 @@
       r.lines.forEach(function (l) { printLine(l, r.kind === 'err' ? 'err' : 'out'); }); flushTable();
     }
     refreshPrompt();
+    var stepBefore = stepIdx;
     checkStep(typedNorm);
+    /* Gemini 7.8 fix 2026-12-09: when a guided-step command
+       errors and the step did not complete, add ONE root-cause
+       line (once per step) — what this error class means on a
+       real server. The shell's own error output stays untouched
+       above it; grading is unchanged. */
+    if (!freePlay && stepIdx === stepBefore && stepIdx < steps.length &&
+        r && r.kind === 'err' && whyHintStep !== stepIdx) {
+      whyHintStep = stepIdx;
+      var errText = (r.lines || []).join(' ');
+      if (/command not found/.test(errText)) {
+        printLine('— Why it matters: on a real server, "command not found" means the tool is missing or the name is mistyped — read the message, check the spelling, then try again. —', 'hint');
+      } else if (/Connection refused|connection refused/.test(errText)) {
+        printLine('— Why it matters: "connection refused" means nothing is listening on that port — on a real server you check whether the service is running and which port it uses. —', 'hint');
+      } else if (/Permission denied|permission denied/.test(errText)) {
+        printLine('— Why it matters: "permission denied" is the system protecting files — on a real server you check who owns the file and what access it allows, instead of forcing it. —', 'hint');
+      } else {
+        printLine('— Why it matters: on a real server the error message is the diagnosis — read it first, fix the cause it names, then re-run. —', 'hint');
+      }
+    }
     // after a step completes, a typed command may also satisfy the NEXT step
     // (e.g. a state change); check once more without a new command
     if (!freePlay && stepIdx < steps.length) {

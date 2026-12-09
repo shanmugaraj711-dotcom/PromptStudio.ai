@@ -72,7 +72,10 @@
           pass: false,
           message: name + ' should be ' + fmtVal(wantVars[name]) +
             ' after your code runs; it is currently ' +
-            fmtVal(vars[name]) + '.',
+            fmtVal(vars[name]) + '.' +
+            '\nWhy it matters: in a real script, a wrong value here ' +
+            'flows into every later step — fix the calculation, ' +
+            'not just the print.',
           stdout: stdout,
           error: null
         };
@@ -87,7 +90,10 @@
           pass: false,
           message: (p.fail || ('Checking ' + p.expr + ' should give ' +
             fmtVal(p.expect) + '; it currently gives ' +
-            fmtVal(probes[p.name]) + '.')),
+            fmtVal(probes[p.name]) + '.')) +
+            '\nWhy it matters: this checks the code works for other ' +
+            'values too — real scripts meet inputs you did not ' +
+            'test by hand.',
           stdout: stdout,
           error: null
         };
@@ -101,7 +107,10 @@
           pass: false,
           message: 'Your code ran, but the output is not right yet.\n' +
             'Expected:\n' + (want.join('\n') || '(no output)') +
-            '\nYour output:\n' + (stdout.join('\n') || '(no output)'),
+            '\nYour output:\n' + (stdout.join('\n') || '(no output)') +
+            '\nWhy it matters: other tools read this output exactly ' +
+            'as printed — one wrong word or number breaks the ' +
+            'next step in the chain.',
           stdout: stdout,
           error: null
         };

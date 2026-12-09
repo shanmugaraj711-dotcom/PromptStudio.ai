@@ -261,6 +261,10 @@ footer.site b { color: var(--ink); }
 
 /* ---------- simulation pages: split mobile layout ---------- */
 .sim-shell { height: var(--sim-h, 100dvh); width: 100%; max-width: 100vw; min-width: 0; display: flex; flex-direction: column; background: var(--canvas); overflow: hidden; }
+/* Mobile nudge (Gemini 7.8 fix): in-flow under the topbar, phone widths only; never overlays input/controls. */
+.sim-nudge { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; background: #EEF2FF; color: #1E293B; border-bottom: 1px solid #C7D2FE; padding: 6px 12px; font-size: 13px; line-height: 1.4; }
+.sim-nudge-x { flex: none; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid #A5B4FC; background: #fff; color: #3730A3; font-size: 13px; font-weight: 700; cursor: pointer; }
+@media (min-width: 681px) { .sim-nudge { display: none; } }
 .sim-topbar { height: 44px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; flex-shrink: 0; background: var(--ink); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
 .sim-topbar .exit { color: #9ca3af; text-decoration: none; font-size: 13px; white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
 .sim-topbar .sim-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

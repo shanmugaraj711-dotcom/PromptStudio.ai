@@ -65,34 +65,49 @@
   var resetWaiters = [];
 
   /* Plain-English translations for the top-5 beginner errors.
-     Matched against the cleaned error text from the worker. */
+     Matched against the cleaned error text from the worker.
+     Gemini 7.8 fix 2026-12-09: each class also carries one
+     root-cause "why it matters" line — what this error does in
+     real automation work. Text only; grading untouched. */
   function plainEnglish(errorText) {
     if (!errorText) return null;
     var m;
     if (/IndentationError/.test(errorText)) {
       return 'In plain words: the spaces at the start of a line do not line up. ' +
-        'Lines inside an if/for block need the same indent — 4 spaces each.';
+        'Lines inside an if/for block need the same indent — 4 spaces each. ' +
+        'Why it matters: Python reads indent as structure, so one shifted line ' +
+        'can silently move code in or out of a block.';
     }
     if (/SyntaxError/.test(errorText)) {
       return 'In plain words: Python could not read this line. ' +
-        'Check brackets and quotes come in pairs, and if/for lines end with a colon.';
+        'Check brackets and quotes come in pairs, and if/for lines end with a colon. ' +
+        'Why it matters: a syntax error stops the whole script before line 1 runs — ' +
+        'in a scheduled job, that means the job never starts.';
     }
     m = errorText.match(/NameError: name '([^']+)'/);
     if (m) {
       return 'In plain words: the name ' + m[1] + ' is used before it exists. ' +
-        'Check the spelling, and create it on an earlier line.';
+        'Check the spelling, and create it on an earlier line. ' +
+        'Why it matters: in a real automation script this stops the job mid-run — ' +
+        'everything after this line never happens.';
     }
     if (/NameError/.test(errorText)) {
       return 'In plain words: a name is used before it exists. ' +
-        'Check the spelling, and create it on an earlier line.';
+        'Check the spelling, and create it on an earlier line. ' +
+        'Why it matters: in a real automation script this stops the job mid-run — ' +
+        'everything after this line never happens.';
     }
     if (/TypeError/.test(errorText)) {
       return 'In plain words: two kinds of value were mixed (like text + number). ' +
-        'Convert with int() or str(), or use an f-string to mix safely.';
+        'Convert with int() or str(), or use an f-string to mix safely. ' +
+        'Why it matters: real data arrives as text (files, APIs, forms) — ' +
+        'mixing it with numbers without converting is the classic script crash.';
     }
     if (/EOFError/.test(errorText)) {
       return 'In plain words: input() asked for a typed answer, but none was left. ' +
-        'Use the values given in the task.';
+        'Use the values given in the task. ' +
+        'Why it matters: unattended scripts cannot wait for typing — ' +
+        'they read values from files or arguments instead.';
     }
     return null;
   }
