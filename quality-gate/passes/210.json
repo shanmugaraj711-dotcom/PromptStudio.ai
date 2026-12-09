@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 210,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); Brain step-1 PASS on #198; refund line held out pending owner word"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [
+    "Refund wording held out pending owner word",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "rebased on assets merge bdbfc44; Python bridge + streak note"
+  ],
+  "checked_at": "2026-12-09T22:35:00+05:30",
+  "code_sha": "d748a6b793e29150cc50a4daa899f539cef57c04"
+}
