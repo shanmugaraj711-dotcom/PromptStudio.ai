@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 189,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Rebase of #183 content on assets merge 983439db",
+    "Combined preview: Python workspace + streak strip render"
+  ],
+  "checked_at": "2026-12-09T07:19:00+05:30",
+  "code_sha": "bdb596756065855c045837c0469b6c002f57d31d"
+}
