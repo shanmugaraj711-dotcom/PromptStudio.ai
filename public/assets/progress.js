@@ -317,12 +317,19 @@
       el.setAttribute('aria-valuenow', String(pct));
     });
 
-    /* Streak line (roadmap card + lesson strip share the math). */
+    /* Streak line (roadmap card + lesson strip share the math).
+       Gemini 7.8 fix 2026-12-09: say where the streak lives. The
+       streak, quiz mastery and lab progress read localStorage
+       only (quiz:v1 / dk-activity-v1 / sim2: / dk-progress-v1);
+       signing in syncs lesson visits via devops-state but NOT
+       the streak or quiz scores, so the honest line is
+       device-only — no "sign in to keep it safe" claim. */
     var sLabel = streakLabel(data);
     document.querySelectorAll('[data-streak]').forEach(function (el) {
       el.textContent = sLabel +
         ' · ' + solid + ' of ' + LESSON_TOTAL + ' DevOps lessons solid' +
-        ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python lessons solid.';
+        ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python lessons solid.' +
+        ' Saved on this device.';
     });
 
     /* Lesson header strip: streak + this lesson's track bar. */
@@ -344,6 +351,8 @@
         } else if (exampleDone(slug)) {
           stripText += ' · Example done';
         }
+        /* "Saved on this device" rides in the static .lps-note
+           beside this text (build_site.py) — no duplicate here. */
         text.textContent = stripText;
       }
       var bar = el.querySelector('[data-lps-bar]');

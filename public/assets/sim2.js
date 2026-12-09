@@ -214,6 +214,36 @@
        happened ("Your code printed something" after a NameError).
        The error is named plainly, with its plain-English line
        when the evaluator supplied one. */
+    /* Gemini 7.8 fix 2026-12-09: one root-cause "why it matters"
+       line per major error class — what this failure does in
+       real operations work. Text only; grading untouched. */
+    function whyItMatters(text) {
+      if (/ran too long/.test(text)) {
+        return 'Why it matters: a run that never ends hangs the ' +
+          'whole job — real automation always sets a time limit.';
+      }
+      if (/NameError/.test(text)) {
+        return 'Why it matters: in a real automation script this ' +
+          'stops the job mid-run — everything after this line ' +
+          'never happens.';
+      }
+      if (/TypeError/.test(text)) {
+        return 'Why it matters: real data arrives as text (files, ' +
+          'APIs, forms) — mixing it with numbers without ' +
+          'converting is the classic script crash.';
+      }
+      if (/SyntaxError|IndentationError/.test(text)) {
+        return 'Why it matters: this stops the script before it ' +
+          'starts — in a scheduled job, the job never runs.';
+      }
+      if (/EOFError/.test(text)) {
+        return 'Why it matters: unattended scripts cannot wait ' +
+          'for typing — they read values from files or arguments.';
+      }
+      return 'Why it matters: on a real system, the error is the ' +
+        'diagnosis — read it first, fix the cause, then re-run.';
+    }
+
     function errorFirstMessage(view) {
       var err = view && view.code && view.code.lastError;
       if (!err) return null;
@@ -234,7 +264,45 @@
           'Fix that error first — lines after the error did not run.';
       }
       if (plain) msg += ' ' + plain;
+      /* The runner's plain-English line already carries the why
+         (python-runner.js); add it here only when absent. */
+      if (msg.indexOf('Why it matters:') === -1) {
+        msg += ' ' + whyItMatters(text);
+      }
       return msg;
+    }
+
+    /* Gemini 7.8 fix 2026-12-09: every wrong-answer message in
+       a sim2 lab ends with one root-cause line — what this class
+       of failure means in real operations work. Authored
+       diagnose text stays first and unchanged; the why line is
+       appended only when not already present. */
+    function withWhy(msg, check, view) {
+      if (!msg || msg.indexOf('Why it matters:') !== -1) return msg;
+      var isCode = !!(view && view.code);
+      var why;
+      if (isCode) {
+        why = 'Why it matters: in a real script, a wrong value ' +
+          'here flows into every later step — fix the cause, ' +
+          'not just the print.';
+      } else if (check && check.type === 'SEQUENCE') {
+        why = 'Why it matters: on a real system, order is safety ' +
+          '— starting things in the wrong order is how outages ' +
+          'happen.';
+      } else if (check && check.type === 'OUTPUT_CONTAINS') {
+        why = 'Why it matters: other tools and scripts read this ' +
+          'output exactly as printed — the words have to match ' +
+          'what the next step expects.';
+      } else if (check && check.type === 'COMMAND_USED') {
+        why = 'Why it matters: on a real server you prove the ' +
+          'fix with evidence — the command output is the proof, ' +
+          'not the intention.';
+      } else {
+        why = 'Why it matters: on a real server, the service is ' +
+          'only fixed when the final state is right — a command ' +
+          'that ran is not the same as a system that works.';
+      }
+      return msg + ' ' + why;
     }
 
     function failMessageFor(check, view) {
@@ -246,20 +314,24 @@
           return p.path === 'code.lastError';
         });
         if (refsError && evalPreds(d[i].when, view)) {
-          return renderTemplate(d[i].message, view);
+          return withWhy(renderTemplate(d[i].message, view), check, view);
         }
       }
       var errMsg = errorFirstMessage(view);
       if (errMsg) return errMsg;
       for (var j = 0; j < d.length; j++) {
-        if (evalPreds(d[j].when, view)) return renderTemplate(d[j].message, view);
+        if (evalPreds(d[j].when, view)) {
+          return withWhy(renderTemplate(d[j].message, view), check, view);
+        }
       }
-      if (check.failMessage) return renderTemplate(check.failMessage, view);
+      if (check.failMessage) {
+        return withWhy(renderTemplate(check.failMessage, view), check, view);
+      }
       if (check.type === 'STATE_MATCH') {
         var bad = (check.all || []).filter(function (p) { return !evalPred(p, view); })[0];
-        if (bad) return describePred(bad, view);
+        if (bad) return withWhy(describePred(bad, view), check, view);
       }
-      return 'Not yet — the state does not match what this task needs.';
+      return withWhy('Not yet — the state does not match what this task needs.', check, view);
     }
 
     function evalCheck(check, view) {
@@ -1543,6 +1615,10 @@
     '.sim2-choice.correct{border-color:var(--s2-ok-border);background:#12241a}',
     '.sim2-choice.wrong{border-color:var(--s2-err-border);background:var(--s2-err-bg)}',
     '.sim2-quiz-explain{font-size:14px;color:var(--s2-muted);margin-top:6px;line-height:1.5}',
+    /* Mobile nudge (Gemini 7.8 fix): in-flow, dismissible, phone widths only. */
+    '.sim2-nudge{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--s2-info-border);background:var(--s2-info-bg);color:var(--s2-text);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;line-height:1.45}',
+    '.sim2-nudge-x{flex:none;min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-size:14px;cursor:pointer}',
+    '@media(min-width:681px){.sim2-nudge{display:none}}',
     '.sim2-quiz-code{background:var(--s2-code-bg,#0d1526);color:#dbe7ff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0 0 10px}',
     '.sim2-choice.picked{border-color:var(--s2-accent,#0f766e);box-shadow:inset 0 0 0 1px var(--s2-accent,#0f766e)}',
     '.sim2-choice.reveal{border-color:#15803d}',
@@ -1669,12 +1745,32 @@
       workArea = '<div id="term"><span id="main" tabindex="-1"></span><div id="sim2-quiz"></div></div>';
     }
 
+    /* Mobile nudge (Gemini 7.8 fix 2026-12-09): at phone widths
+       a small in-flow hint — long labs are easier on a laptop.
+       In-flow above the intro, never an overlay, so it can
+       never cover the input or Check controls. Dismissal
+       persists in localStorage ('dk-mobile-nudge-v1', shared
+       with the classic sims via sim-chrome.js). */
+    var nudgeHtml = '';
+    try {
+      var nudgeDismissed = window.localStorage.getItem('dk-mobile-nudge-v1') === '1';
+      var narrow = window.matchMedia && window.matchMedia('(max-width: 680px)').matches;
+      if (!nudgeDismissed && narrow) {
+        nudgeHtml =
+          '<div class="sim2-nudge" id="sim2-nudge" role="note">' +
+          '<span>Best on a laptop for long labs — this works on your phone too.</span>' +
+          '<button class="sim2-nudge-x" id="sim2-nudge-x" type="button" aria-label="Dismiss this hint">Got it</button>' +
+          '</div>';
+      }
+    } catch (e) { nudgeHtml = ''; }
+
     root.innerHTML =
       '<div class="sim2-head"><span class="sim2-badge">' +
         esc(scenario.badge || 'Practice simulation — not a real cluster') +
       '</span><span class="sim2-level">' +
         esc(SCAFFOLD_LABELS[scenario.difficulty || 'guided'].split(' — ')[0] + ' level') +
       '</span></div>' +
+      nudgeHtml +
       '<p class="sim2-intro">' + fmt(scenario.intro || '') + '</p>' +
       '<div class="sim2-grid">' +
         '<div class="sim2-left">' +
@@ -1700,6 +1796,15 @@
 
     var out = document.getElementById('sim2-out');
     var input = document.getElementById('sim2-input');
+
+    var nudgeX = document.getElementById('sim2-nudge-x');
+    if (nudgeX) {
+      nudgeX.addEventListener('click', function () {
+        try { window.localStorage.setItem('dk-mobile-nudge-v1', '1'); } catch (e) {}
+        var n = document.getElementById('sim2-nudge');
+        if (n && n.parentNode) n.parentNode.removeChild(n);
+      });
+    }
 
     /* Blinking block cursor (look only): green block at the caret,
        measured from the input font; native caret is the fallback. */
