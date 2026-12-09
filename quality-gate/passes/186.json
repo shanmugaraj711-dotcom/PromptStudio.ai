@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 186,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/devops/",
+  "scope_paths": [
+    "public/devops/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Same content as root homepage PR #185; counts + prices verified"
+  ],
+  "checked_at": "2026-12-09T07:15:00+05:30",
+  "code_sha": "81fdfa94f77db06fa00accd9ab36280548aceecc"
+}
