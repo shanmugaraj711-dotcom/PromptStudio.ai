@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 188,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/sims/",
+  "scope_paths": [
+    "public/sims/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Rebase of #182 content on assets merge 983439db; solutions pass/starters fail",
+    "Combined preview renders Pyodide workspace"
+  ],
+  "checked_at": "2026-12-09T07:16:00+05:30",
+  "code_sha": "b8b318bfb0aba4be4b7652c65eed89d5aed2c835"
+}
