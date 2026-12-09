@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 185,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Counts test pass: DevOps 18/21/7 unchanged, Python counted separately",
+    "No price on Python section (wave-1 free)",
+    "Bottom padding verified above price bar at 390"
+  ],
+  "checked_at": "2026-12-09T07:11:00+05:30",
+  "code_sha": "549aa415b8d61da72158b6253f789309a43a73ac"
+}
