@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 213,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST; Brain full QC PASS 22:38 IST"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "comment-only deploy trigger; merged fixes verified on main"
+  ],
+  "checked_at": "2026-12-09T22:50:00+05:30",
+  "code_sha": "034ade3b65d160012cb698f9052484addcca9a74"
+}
