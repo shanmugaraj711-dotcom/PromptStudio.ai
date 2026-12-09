@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 192,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "py lessons carry data-run-checks (real execution configs); CPython-verified",
+    "Replaces #189"
+  ],
+  "checked_at": "2026-12-09T07:34:00+05:30",
+  "code_sha": "d9ddbcd82b97c6b72d8b4663886fbd72e7b86b7e"
+}
