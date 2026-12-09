@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 195,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Rebase on faded-python merge e8c673fc; manifest regenerated from disk"
+  ],
+  "checked_at": "2026-12-09T08:02:00+05:30",
+  "code_sha": "fafa0eafa3dd999db52763329689b436ae6da1da"
+}
