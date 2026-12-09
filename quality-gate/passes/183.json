@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 183,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "Python lessons need assets+sims PRs merged for live labs"
+  ],
+  "checks": [
+    "26 lessons template tests pass; py lesson code blocks executed and matched",
+    "Streak/progress seeded verify (3-day, 5/18 bar)",
+    "Workspace split + banner contract verified"
+  ],
+  "checked_at": "2026-12-09T07:05:00+05:30",
+  "code_sha": "14313ff1322f2fafba9edb4f7bc489f70b162bae"
+}
