@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 5: Files — The Shop-Log Health Report — quiz — DevOps Kit</title>
+<meta name="description" content="5 applied questions on this lesson. Predict first, then answer.">
+<meta name="theme-color" content="#14161b">
+<link rel="canonical" href="https://promptstudioai.in/quizzes/py-5.html">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DevOps Kit by PromptStudio">
+<meta property="og:title" content="Python 5: Files — The Shop-Log Health Report — quiz — DevOps Kit">
+<meta property="og:description" content="5 applied questions on this lesson. Predict first, then answer.">
+<meta property="og:url" content="https://promptstudioai.in/quizzes/py-5.html">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/genz.css">
+</head>
+<body data-page="sim" data-sim="quiz-py-5" data-phase="python">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sim-shell" role="main"><div class="sim-topbar" role="navigation" aria-label="Quiz"><a class="nav-home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5 10.5V21h14V10.5"/><path d="M9.5 21v-6h5v6"/></svg></a><a class="exit" href="/lessons/py-5.html">&larr; Lesson</a><span class="sim-title" role="heading" aria-level="1">Python 5: Files — The Shop-Log Health Report — quiz</span><span class="auth-slot" id="auth-slot"></span></div><details class="sim-about"><summary>About these questions</summary><div class="about-body"><p><b>Practice questions — graded on this device.</b> Predict first, then answer. Every answer explains why the right choice is right and why each wrong one is wrong, with the official docs linked and the tool version named.</p><p>Wrong answers return tomorrow, then in 4 days, then in 14 — that spaced return is how they stick. Your progress lives in this browser; nothing is sent anywhere.</p></div></details><div id="quiz-root"></div></div>
+<div class="auth-modal" id="auth-modal" hidden>
+  <div class="auth-box" role="dialog" aria-modal="true" aria-label="Sign in">
+    <button class="auth-x" id="auth-close" type="button" aria-label="Close">&times;</button>
+    <h2>Sign in to DevOps Kit</h2>
+    <p class="auth-sub">Your progress saves, so you can stop and come back.</p>
+    <button class="btn auth-google" id="auth-google" type="button">Continue with Google</button>
+    <div class="auth-or"><span>or with email</span></div>
+    <div class="auth-tabs">
+      <button type="button" id="auth-tab-signin" class="active">Sign in</button>
+      <button type="button" id="auth-tab-signup">Create account</button>
+    </div>
+    <form id="auth-form">
+      <label>Email<input id="auth-email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
+      <p class="auth-error" id="auth-error" hidden></p>
+      <button class="btn amber auth-submit" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch"><span id="auth-switch-note">No account yet? </span><button type="button" id="auth-switch-link" class="linklike">Create one</button></p>
+  </div>
+</div>
+
+<script defer src="/assets/fun.js"></script>
+<script defer src="/assets/i18n.js"></script>
+<script defer src="/assets/boot.js"></script>
+<script defer src="/assets/sim2.js"></script><script defer src="/assets/quiz.js"></script><script>document.addEventListener("DOMContentLoaded",function(){Quiz.mount(document.getElementById("quiz-root"),{"bank": {"lesson": "py-5", "phase": "python", "title": "Python 5: Files — The Shop-Log Health Report", "questions": [{"id": "py-5-q1", "kind": "prediction", "type": "mcq", "prompt": "shop.log holds 10 lines. What prints?", "explain": "splitlines() makes one list entry per log line, so len(lines) is 10.", "doc": {"label": "Python tutorial — reading and writing files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"}, "version": "Python 3.12", "skill": "reading-files", "code": "with open(\"shop.log\") as f:\n    lines = f.read().splitlines()\nprint(len(lines))", "options": [{"text": "10", "correct": true, "why": "Ten log lines become ten list entries."}, {"text": "5", "correct": false, "why": "That counts only the sale lines. len() counts every line in the list."}, {"text": "The whole log text", "correct": false, "why": "len() gives a count, not the text itself."}, {"text": "Error", "correct": false, "why": "The file opens and reads cleanly inside the with block."}], "lesson": "py-5", "phase": "python"}, {"id": "py-5-q2", "kind": "prediction", "type": "mcq", "prompt": "One log line is: INFO sale pen 40. What prints?", "explain": "split() gives [\"INFO\", \"sale\", \"pen\", \"40\"]; parts[3] is the text \"40\" and int() makes it the number 40.", "doc": {"label": "Python tutorial — reading and writing files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"}, "version": "Python 3.12", "skill": "parsing", "code": "line = \"INFO sale pen 40\"\nparts = line.split()\nprint(int(parts[3]))", "options": [{"text": "40", "correct": true, "why": "The amount is the last piece, position 3, converted to a number."}, {"text": "pen", "correct": false, "why": "pen is parts[2]. The amount sits one position later."}, {"text": "\"40\" with quotes", "correct": false, "why": "int() converts the text to a number, and numbers print without quotes."}, {"text": "Error", "correct": false, "why": "Position 3 exists — the line splits into four pieces."}], "lesson": "py-5", "phase": "python"}, {"id": "py-5-q3", "kind": "fix", "type": "mcq", "prompt": "Totalling the sales crashes with TypeError. What is the fix?", "explain": "Amounts read from a file are text. int(parts[3]) converts each one before adding.", "doc": {"label": "Python tutorial — reading and writing files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"}, "version": "Python 3.12", "skill": "parsing", "code": "sales_total = 0\nfor line in lines:\n    if \"sale\" in line:\n        parts = line.split()\n        sales_total += parts[3]", "options": [{"text": "Convert with int(parts[3]) before adding", "correct": true, "why": "Text cannot join a numeric total until it becomes a number."}, {"text": "Start sales_total as \"0\" text", "correct": false, "why": "That makes the total text too — the maths still breaks."}, {"text": "Remove the sale test", "correct": false, "why": "Then ERROR and WARN lines also try to add their last piece — worse, not better."}, {"text": "Rename parts to pieces", "correct": false, "why": "Names do not change types."}], "lesson": "py-5", "phase": "python"}, {"id": "py-5-q4", "kind": "scenario", "type": "multi", "prompt": "The report must find the biggest sale in the log. Which approaches work? Pick all that work.", "explain": "The champion pattern (replace whenever a bigger amount appears) and collecting amounts then taking max() both find the biggest sale.", "doc": {"label": "Python tutorial — reading and writing files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"}, "version": "Python 3.12", "skill": "champion-loop", "options": [{"text": "Keep a champion: if amount > biggest_amount, replace amount and item", "correct": true, "why": "Every sale challenges the champion; the survivor is the biggest."}, {"text": "Collect all sale amounts in a list, then max() the list", "correct": true, "why": "max() returns the largest amount once every sale is collected."}, {"text": "Use the first sale line's amount", "correct": false, "why": "The first sale is pen 40 — later sales are bigger."}, {"text": "Add all amounts and divide by the count", "correct": false, "why": "That computes the average sale, not the biggest one."}], "lesson": "py-5", "phase": "python"}, {"id": "py-5-q5", "kind": "typed", "type": "typed", "prompt": "Type the method call that turns file text into a list of lines. The text variable is named text.", "explain": "text.splitlines() splits the file text at each line break.", "doc": {"label": "Python tutorial — reading and writing files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"}, "version": "Python 3.12", "skill": "reading-files", "accept": ["text.splitlines()", "text.splitlines( )"], "answerText": "text.splitlines()", "lesson": "py-5", "phase": "python"}]}, "kind": "lesson", "title": "Python 5: Files — The Shop-Log Health Report — quiz", "subtitle": "5 applied questions on this lesson. Predict first, then answer.", "backHref": "/lessons/py-5.html", "backLabel": "Back to the lesson"});});</script></body></html>

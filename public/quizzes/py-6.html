@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 6: Errors — Fix Calmly — quiz — DevOps Kit</title>
+<meta name="description" content="5 applied questions on this lesson. Predict first, then answer.">
+<meta name="theme-color" content="#14161b">
+<link rel="canonical" href="https://promptstudioai.in/quizzes/py-6.html">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DevOps Kit by PromptStudio">
+<meta property="og:title" content="Python 6: Errors — Fix Calmly — quiz — DevOps Kit">
+<meta property="og:description" content="5 applied questions on this lesson. Predict first, then answer.">
+<meta property="og:url" content="https://promptstudioai.in/quizzes/py-6.html">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/genz.css">
+</head>
+<body data-page="sim" data-sim="quiz-py-6" data-phase="python">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sim-shell" role="main"><div class="sim-topbar" role="navigation" aria-label="Quiz"><a class="nav-home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5 10.5V21h14V10.5"/><path d="M9.5 21v-6h5v6"/></svg></a><a class="exit" href="/lessons/py-6.html">&larr; Lesson</a><span class="sim-title" role="heading" aria-level="1">Python 6: Errors — Fix Calmly — quiz</span><span class="auth-slot" id="auth-slot"></span></div><details class="sim-about"><summary>About these questions</summary><div class="about-body"><p><b>Practice questions — graded on this device.</b> Predict first, then answer. Every answer explains why the right choice is right and why each wrong one is wrong, with the official docs linked and the tool version named.</p><p>Wrong answers return tomorrow, then in 4 days, then in 14 — that spaced return is how they stick. Your progress lives in this browser; nothing is sent anywhere.</p></div></details><div id="quiz-root"></div></div>
+<div class="auth-modal" id="auth-modal" hidden>
+  <div class="auth-box" role="dialog" aria-modal="true" aria-label="Sign in">
+    <button class="auth-x" id="auth-close" type="button" aria-label="Close">&times;</button>
+    <h2>Sign in to DevOps Kit</h2>
+    <p class="auth-sub">Your progress saves, so you can stop and come back.</p>
+    <button class="btn auth-google" id="auth-google" type="button">Continue with Google</button>
+    <div class="auth-or"><span>or with email</span></div>
+    <div class="auth-tabs">
+      <button type="button" id="auth-tab-signin" class="active">Sign in</button>
+      <button type="button" id="auth-tab-signup">Create account</button>
+    </div>
+    <form id="auth-form">
+      <label>Email<input id="auth-email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
+      <p class="auth-error" id="auth-error" hidden></p>
+      <button class="btn amber auth-submit" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch"><span id="auth-switch-note">No account yet? </span><button type="button" id="auth-switch-link" class="linklike">Create one</button></p>
+  </div>
+</div>
+
+<script defer src="/assets/fun.js"></script>
+<script defer src="/assets/i18n.js"></script>
+<script defer src="/assets/boot.js"></script>
+<script defer src="/assets/sim2.js"></script><script defer src="/assets/quiz.js"></script><script>document.addEventListener("DOMContentLoaded",function(){Quiz.mount(document.getElementById("quiz-root"),{"bank": {"lesson": "py-6", "phase": "python", "title": "Python 6: Errors — Fix Calmly", "questions": [{"id": "py-6-q1", "kind": "prediction", "type": "mcq", "prompt": "What happens when this runs?", "explain": "total is used before it is created, so Python raises NameError on line 1.", "doc": {"label": "Python tutorial — errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html"}, "version": "Python 3.12", "skill": "nameerror", "code": "print(total)\ntotal = 120", "options": [{"text": "NameError: total is not defined", "correct": true, "why": "Python runs top to bottom; total does not exist yet on line 1."}, {"text": "120 prints", "correct": false, "why": "That needs the creation line to run first."}, {"text": "SyntaxError", "correct": false, "why": "The code is readable Python — the problem is order, not spelling."}, {"text": "None prints", "correct": false, "why": "An undefined name crashes; it does not quietly become None."}], "lesson": "py-6", "phase": "python"}, {"id": "py-6-q2", "kind": "prediction", "type": "mcq", "prompt": "What happens when this runs?", "explain": "items[5] asks for position 5 in a 3-item list — IndexError.", "doc": {"label": "Python tutorial — errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html"}, "version": "Python 3.12", "skill": "indexerror", "code": "items = [\"pen\", \"book\", \"mug\"]\nprint(items[5])", "options": [{"text": "IndexError: list index out of range", "correct": true, "why": "Positions run 0, 1, 2 — position 5 does not exist."}, {"text": "mug prints", "correct": false, "why": "mug is position 2 (or -1), not position 5."}, {"text": "None prints", "correct": false, "why": "A missing position crashes instead of returning None."}, {"text": "book prints", "correct": false, "why": "book is position 1."}], "lesson": "py-6", "phase": "python"}, {"id": "py-6-q3", "kind": "fix", "type": "mcq", "prompt": "This crashes with ZeroDivisionError when count is 0. What is the fix?", "explain": "Test count before dividing: only divide when count is more than 0.", "doc": {"label": "Python tutorial — errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html"}, "version": "Python 3.12", "skill": "guarding", "code": "total = 0\ncount = 0\naverage = total / count\nprint(average)", "options": [{"text": "Guard with if count > 0 before dividing", "correct": true, "why": "The decision runs first, so the division only happens when it is safe."}, {"text": "Set count = 1 always", "correct": false, "why": "That fakes the data and hides the empty case instead of handling it."}, {"text": "Use total * count", "correct": false, "why": "Multiplication avoids the crash but computes the wrong answer."}, {"text": "Wrap print in quotes", "correct": false, "why": "The crash is in the division line, not the print."}], "lesson": "py-6", "phase": "python"}, {"id": "py-6-q4", "kind": "scenario", "type": "multi", "prompt": "Your program crashes. Which first steps actually help? Pick all that work.", "explain": "Reading the last traceback line for the error name, checking the named line, and fixing one thing at a time all move you forward.", "doc": {"label": "Python tutorial — errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html"}, "version": "Python 3.12", "skill": "debugging", "options": [{"text": "Read the last line of the traceback for the error name", "correct": true, "why": "The error name (NameError, TypeError…) tells you what kind of problem it is."}, {"text": "Look at the line number the traceback names", "correct": true, "why": "Python points at the failing line — start there."}, {"text": "Change one thing, run again, repeat", "correct": true, "why": "One fix at a time shows which change mattered."}, {"text": "Rewrite the whole program from scratch", "correct": false, "why": "That throws away working parts and usually reintroduces the same bug."}], "lesson": "py-6", "phase": "python"}, {"id": "py-6-q5", "kind": "typed", "type": "typed", "prompt": "Type the error name Python raises when you use a variable before creating it. (One word)", "explain": "Using an undefined name raises NameError.", "doc": {"label": "Python tutorial — errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html"}, "version": "Python 3.12", "skill": "nameerror", "accept": ["NameError"], "answerText": "NameError", "lesson": "py-6", "phase": "python"}]}, "kind": "lesson", "title": "Python 6: Errors — Fix Calmly — quiz", "subtitle": "5 applied questions on this lesson. Predict first, then answer.", "backHref": "/lessons/py-6.html", "backLabel": "Back to the lesson"});});</script></body></html>
