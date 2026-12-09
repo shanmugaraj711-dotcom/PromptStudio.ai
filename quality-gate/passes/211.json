@@ -12,12 +12,12 @@
     "public/devops/"
   ],
   "known_limits": [
-    "Refund wording held out pending owner word",
     "Real-device phone rendering unverified; Playwright 390 used"
   ],
   "checks": [
-    "refund line REMOVED pending owner word; devops mirror; prices unchanged"
+    "refund line restored per owner word 2026-12-09 22:28 IST (stays as-is, no day limit)",
+    "pricing includes + cap verified in code; prices unchanged"
   ],
-  "checked_at": "2026-12-09T22:35:00+05:30",
-  "code_sha": "57d77a35eedba853b49002b5f53d7e7be61cebbf"
+  "checked_at": "2026-12-09T22:38:00+05:30",
+  "code_sha": "2e67fb87f2ae5cdb0dcf115c4b78937ae801f241"
 }
