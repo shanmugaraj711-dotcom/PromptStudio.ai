@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 181,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "Pyodide first load a few MB with honest loading UI; endless-loop prints lost on timeout respawn (disclosed in product)",
+    "Low-end Android load time unmeasured (no device)"
+  ],
+  "checks": [
+    "Full test suite green (sim2 268, quiz 71, counts, lessons 26, quizzes 4569) except 2 known pre-existing engine failures",
+    "Playwright: worker Pyodide pass/diagnostic/timeout-respawn, symbol bar, cleaned tracebacks, terminal styling, streak seeded 3-day, input unclipped 390",
+    "Gemini review folded in (worker, symbol bar, traceback cleaner, tier-3 friction)",
+    "Prices untouched"
+  ],
+  "checked_at": "2026-12-09T06:55:00+05:30",
+  "code_sha": "b3c47dc3c4e55e0f31792da1e889087255620ee7"
+}
