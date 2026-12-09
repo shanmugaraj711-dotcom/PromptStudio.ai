@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 194,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch round 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "faded-python.js present; manifest regenerated from disk (stale-manifest miss caught by preview check)",
+    "faded-python tests 11/11"
+  ],
+  "checked_at": "2026-12-09T07:47:00+05:30",
+  "code_sha": "aac2b079051a462bf3bb0cf096ec268a024c9a4d"
+}
