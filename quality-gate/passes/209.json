@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 209,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); Brain step-1 PASS on #198; refund line held out pending owner word"
+  },
+  "target_url": "promptstudioai.in/",
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "known_limits": [
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "refund line restored per owner word 2026-12-09 22:28 IST (stays as-is, no day limit)",
+    "pricing includes + cap verified in code; prices unchanged"
+  ],
+  "checked_at": "2026-12-09T22:38:00+05:30",
+  "code_sha": "0825054a975c3344fad4f83747b2c4103af8c464"
+}
