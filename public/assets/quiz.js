@@ -55,6 +55,27 @@
     function save() {
       try { storage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* private mode: keep in-memory */ }
     }
+
+    /* Honest activity log for the streak (Gemini-fix 2026-12-08):
+       one entry per device-local day with a real pass event — a
+       correct answer, or a completed review question. Written
+       through the same injected storage/clock as the quiz store. */
+    function markActivity() {
+      try {
+        var d = new Date(now());
+        var m = d.getMonth() + 1, day = d.getDate();
+        var key = d.getFullYear() + '-' + (m < 10 ? '0' : '') + m +
+          '-' + (day < 10 ? '0' : '') + day;
+        var log = { v: 1, dates: {} };
+        var raw = storage.getItem('dk-activity-v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.dates) log = parsed;
+        }
+        log.dates[key] = (log.dates[key] || 0) + 1;
+        storage.setItem('dk-activity-v1', JSON.stringify(log));
+      } catch (e) { /* activity log is best-effort */ }
+    }
     function qrec(qid) {
       if (!data.q[qid]) {
         data.q[qid] = { lesson: '', phase: '', skill: '', stage: 0, due: null,
@@ -90,6 +111,7 @@
         r.due = now() + INTERVALS[0] * DAY;
         r.mastered = false;
       }
+      if (correct || context === 'review') markActivity();
       save();
       return r;
     }

@@ -21,8 +21,12 @@
   };
   var PHASE1_LESSONS = ["p1-start", "p1-kafka", "p1-postgresql", "p1-redis", "p1-object-store", "p1-load-balancer", "p1-end-to-end"];
   var PHASE2_LESSONS = ["p2-start", "p2-zero-cost", "p2-kubernetes", "p2-break-fix", "p2-cheat-sheets", "p2-interview", "p2-portfolio", "p2-resume", "p2-best-sites"];
-  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true, 'linux-basics': true, 'git-basics': true, 'linux-server-demo': true, 'v2-docker-fix': true, 'quiz-lesson-0': true, 'quiz-error-decoder': true, 'quiz-checkpoint-free': true, 'quiz-review': true };
-  var FREE_LESSONS = { "lesson-0": true, "error-decoder": true, "linux-basics": true, "git-basics": true };
+  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true, 'linux-basics': true, 'git-basics': true, 'linux-server-demo': true, 'v2-docker-fix': true, 'quiz-lesson-0': true, 'quiz-error-decoder': true, 'quiz-checkpoint-free': true, 'quiz-review': true,
+    /* Python track wave 1: free for now (owner pricing pending). */
+    'py-0-sim': true, 'py-1-sim': true, 'py-2-sim': true, 'py-3-sim': true, 'py-4-sim': true, 'py-5-sim': true, 'py-6-sim': true, 'py-7-sim': true,
+    'quiz-py-0': true, 'quiz-py-1': true, 'quiz-py-2': true, 'quiz-py-3': true, 'quiz-py-4': true, 'quiz-py-5': true, 'quiz-py-6': true, 'quiz-py-7': true, 'quiz-py-checkpoint': true };
+  var FREE_LESSONS = { "lesson-0": true, "error-decoder": true, "linux-basics": true, "git-basics": true,
+    "py-0": true, "py-1": true, "py-2": true, "py-3": true, "py-4": true, "py-5": true, "py-6": true, "py-7": true };
   var PHASE_NAMES = { phase1: "Phase 1", phase2: "Phase 2", bundle: "Both phases" };
   var PHASE_PRICES = { phase1: "₹399", phase2: "₹799", bundle: "₹999" };
 
@@ -45,6 +49,9 @@
   function pageLesson() { return (document.body && document.body.getAttribute('data-lesson')) || ''; }
   function pageSim() { return (document.body && document.body.getAttribute('data-sim')) || ''; }
   function owns(phase) {
+    /* Python track wave 1 is free for everyone (owner pricing
+       pending) — owned without any entitlement. */
+    if (phase === 'python' || phase === 'free') return true;
     /* The bundle is owned only when both phases are owned. */
     if (phase === 'bundle') return owns('phase1') && owns('phase2');
     return !!(state && state.entitlements && state.entitlements[phase]);
