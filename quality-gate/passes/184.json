@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 184,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/quizzes/",
+  "scope_paths": [
+    "public/quizzes/"
+  ],
+  "known_limits": [
+    "Quiz banks ship in assets PR #181"
+  ],
+  "checks": [
+    "Quiz tests 4569 checks pass; prediction answers executed",
+    "Review queue includes py banks; owns python true"
+  ],
+  "checked_at": "2026-12-09T07:08:00+05:30",
+  "code_sha": "340ec55f7ea691f0bc00de86a9f092b1cfc216f8"
+}
