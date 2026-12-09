@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 187,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner blanket DevOps approval 2026-12-06 renewed; batch push round owner present 2026-12-09"
+  },
+  "target_url": "promptstudioai.in/roadmap/",
+  "scope_paths": [
+    "public/roadmap/"
+  ],
+  "known_limits": [],
+  "checks": [
+    "Python Available now; Continue walks DevOps first (DOM order)",
+    "Planned tracks collapsed with honest local vote; demand lines kept",
+    "Streak line honest (fresh = Start today)"
+  ],
+  "checked_at": "2026-12-09T07:18:00+05:30",
+  "code_sha": "faeb7e2a4478df84fce20cd2fc4d1cf88b456030"
+}
