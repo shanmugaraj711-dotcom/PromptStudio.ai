@@ -88,12 +88,14 @@
     if (m) {
       return 'In plain words: the name ' + m[1] + ' is used before it exists. ' +
         'Check the spelling, and create it on an earlier line. ' +
+        'If you meant text, add quotes around it. ' +
         'Why it matters: in a real automation script this stops the job mid-run — ' +
         'everything after this line never happens.';
     }
     if (/NameError/.test(errorText)) {
       return 'In plain words: a name is used before it exists. ' +
         'Check the spelling, and create it on an earlier line. ' +
+        'If you meant text, add quotes around it. ' +
         'Why it matters: in a real automation script this stops the job mid-run — ' +
         'everything after this line never happens.';
     }
