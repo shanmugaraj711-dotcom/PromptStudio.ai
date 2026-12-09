@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 199,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner Go 2026-12-09 21:40 IST (Gemini 7.8 fix lane via Brain); DevOps blanket approval"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "Refund/support wording draft flagged for owner word before merge (root/devops)",
+    "Real-device phone rendering unverified; Playwright 390 used"
+  ],
+  "checks": [
+    "lessons test 26 pass; streak note verified device-local in code (sign-in syncs visits only, no sync claim)",
+    "Playwright 390+1440 pass"
+  ],
+  "checked_at": "2026-12-09T21:55:00+05:30",
+  "code_sha": "5b9e5279581bd136d58c99d60bcee2e5815f6186"
+}
