@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 215,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner 2026-12-10 08:54 IST: fix next gap (habit engine + cloud sync), approve all; Brain QC PASS still required before merge"
+  },
+  "target_url": "promptstudioai.in/api/",
+  "scope_paths": [
+    "api/"
+  ],
+  "known_limits": [
+    "sync handler lives in api/index.js gateway until gate mapping gains a server/ target",
+    "live endpoint verify needs production deploy; local Playwright used mocked API + mocked auth"
+  ],
+  "checks": [
+    "node --check api/index.js clean",
+    "test_sync 43 passed 0 failed (merge union/max, streak freeze, goal, ring, review queue, resume)",
+    "Playwright 15/15: signed-out honest copy, signed-in merge lands remote progress locally, POST pushes merged copy",
+    "sanitizer caps: 400 questions, 400 activity days, slug allowlist incl py-0..py-7",
+    "prices unchanged 399x13 799x15 999x7 on homepage build"
+  ],
+  "checked_at": "2026-12-10T09:35:00+05:30",
+  "code_sha": "39ca5225698b233dd21bcf883a8de850f9a2ba8d"
+}
