@@ -1,0 +1,22 @@
+{
+ "verdict": "PASS",
+ "checker": "bud",
+ "pr": 222,
+ "version": 1,
+ "owner_approval": "Owner phone screenshot 2026-12-10 showing Task 1 SyntaxError trap; approve-all standing for DevOps fixes",
+ "target_url": "https://promptstudioai.in/sims/py-0-sim.html",
+ "scope_paths": [
+  "public/sims/"
+ ],
+ "known_limits": [
+  "Starter still requires typing inside quotes; guided by comment lines"
+ ],
+ "checks": [
+  "starter guides exact words inside quotes, capital P",
+  "lowercase-p diagnose added",
+  "sim2 272/272, sims 896/896",
+  "built sim contains new starter"
+ ],
+ "checked_at": "2026-12-10T08:21:19.967664+00:00",
+ "code_sha": "88fe46b396df408418b1aa2285fc1d6d608b5485"
+}
