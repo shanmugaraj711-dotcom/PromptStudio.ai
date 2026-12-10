@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 216,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner 2026-12-10 08:54 IST: fix next gap (habit engine + cloud sync), approve all; Brain QC PASS still required before merge"
+  },
+  "target_url": "promptstudioai.in/assets/",
+  "scope_paths": [
+    "public/assets/"
+  ],
+  "known_limits": [
+    "signed-in sync verified with mocked auth + mocked /api/devops-sync in Playwright; live Firebase sign-in verify after deploy",
+    "resume order on homepage omits error-decoder (last-lesson path still covers it)"
+  ],
+  "checks": [
+    "node --check sync.js + progress.js clean",
+    "test_sync 43 passed 0 failed",
+    "full suite: quiz 71/71, sim2 272/272, sims 896/896, faded 11/11, sticky PASS, counts/lessons/step4 PASS; engine_extensions 166 pass + 2 known pre-existing fails (kubectl get services, df -h)",
+    "Playwright 15/15 incl signed-out honest copy, merge lands remote solid+lab+lastLesson, streak/goal/review render at 390px + desktop screenshots"
+  ],
+  "checked_at": "2026-12-10T09:40:00+05:30",
+  "code_sha": "a0439f0981eab215e683d756d4fa65e1edf009ed"
+}
