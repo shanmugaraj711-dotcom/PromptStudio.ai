@@ -1,0 +1,25 @@
+{
+ "verdict": "PASS",
+ "checker": "bud",
+ "pr": 221,
+ "version": 1,
+ "owner_approval": "Owner 2026-12-10: Python name must show on site; approve-all standing for DevOps operational work",
+ "target_url": "https://promptstudioai.in/",
+ "scope_paths": [
+  "public/"
+ ],
+ "known_limits": [
+  "Python price decision still owed; ships free-for-now copy unchanged",
+  "Live webhook proof still needs one real purchase"
+ ],
+ "checks": [
+  "hero subhead names Python track",
+  "hero chip Python track 8 lessons free",
+  "H2 Python — Start Coding Here (Free) + CTA to /lessons/py-0.html",
+  "prices ₹399x13 ₹799x15 ₹999x7 unchanged",
+  "counts PASS, lessons 26 PASS, sync 43/43",
+  "390px screenshot verified"
+ ],
+ "checked_at": "2026-12-10T08:11:02.231269+00:00",
+ "code_sha": "b76b6d49de10db5339b061769e7d76037edf21bf"
+}
