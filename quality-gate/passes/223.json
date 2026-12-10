@@ -1,0 +1,23 @@
+{
+ "verdict": "PASS",
+ "checker": "bud",
+ "pr": 223,
+ "version": 1,
+ "owner_approval": "Owner order via Brain 2026-12-10: Like this do for all (py-0 Task 1 fix pattern to all sims/lessons)",
+ "target_url": "https://promptstudioai.in/sims/py-0-sim.html",
+ "scope_paths": [
+  "public/sims/"
+ ],
+ "known_limits": [
+  "Numeric exact-output tasks rely on fail messages stating expected value (verified present)",
+  "Lessons faded editors already carry TODO guidance + hints (audited, no dots traps)"
+ ],
+ "checks": [
+  "11 scenarios audited: zero dots-starters remain",
+  "docker inspect-port + kubectl get-pods diagnose hints added",
+  "py text-exact tasks got Almost case/spacing diagnoses",
+  "sim2 272/272, sims 896/896, lessons+counts PASS"
+ ],
+ "checked_at": "2026-12-10T09:06:23.333352+00:00",
+ "code_sha": "bb0a0ddb474086bdf39771d65671649dbb0cfcba"
+}
