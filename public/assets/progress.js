@@ -159,14 +159,48 @@
     return days;
   }
 
+  function weekKey(ms) {
+    var d = new Date(ms);
+    var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dayNum = (date.getUTCDay() + 6) % 7;
+    date.setUTCDate(date.getUTCDate() - dayNum + 3);
+    var firstThu = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+    var fDay = (firstThu.getUTCDay() + 6) % 7;
+    firstThu.setUTCDate(firstThu.getUTCDate() - fDay + 3);
+    var week = 1 + Math.round((date - firstThu) / (7 * DAY_MS));
+    return date.getUTCFullYear() + '-W' + (week < 10 ? '0' : '') + week;
+  }
+
+  /* Freeze-aware streak (2026-12-10): one missed day per ISO week
+     is forgiven. Mirrors sync.js streakWithFreeze; sync.js records
+     spent freezes in dk-habit-v1, this stays read-only. */
   function streakDays(data) {
     var days = activityDays(data);
+    var spent = {};
+    try {
+      var habit = JSON.parse(
+        window.localStorage.getItem('dk-habit-v1') || '{}');
+      (habit.freezeWeeks || []).forEach(function (w) { spent[w] = true; });
+    } catch (e) { /* no recorded freezes */ }
+    var used = {};
+    var bridged = {};
     var t = Date.now();
     /* Streak stays current through yesterday while today is still
-       open; a gap of a full day ends it. */
+       open; today never spends a freeze. */
     if (!days[dayKey(t)]) t -= DAY_MS;
-    var n = 0;
-    while (days[dayKey(t)]) { n += 1; t -= DAY_MS; }
+    var n = 0, guard = 0;
+    while (guard < 4000) {
+      guard += 1;
+      if (days[dayKey(t)]) { n += 1; t -= DAY_MS; continue; }
+      var wk = weekKey(t);
+      if (!bridged[wk] && days[dayKey(t - DAY_MS)]) {
+        bridged[wk] = true;
+        if (!spent[wk]) used[wk] = true;
+        spent[wk] = true;
+        t -= DAY_MS; continue;
+      }
+      break;
+    }
     return n;
   }
 
@@ -318,18 +352,20 @@
     });
 
     /* Streak line (roadmap card + lesson strip share the math).
-       Gemini 7.8 fix 2026-12-09: say where the streak lives. The
-       streak, quiz mastery and lab progress read localStorage
-       only (quiz:v1 / dk-activity-v1 / sim2: / dk-progress-v1);
-       signing in syncs lesson visits via devops-state but NOT
-       the streak or quiz scores, so the honest line is
-       device-only — no "sign in to keep it safe" claim. */
+       Cloud sync 2026-12-10: signed in, progress (quiz mastery,
+       labs, streak days, freezes) syncs via sync.js to
+       /api/devops-sync; signed out it stays device-only. The
+       line says which is true right now. */
+    var signedIn = !!(window.DevOpsAuth && window.DevOpsAuth.user &&
+      window.DevOpsAuth.user());
     var sLabel = streakLabel(data);
     document.querySelectorAll('[data-streak]').forEach(function (el) {
       el.textContent = sLabel +
         ' · ' + solid + ' of ' + LESSON_TOTAL + ' DevOps lessons solid' +
         ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python lessons solid.' +
-        ' Saved on this device.';
+        (signedIn
+          ? ' Progress saved to your account.'
+          : ' Saved on this device — sign in to sync.');
     });
 
     /* Lesson header strip: streak + this lesson's track bar. */
