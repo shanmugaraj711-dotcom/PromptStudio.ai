@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "checker": "bud",
+  "pr": 219,
+  "version": 1,
+  "owner_approval": {
+    "given": true,
+    "via": "owner 2026-12-10 08:54 IST: fix next gap (habit engine + cloud sync), approve all; Brain QC PASS still required before merge"
+  },
+  "target_url": "promptstudioai.in/lessons/",
+  "scope_paths": [
+    "public/lessons/"
+  ],
+  "known_limits": [
+    "live signed-in sync verify needs production deploy; local Playwright used mocked API + mocked auth",
+    "known pre-existing engine failures: kubectl get services, df -h (non-blocking)"
+  ],
+  "checks": [
+    "test_sync 43 passed 0 failed (merge union/max, streak freeze, goal, ring, review queue, resume)",
+    "full suite: quiz 71/71, sim2 272/272, sims 896/896, faded-python 11/11",
+    "Playwright 15/15 at 390px + desktop: honest copy, streak/review render, mocked signed-in merge",
+    "prices unchanged 399x13 799x15 999x7"
+  ],
+  "checked_at": "2026-12-10T09:10:00+05:30",
+  "code_sha": "20366ab46f9760182356b9ca2c2b624746920126"
+}
