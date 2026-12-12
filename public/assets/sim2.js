@@ -72,8 +72,8 @@
     var h = 0, out = '', chars = '0123456789abcdef', i;
     for (i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
     for (i = 0; i < (len || 12); i++) {
-      h = (h * 1103515245 + 12345) >>> 0;
-      out += chars[h % 16];
+      h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+      out += chars[(h >>> 16) % 16];
     }
     return out;
   }
@@ -789,23 +789,20 @@
         if (args[i].indexOf('--format=') === 0) continue;
         if (args[i][0] !== '-') { name = args[i]; break; }
       }
-      if (!name) return shell.run('docker inspect ' + args.join(' '));
-      var res = shell.run('docker inspect ' + name);
-      if (!res || res.kind === 'err') return res;
+      if (!name || !shell.inspectObject) return shell.run('docker inspect ' + args.join(' '));
+      var obj = shell.inspectObject(name);
+      if (!obj) return shell.run('docker inspect ' + name);
       var c = w.containers[name];
       var specs = portSpecsOf(name).filter(function (p) { return p.container !== null; });
-      var bindings = specs.map(function (p) {
-        return '"' + p.container + '/tcp": [{ "HostIp": "", "HostPort": "' + p.host + '" }]';
-      }).join(', ');
-      var net = specs.map(function (p) {
-        return c.status === 'up'
-          ? '"' + p.container + '/tcp": [{ "HostIp": "0.0.0.0", "HostPort": "' + p.host + '" }]'
-          : '"' + p.container + '/tcp": null';
-      }).join(', ');
-      var lines = res.lines.slice();
-      lines.push('"HostConfig": { "PortBindings": { ' + bindings + ' } }');
-      lines.push('"NetworkSettings": { "Ports": { ' + net + ' } }');
-      return okOut(lines);
+      obj.Config.Image = c.image || meta.images[name] || obj.Config.Image;
+      obj.HostConfig.PortBindings = {};
+      obj.NetworkSettings.Ports = {};
+      specs.forEach(function (p) {
+        var key = p.container + '/tcp';
+        obj.HostConfig.PortBindings[key] = [{ HostIp: '', HostPort: String(p.host) }];
+        obj.NetworkSettings.Ports[key] = c.status === 'up' ? [{ HostIp: '0.0.0.0', HostPort: String(p.host) }] : null;
+      });
+      return shell.formatInspect(obj, args);
     }
 
     function handleCurl(args, norm) {
@@ -893,8 +890,42 @@
       }
       var gm = shell.getMode ? shell.getMode() : null;
       var inMode = !!gm && gm !== 'normal';
-      if (!inMode) {
-        var toks = norm.split(' ');
+      /* A pipe after an intercepted command (docker inspect x | grep Port):
+         run the command here, then let the shell's filters handle the rest. */
+      if (!inMode && shell.filter && SHELL.tokenize) {
+        var ptoks = SHELL.tokenize(raw), segs = [[]], pi;
+        for (pi = 0; pi < ptoks.length; pi++) {
+          if (ptoks[pi] === '|' && ptoks[pi + 1] !== '|' && ptoks[pi - 1] !== '|') segs.push([]);
+          else segs[segs.length - 1].push(ptoks[pi]);
+        }
+        var head0 = segs[0][0] === 'sudo' ? segs[0][1] : segs[0][0];
+        if (segs.length > 1 && ptoks.indexOf('&&') < 0 && ptoks.indexOf(';') < 0 && (head0 === 'docker' || head0 === 'curl' || head0 === 'kubectl')) {
+          var firstLine = segs[0].map(function (t) { return /[\s"'{}]/.test(t) ? "'" + t + "'" : t; }).join(' ');
+          var pres = dispatch(firstLine, aliasNorm(SHELL.normalizeCmd(firstLine)));
+          if (pres && pres.kind !== 'err') {
+            var plines = pres.lines;
+            for (pi = 1; pi < segs.length; pi++) {
+              var fr = shell.filter(segs[pi], plines);
+              if (fr.kind === 'err') { pres = fr; break; }
+              plines = fr.lines;
+              pres = { lines: plines, kind: 'out' };
+            }
+          }
+          record(raw, norm, pres);
+          return pres;
+        }
+      }
+      if (!inMode) res = dispatch(raw, norm);
+      if (!res) res = shell.run(raw);
+      record(raw, norm, res);
+      return res;
+    }
+
+    function dispatch(raw, norm) {
+      var res = null;
+      {
+        /* Quote-aware split, so --format '{{.State.Status}}' stays one argument. */
+        var toks = SHELL.tokenize ? SHELL.tokenize(norm) : norm.split(' ');
         if (toks[0] === 'docker' && toks[1] === 'run') res = handleDockerRun(toks.slice(2));
         else if (toks[0] === 'docker' && toks[1] === 'create') res = handleDockerCreate(toks.slice(2));
         else if (toks[0] === 'docker' && toks[1] === 'start') res = handleDockerStart(toks.slice(2));
@@ -907,8 +938,6 @@
           reconcileK8s();
         }
       }
-      if (!res) res = shell.run(raw);
-      record(raw, norm, res);
       return res;
     }
 
@@ -1524,7 +1553,8 @@
     '.sim2-badge{background:var(--s2-warn-bg);color:var(--s2-warn);border:1px solid var(--s2-warn-border);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}',
     '.sim2-level{background:#14202e;color:#7dd3fc;border:1px solid #2b6cb0;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}',
     '.sim2-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
-    '@media(min-width:900px){.sim2-grid{flex-direction:row;align-items:flex-start}.sim2-left{width:400px;flex:none}#sim2-root .terminal{flex:1;width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box}}',
+    '.sim2-left{display:flex;flex-direction:column;gap:12px;min-width:0}.sim2-left>*{margin-top:0}',
+    '@media(min-width:900px){.sim2-grid{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"card term" "side term";align-items:start}#step-card{grid-area:card;margin:0}.sim2-grid>#term{grid-area:term}.sim2-left{grid-area:side}#sim2-root .terminal{width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box}}',
     '.sim2-intro{color:var(--s2-text);margin:6px 0 10px;line-height:1.55;font-size:16px}',
     '#sim2-instruction{font-size:17px;line-height:1.55;color:var(--s2-text)}',
     '.sim2-scaffold{display:inline-block;background:var(--s2-info-bg);border:1px solid var(--s2-info-border);color:var(--s2-info);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin:4px 0 6px}',
@@ -1532,7 +1562,9 @@
     '.sim2-btn.primary{background:var(--s2-accent);border-color:var(--s2-accent);color:var(--s2-accent-text);flex:1}',
     '.sim2-btn.warn{background:var(--s2-err-bg);border-color:var(--s2-err-border);color:var(--s2-err)}',
     '.sim2-btn:disabled{opacity:.45;cursor:default}',
-    '.sim2-bar{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;align-items:stretch;margin-top:12px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:rgba(10,12,18,.94);border-top:1px solid var(--s2-border)}',
+    '.sim2-bar{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;align-items:stretch;margin-top:12px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:#0d1017;border-top:1px solid var(--s2-border);box-shadow:0 -10px 18px -6px rgba(0,0,0,.55)}',
+    '.sim2-bar .sim2-btn{white-space:nowrap}',
+    '@media(max-width:430px){.sim2-bar{gap:6px}.sim2-bar .sim2-btn{padding:12px 12px;font-size:15px}}',
     '.sim2-diag{margin-top:10px;display:flex;flex-direction:column;gap:6px}',
     '.sim2-diag .pass{background:var(--s2-ok-bg);border:1px solid var(--s2-ok-border);color:#bbf7d0;border-radius:8px;padding:10px 12px;line-height:1.5;font-size:15px}',
     '.sim2-diag .fail{background:var(--s2-warn-bg);border:1px solid var(--s2-warn-border);color:#fde68a;border-radius:8px;padding:10px 12px;line-height:1.5;font-size:15px}',
@@ -1546,7 +1578,7 @@
     '.sim2-card{border:1px solid var(--s2-border);border-radius:10px;padding:10px;background:var(--s2-surface2);color:var(--s2-text)}',
     '.sim2-card.ok{border-color:var(--s2-ok-border);background:#12241a}',
     '.sim2-card.fix{border-color:var(--s2-warn-border)}',
-    '.sim2-card h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.sim2-card h2{margin:0 0 6px;font-size:15px;line-height:1.35;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}',
     '.sim2-status{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--s2-border);color:var(--s2-muted)}',
     '.sim2-status.ok{color:#bbf7d0;border-color:var(--s2-ok-border);background:var(--s2-ok-bg)}',
     '.sim2-status.fix{color:#fde68a;border-color:var(--s2-warn-border);background:var(--s2-warn-bg)}',
@@ -1569,6 +1601,7 @@
     '.sim2-grid>*{min-width:0}',
     '#sim2-root .term-out{overflow-x:hidden;overflow-x:clip;overflow-y:auto;font-size:14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}',
     '.sim2-tablewrap{overflow-x:auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0}',
+    '.sim2-tablewrap:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}',
     '.sim2-table{display:table;width:max-content;min-width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}',
     '.sim2-thead{display:table-header-group;color:var(--s2-muted);font-weight:700}',
     '.sim2-trow{display:table-row}',
@@ -1610,7 +1643,7 @@
     '.sim2-engine-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}',
     '.sim2-actions{display:flex;gap:8px;margin-top:10px}',
     '.sim2-quiz-q{border:1px solid var(--s2-border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--s2-surface);color:var(--s2-text)}',
-    '.sim2-quiz-q h4{margin:0 0 8px;font-size:16px;line-height:1.45}',
+    '.sim2-quiz-q h2{margin:0 0 8px;font-size:16px;line-height:1.45;color:inherit}',
     '.sim2-choice{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--s2-border);background:var(--s2-btn);color:var(--s2-text);font-size:15px;cursor:pointer}',
     '.sim2-choice.correct{border-color:var(--s2-ok-border);background:#12241a}',
     '.sim2-choice.wrong{border-color:var(--s2-err-border);background:var(--s2-err-bg)}',
@@ -1772,21 +1805,24 @@
       '</span></div>' +
       nudgeHtml +
       '<p class="sim2-intro">' + fmt(scenario.intro || '') + '</p>' +
+      // DOM order = phone reading order: current task, then the workspace,
+      // then live state and the task list. Desktop places them in two
+      // columns with a grid (see .sim2-grid styles).
       '<div class="sim2-grid">' +
+        '<div class="stepcard" id="step-card">' +
+          '<div class="step-head"><span class="stepcount" id="sim2-count"></span></div>' +
+          '<span class="sim2-scaffold" id="sim2-scaffold"></span>' +
+          '<div id="sim2-instruction"></div>' +
+          '<div class="sim2-diag" id="sim2-diag" aria-live="polite"></div>' +
+          '<div id="sim2-hints"></div>' +
+        '</div>' +
+        workArea +
         '<div class="sim2-left">' +
-          '<div class="stepcard" id="step-card">' +
-            '<div class="step-head"><span class="stepcount" id="sim2-count"></span></div>' +
-            '<span class="sim2-scaffold" id="sim2-scaffold"></span>' +
-            '<div id="sim2-instruction"></div>' +
-            '<div class="sim2-diag" id="sim2-diag" aria-live="polite"></div>' +
-            '<div id="sim2-hints"></div>' +
-          '</div>' +
           '<details class="sim2-state" open><summary>Live state — turns green when correct</summary>' +
             '<div class="sim2-cards" id="sim2-cards"></div></details>' +
           '<ol class="sim2-tasks" id="sim2-tasks"></ol>' +
           '<div class="sim2-finish" id="sim2-finish" hidden></div>' +
         '</div>' +
-        workArea +
       '</div>' +
       '<div class="sim2-bar" role="region" aria-label="Simulation actions">' +
         '<button class="sim2-btn primary" id="sim2-check" type="button">Check my work</button>' +
@@ -1908,6 +1944,9 @@
       }
       var wrap = document.createElement('div');
       wrap.className = 'sim2-tablewrap';
+      wrap.setAttribute('tabindex', '0');
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', 'Command output table, scroll sideways for more columns');
       var table = document.createElement('div');
       table.className = 'sim2-table';
       table.setAttribute('role', 'table');
@@ -1992,8 +2031,8 @@
         var chip = card.target
           ? (ok ? '<span class="sim2-status ok">✓ goal reached</span>' : '<span class="sim2-status fix">! needs fix</span>')
           : '<span class="sim2-status">info</span>';
-        return '<div class="sim2-card' + (ok ? ' ok' : card.target ? ' fix' : '') + '"><h4>' +
-          esc(card.label || card.entity || '') + chip + '</h4>' +
+        return '<div class="sim2-card' + (ok ? ' ok' : card.target ? ' fix' : '') + '"><h2>' +
+          esc(card.label || card.entity || '') + chip + '</h2>' +
           rows + (card.targetText ? '<div class="goal">' + esc(card.targetText) + '</div>' : '') + '</div>';
       }).join('');
       if (progFill) {
@@ -2047,7 +2086,7 @@
           }
           why = bits.join('');
         }
-        return '<div class="sim2-quiz-q"><h4>' + (qi + 1) + '. ' + esc(q.prompt) + '</h4>' + code + body + why + '</div>';
+        return '<div class="sim2-quiz-q"><h2>' + (qi + 1) + '. ' + esc(q.prompt) + '</h2>' + code + body + why + '</div>';
       }).join('');
       Array.prototype.forEach.call(quizEl.querySelectorAll('.sim2-choice[data-choice]'), function (btn) {
         btn.addEventListener('click', function () {
