@@ -40,6 +40,8 @@ import v1ImageToPromptHandler from "../server/api/v1/plugin/image-to-prompt.js";
 import whatsappWebhookHandler from "../server/api/webhooks/whatsapp.js";
 import studioDeliveryHandler from "../server/api/studio-delivery.js";
 import { adminDb, json, requireUser } from "../server/api/_firebaseAdmin.js";
+import { createDecipheriv } from "node:crypto";
+import { LABS_BUNDLE_ENC_B64 } from "./devops-labs-bundle.js";
 
 /* DevOps Kit cloud progress sync (2026-12-10).
    Lives in the gateway because the quality gate's mapping table
@@ -230,6 +232,63 @@ async function devopsSyncHandler(req, res) {
   }
 }
 
+
+/* Hands-on Labs content (2026-12-12). Paid buyers only: valid Firebase
+   ID token + users/{uid}.devopsPhase1 || .devopsPhase2. The public
+   /labs/ page ships only the terminal engine; lessons/tasks/checks
+   come from here, decrypted from api/devops-labs-bundle.js with
+   DEVOPS_KIT_ENC_KEY. Lives in the gateway because the quality
+   gate's mapping table has no server/ target yet; move to
+   server/api/devops-labs.js when the mapping lands. Cloudflare
+   serves the same bundle from KV (functions port, local tree). */
+let labsBundleCache = null;
+const loadLabsBundle = () => {
+  if (labsBundleCache) return labsBundleCache;
+  const key = Buffer.from(process.env.DEVOPS_KIT_ENC_KEY || "", "base64");
+  if (key.length !== 32) {
+    const error = new Error("Labs key is not configured.");
+    error.code = "labs_key_missing";
+    throw error;
+  }
+  const blob = Buffer.from(LABS_BUNDLE_ENC_B64.replace(/\s+/g, ""), "base64");
+  const decipher = createDecipheriv("aes-256-gcm", key, blob.subarray(0, 12));
+  decipher.setAuthTag(blob.subarray(12, 28));
+  const text = Buffer.concat([decipher.update(blob.subarray(28)), decipher.final()]).toString("utf8");
+  if (!text.includes("DA.addTrack")) {
+    const error = new Error("Labs file failed its integrity check.");
+    error.code = "labs_damaged";
+    throw error;
+  }
+  labsBundleCache = text;
+  return text;
+};
+
+async function devopsLabsHandler(req, res) {
+  if (req.method !== "GET") return json(res, 405, { message: "Method not allowed." });
+  try {
+    const decoded = await requireUser(req);
+    const userSnap = await adminDb().collection("users").doc(decoded.uid).get();
+    const user = userSnap.exists ? (userSnap.data() || {}) : {};
+    if (user.devopsPhase1 !== true && user.devopsPhase2 !== true) {
+      return json(res, 403, { code: "not_owned", message: "The Hands-on Labs open after you buy Phase 1, Phase 2 or both." });
+    }
+    let text;
+    try {
+      text = loadLabsBundle();
+    } catch (e) {
+      console.error("DevOps labs file unavailable", { code: e?.code || "unknown" });
+      return json(res, 500, { code: "labs_unavailable", message: "The labs are not ready yet. Please try again in a few minutes." });
+    }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.end(text);
+  } catch (error) {
+    if (!error.status) console.error("DevOps labs failed", { code: error?.code || "unknown" });
+    return json(res, error.status || 500, { code: "labs_failed", message: error.status ? error.message : "Could not load the labs." });
+  }
+}
+
 const STATIC_HANDLERS = {
   "/api/admin-bootstrap": adminBootstrapHandler,
   "/api/admin": adminHandler,
@@ -256,6 +315,7 @@ const STATIC_HANDLERS = {
   "/api/devops-state": devopsStateHandler,
   "/api/devops-sync": devopsSyncHandler,
   "/api/devops-download": devopsDownloadHandler,
+  "/api/devops-labs": devopsLabsHandler,
   "/api/santa-order": santaOrderHandler,
   "/api/santa-verify": santaVerifyHandler,
   "/api/santa-download": santaDownloadHandler,
@@ -275,9 +335,37 @@ const STATIC_HANDLERS = {
   "/api/webhooks/whatsapp": whatsappWebhookHandler,
 };
 
+/* Webhook signatures are computed over the exact bytes the sender posted.
+   Per-handler `config.api.bodyParser` exports have no effect here because only
+   this entry file is the Vercel function, and turning body parsing off for the
+   whole gateway would break every handler that reads req.body. So for webhook
+   routes only, read the untouched request stream before anything accesses
+   req.body, then expose it as req.rawBody (Buffer) and req.body (parsed JSON). */
+const RAW_BODY_ROUTES = new Set(["/api/razorpay-webhook", "/api/webhooks/whatsapp"]);
+const MAX_WEBHOOK_BODY_BYTES = 1024 * 1024;
+const captureRawBody = async (req) => {
+  if (Buffer.isBuffer(req.rawBody)) return;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buf.length;
+    if (size > MAX_WEBHOOK_BODY_BYTES) throw Object.assign(new Error("Webhook body too large."), { status: 413, code: "webhook_body_too_large" });
+    chunks.push(buf);
+  }
+  const raw = Buffer.concat(chunks);
+  let parsed;
+  try { parsed = raw.length ? JSON.parse(raw.toString("utf8")) : undefined; } catch { parsed = raw.toString("utf8"); }
+  const assign = (key, value, enumerable) => {
+    try { Object.defineProperty(req, key, { value, configurable: true, writable: true, enumerable }); } catch { req[key] = value; }
+  };
+  assign("rawBody", raw, false);
+  assign("body", parsed, true);
+};
+
 const normalizePath = (value) => { const path = String(value || "").split("?")[0].replace(/\/+$/, ""); return path || "/"; };
 export default async function handler(req, res) {
   const requestedPath = normalizePath(req.url); const requestedRoute = String(req.query?.route || "").trim(); const route = normalizePath(requestedRoute ? `/api/${requestedRoute.replace(/^\/api\//, "")}` : requestedPath); const target = STATIC_HANDLERS[route];
   if (!target) { res.statusCode = 404; res.setHeader("Content-Type", "application/json; charset=utf-8"); return res.end(JSON.stringify({ error: "api_route_not_found" })); }
-  try { return await target(req, res); } catch (error) { console.error("PromptStudio API gateway failed", { route, code: error?.code || "unknown", message: error?.message, stack: error?.stack }); if (!res.headersSent) { res.statusCode = Number(error?.status) || 500; res.setHeader("Content-Type", "application/json; charset=utf-8"); return res.end(JSON.stringify({ error: "api_request_failed" })); } return undefined; }
+  try { if (req.method === "POST" && RAW_BODY_ROUTES.has(route)) await captureRawBody(req); return await target(req, res); } catch (error) { console.error("PromptStudio API gateway failed", { route, code: error?.code || "unknown", message: error?.message, stack: error?.stack }); if (!res.headersSent) { res.statusCode = Number(error?.status) || 500; res.setHeader("Content-Type", "application/json; charset=utf-8"); return res.end(JSON.stringify({ error: "api_request_failed" })); } return undefined; }
 }
