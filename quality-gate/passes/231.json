@@ -1,0 +1,29 @@
+{
+ "verdict": "PASS",
+ "checker": "bud",
+ "pr": 231,
+ "version": 1,
+ "owner_approval": {
+  "given": true,
+  "via": "Owner words 2026-12-12 16:51 IST: Merge it / Prepare as per our Cloudflare / just merge and complete"
+ },
+ "target_url": "promptstudioai.in/",
+ "scope_paths": [
+  "public/index.html"
+ ],
+ "known_limits": [
+  "server/ and functions/ not in GitHub: quality gate has no mapping and GitHub App lacks workflows permission; live via Cloudflare direct upload",
+  "browser paywall 4-mode + phone screenshots not run (Chromium download blocked); unit tests cover handler; owner phone test after live",
+  "sitemap.xml and CHANGES.md skipped (unmapped root files)"
+ ],
+ "checks": [
+  "labs tests 371 passed 0 failed (devops-labs-source/tests/run.sh)",
+  "site vitest 113/113 (23 files) incl devops-labs handler tests",
+  "vite build OK; DA.addTrack( in dist=0 files, public=0 files",
+  "eslint changed server/api files clean",
+  "prices unchanged 399/799/999; Dec 10 fixes present in package base 1546aa7",
+  "labs bundle encrypted AES-256-GCM with existing DEVOPS_KIT_ENC_KEY; decrypt verified 402748 bytes 15 tracks; plain never pushed"
+ ],
+ "checked_at": "2026-12-12T12:16:20.504128+00:00",
+ "code_sha": "a6f27bf95f817e3ae68ccf7c9b52bfe7d91382da"
+}
