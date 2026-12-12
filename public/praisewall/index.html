@@ -20,7 +20,7 @@
   .pill{font-size:12px;font-weight:700;background:#e3f2f3;color:var(--teal-dark);border-radius:999px;padding:4px 10px}
   h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:10px 0 12px}
   h2{font-size:22px;letter-spacing:-.01em;margin:26px 0 10px}
-  h3{font-size:16px;margin:0 0 6px}
+  h3,.step h2{font-size:16px;margin:0 0 6px}
   p{margin:0 0 12px}
   .soft{color:var(--soft)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 1px 3px rgba(20,32,43,.05)}
@@ -139,15 +139,15 @@ function viewHome(){
   '<h1>Your happy customers already love you.<br>PraiseWall puts their words to work.</h1>' +
   '<p class="soft">Ask customers for a few kind words, approve the ones you like, and show them on a beautiful public wall — on your website, your Google profile, anywhere. Free to start.</p>' +
   '<div class="steps">' +
-    '<div class="step"><div class="n">1</div><h3>Create your wall</h3><p class="soft">Thirty seconds. Your business name and one question. That is all.</p></div>' +
-    '<div class="step"><div class="n">2</div><h3>Share your ask link</h3><p class="soft">Send it on WhatsApp after every happy job. Customers write their praise and send it back to you.</p></div>' +
-    '<div class="step"><div class="n">3</div><h3>Approve &amp; publish</h3><p class="soft">Nothing appears without your yes. Approved praise becomes your public wall.</p></div>' +
+    '<div class="step"><div class="n">1</div><h2>Create your wall</h2><p class="soft">Thirty seconds. Your business name and one question. That is all.</p></div>' +
+    '<div class="step"><div class="n">2</div><h2>Share your ask link</h2><p class="soft">Send it on WhatsApp after every happy job. Customers write their praise and send it back to you.</p></div>' +
+    '<div class="step"><div class="n">3</div><h2>Approve &amp; publish</h2><p class="soft">Nothing appears without your yes. Approved praise becomes your public wall.</p></div>' +
   '</div>' +
   '<div class="card"><h2 style="margin-top:0">Create your free wall</h2>' +
-    '<label>Your business name</label><input id="f-biz" placeholder="e.g. Shine Dental Care">' +
-    '<label>Your name</label><input id="f-owner" placeholder="e.g. Dr. Priya">' +
-    '<label>What do you do? (one line)</label><input id="f-what" placeholder="e.g. Dental clinic in Anna Nagar, Chennai">' +
-    '<label>The question you ask customers</label><input id="f-q" value="What did you love about your experience with us?">' +
+    '<label for="f-biz">Your business name</label><input id="f-biz" placeholder="e.g. Shine Dental Care">' +
+    '<label for="f-owner">Your name</label><input id="f-owner" placeholder="e.g. Dr. Priya">' +
+    '<label for="f-what">What do you do? (one line)</label><input id="f-what" placeholder="e.g. Dental clinic in Anna Nagar, Chennai">' +
+    '<label for="f-q">The question you ask customers</label><input id="f-q" value="What did you love about your experience with us?">' +
     '<button class="btn block" id="f-go">Create my wall — free</button>' +
     '<p class="soft" style="font-size:13px;margin-top:10px">No password, no sign-up. Your wall lives in your links — save your owner link somewhere safe, like a note on your phone.</p>' +
   '</div>' +
