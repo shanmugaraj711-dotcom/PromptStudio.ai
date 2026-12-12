@@ -56,6 +56,9 @@ th { background: #f2f2f7; }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
 .hero h1 { margin: 0; font-size: 32px; line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; color: var(--ink); }
 .hero .subhead { margin: 0; font-size: 15px; line-height: 1.55; color: #424752; max-width: 62ch; }
+.hero .hero-plus { margin: 14px 0 0; padding: 10px 14px; font-size: 14.5px; line-height: 1.55; color: #1f2937; max-width: none; box-sizing: border-box; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; }
+.hero .hero-plus a { color: #065f46; font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) { .hero .hero-plus { font-size: 14px; padding: 8px 12px; } }
 .hero .cta { width: 100%; height: 48px; font-size: 15px; }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: #fff; border: 1px solid var(--hair); color: var(--body); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 9999px; box-shadow: var(--shadow-card); }
@@ -439,7 +442,7 @@ footer.site b { color: var(--ink); }
 .rm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .rm-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; padding: 3px 8px; border-radius: 999px; }
 .rm-badge.rm-step { background: #EEF2FF; color: #4F46E5; }
-.rm-badge.rm-free { background: #ECFDF5; color: #059669; }
+.rm-badge.rm-free { background: #ECFDF5; color: #047857; }
 .rm-badge.rm-phase1 { background: #EEF2FF; color: #4F46E5; }
 .rm-badge.rm-phase2 { background: #F1F5F9; color: #475569; }
 .rm-body h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; color: #0F172A; }
@@ -964,6 +967,9 @@ body.embedded .sim2-bar,body.embedded .stepactions{display:none}
 #term-input,#sim2-input{width:100%}
 #sim2-root{min-width:0;max-width:100%}
 #sim2-root .term-input-row{width:100%}
+/* The sim fills a fixed-height shell: its own panel must scroll, or
+   everything below the first task (terminal, task list) is cut off. */
+.sim-shell > #sim2-root{flex:1 1 auto;min-height:0;padding-bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sim-act{white-space:nowrap}
 .sim-pane,.sim-col{scroll-margin-top:96px}
 body.embedded .sim-shell{height:100%}
@@ -975,8 +981,19 @@ body.embedded .sim-shell{height:100%}
 .stepcard{grid-area:step;overflow-y:auto;min-height:0}
 .term{grid-area:term;min-height:0}
 #sim2-root{grid-area:term;overflow-y:auto;min-height:0}
+/* v2 practices (sim2) have no separate step card: use the full width. */
+.sim-shell:has(> #sim2-root):not(:has(> .stepcard)) > #sim2-root{grid-area:auto;grid-column:1/-1;grid-row:3}
+.sim-shell > #quiz-root{grid-area:auto;grid-column:1/-1;grid-row:3}
 #lock-screen{grid-column:1/-1;grid-row:1/-1}
 .sim-resume-note{grid-column:1/-1}
 body.embedded .sim-shell{grid-template-rows:minmax(0,1fr);grid-template-areas:"step term"}
 }
 @media (prefers-reduced-motion:reduce){.rm-progress i{transition:none}}
+
+/* Tap targets: at least 24px everywhere (WCAG 2.2 AA), 44px for the main header controls. */
+.site-header .nav-home { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.site-header .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+.lock-screen .lock-back { display: inline-block; padding: 10px 6px; }
+.sim-pane-open { display: inline-flex; align-items: center; min-height: 32px; }
+/* The lock message is the page's main heading while a page is locked. */
+.lock-screen h1.lock-h { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }

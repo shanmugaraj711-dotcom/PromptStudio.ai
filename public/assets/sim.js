@@ -1,4 +1,4 @@
-  var KNOWN_CMDS = ['help','clear','history','pwd','whoami','date','echo','ls','cd','cat','chmod','sed','tail','netstat','nano','psql','docker','curl','python3','ip','uname','git','kubectl','kind','terraform','mkdir','rm','cp','mv','touch','df','free','ps','top','bash'];
+  var KNOWN_CMDS = ['help','clear','history','pwd','whoami','date','echo','ls','cd','cat','chmod','sed','tail','netstat','nano','psql','docker','curl','python3','ip','uname','git','kubectl','kind','terraform','mkdir','rm','cp','mv','touch','df','free','ps','top','bash','head','grep','wc','less','more','sort','uniq','cut','hostname','uptime','which','env','id','man'];
   window.__didYouMean = function (word) {
     word = String(word || '').toLowerCase();
     var best = null, bestD = 3;
@@ -577,16 +577,29 @@
       if (!opts || !opts.noHistory) history.push(line);
       // for-loop (whole line)
       if (/^\s*for\s+\w+\s+in\s+/.test(line)) return runForLoop(line);
-      var parts = splitOn(tokenize(line), '&&');
-      var all = [], kind = 'out', clear = false, i;
+      /* Chains: a ; b runs both, a && b runs b only if a worked,
+         a || b runs b only if a failed — like bash. */
+      var toks = tokenize(line), parts = [], ops = [], cur = [], i;
+      for (i = 0; i < toks.length; i++) {
+        if (toks[i] === '&&' || toks[i] === ';') { parts.push(cur); ops.push(toks[i]); cur = []; }
+        else if (toks[i] === '|' && toks[i + 1] === '|') { parts.push(cur); ops.push('||'); cur = []; i++; }
+        else cur.push(toks[i]);
+      }
+      parts.push(cur);
+      var all = [], kind = 'out', clear = false, lastOk = true;
       for (i = 0; i < parts.length; i++) {
+        var op = i ? ops[i - 1] : ';';
+        if ((op === '&&' && !lastOk) || (op === '||' && lastOk)) continue;
         if (parts[i].length === 0) continue;
         var r = runSingle(parts[i]);
         if (r.clear) clear = true;
+        lastOk = r.kind !== 'err';
         if (r.kind === 'err') kind = 'err';
         all = all.concat(r.lines);
         if (r.stop) break;
       }
+      /* The last command decides success, as in bash ("a || b" that recovered is fine). */
+      if (lastOk && ops.indexOf('||') >= 0) kind = 'out';
       return { lines: all, kind: kind, clear: clear };
     }
 
@@ -606,6 +619,192 @@
         // run the body without pushing it into history on every iteration
         var r = run(sub, { noHistory: true });
         all = all.concat(r.lines);
+      }
+      return okOut(all);
+    }
+
+
+    /* ---- text filters: used after a pipe (cmd | grep x) and on files
+       (grep x file, head -n 3 file). Each returns { lines, kind }. ---- */
+    function parseN(args, def) {
+      var n = def, rest = [];
+      for (var i = 0; i < args.length; i++) {
+        var a = args[i];
+        if (a === '-n' && args[i + 1] !== undefined) { n = parseInt(args[++i], 10); }
+        else if (/^-n\d+$/.test(a)) n = parseInt(a.slice(2), 10);
+        else if (/^-\d+$/.test(a)) n = parseInt(a.slice(1), 10);
+        else rest.push(a);
+      }
+      return { n: isNaN(n) ? def : n, rest: rest };
+    }
+    function grepLines(args, lines, label) {
+      var opts = {}, pat = null, files = [], after = 0, before = 0;
+      for (var i = 0; i < args.length; i++) {
+        var a = args[i];
+        if (a === '-e' && args[i + 1] !== undefined) { pat = args[++i]; continue; }
+        var ctxm = /^-([ABC])(\d*)$/.exec(a);
+        if (ctxm && pat === null) {
+          var cn = ctxm[2] ? parseInt(ctxm[2], 10) : parseInt(args[++i], 10) || 0;
+          if (ctxm[1] !== 'B') after = cn;
+          if (ctxm[1] !== 'A') before = cn;
+          continue;
+        }
+        if (a[0] === '-' && a.length > 1 && pat === null) { a.slice(1).split('').forEach(function (c) { opts[c] = true; }); continue; }
+        if (pat === null) pat = a; else files.push(a);
+      }
+      if (pat === null) return { lines: ['Usage: grep [OPTION]... PATTERNS [FILE]...', "Try 'grep --help' for more information."], kind: 'err', files: files };
+      var re;
+      try {
+        var src = opts.F ? pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : (opts.E ? pat : pat.replace(/\\\|/g, '|').replace(/\\([(){}+?])/g, '$1'));
+        if (opts.w) src = '\\b(?:' + src + ')\\b';
+        if (opts.x) src = '^(?:' + src + ')$';
+        re = new RegExp(src, opts.i ? 'i' : '');
+      } catch (e) { re = { test: function (l) { return l.indexOf(pat) !== -1; } }; }
+      var out = [], count = 0, keep = {}, hitAt = {};
+      lines.forEach(function (l, idx) {
+        var hit = re.test(l);
+        if (opts.v) hit = !hit;
+        if (!hit) return;
+        count++;
+        hitAt[idx] = true;
+        for (var k = Math.max(0, idx - before); k <= Math.min(lines.length - 1, idx + after); k++) keep[k] = true;
+      });
+      var lastKept = -2;
+      lines.forEach(function (l, idx) {
+        if (!keep[idx]) return;
+        if ((after || before) && lastKept >= 0 && idx > lastKept + 1) out.push('--');
+        lastKept = idx;
+        var sep = hitAt[idx] ? ':' : '-';
+        out.push((label ? label + sep : '') + (opts.n ? (idx + 1) + sep : '') + l);
+      });
+      if (opts.c) out = [(label ? label + ':' : '') + count];
+      if (opts.q) out = [];
+      return { lines: out, kind: count || opts.c ? 'out' : 'nomatch', files: files };
+    }
+    function wcLines(args, lines, label) {
+      var words = 0, bytes = 0;
+      lines.forEach(function (l) { words += l.split(/\s+/).filter(Boolean).length; bytes += l.length + 1; });
+      var f = args.join('');
+      var suffix = label ? ' ' + label : '';
+      if (/l/.test(f) && !/[wc]/.test(f)) return [String(lines.length) + suffix];
+      if (/w/.test(f) && !/[lc]/.test(f)) return [String(words) + suffix];
+      if (/c/.test(f) && !/[lw]/.test(f)) return [String(bytes) + suffix];
+      return [' ' + lines.length + '  ' + words + ' ' + bytes + suffix];
+    }
+    function filterLines(g, lines) {
+      var cmd = g[0], args = g.slice(1), i;
+      if (cmd === 'sudo') { cmd = g[1]; args = g.slice(2); }
+      switch (cmd) {
+        case 'grep': case 'egrep': {
+          if (cmd === 'egrep') args = ['-E'].concat(args);
+          var gr = grepLines(args, lines);
+          return gr.kind === 'err' ? gr : okOut(gr.lines);
+        }
+        case 'wc': return okOut(wcLines(args.filter(function (a) { return a[0] === '-'; }).map(function (a) { return a.slice(1); }), lines));
+        case 'head': return okOut(lines.slice(0, Math.max(0, parseN(args, 10).n)));
+        case 'tail': { var tn = parseN(args, 10); var plus = args.filter(function (a) { return /^\+\d+$/.test(a); })[0] || (args[args.indexOf('-n') + 1] || '').match(/^\+\d+$/); if (plus) return okOut(lines.slice(parseInt(String(plus).slice(1), 10) - 1)); return okOut(tn.n ? lines.slice(-tn.n) : []); }
+        case 'sort': {
+          var fl = args.filter(function (a) { return a[0] === '-'; }).join('');
+          var kIdx = args.indexOf('-k'), key = kIdx >= 0 ? parseInt(args[kIdx + 1], 10) - 1 : -1;
+          var keyOf = function (l) { return key >= 0 ? (l.trim().split(/\s+/)[key] || '') : l; };
+          var out = lines.slice().sort(function (a, b) {
+            var x = keyOf(a), y = keyOf(b);
+            if (/n|h/.test(fl)) return (parseFloat(x) || 0) - (parseFloat(y) || 0);
+            return x < y ? -1 : x > y ? 1 : 0;
+          });
+          if (/r/.test(fl)) out.reverse();
+          if (/u/.test(fl)) out = out.filter(function (l, j) { return j === 0 || l !== out[j - 1]; });
+          return okOut(out);
+        }
+        case 'uniq': {
+          var res = [], prev = null, c = 0, cnt = args.indexOf('-c') >= 0;
+          lines.concat([null]).forEach(function (l) {
+            if (l === prev) { c++; return; }
+            if (prev !== null) res.push(cnt ? padLeft(String(c), 7) + ' ' + prev : prev);
+            prev = l; c = 1;
+          });
+          return okOut(res);
+        }
+        case 'cut': {
+          var d = '\t', fields = null;
+          for (i = 0; i < args.length; i++) {
+            if (args[i] === '-d') d = args[++i]; else if (/^-d./.test(args[i])) d = args[i].slice(2);
+            else if (args[i] === '-f') fields = args[++i]; else if (/^-f/.test(args[i])) fields = args[i].slice(2);
+          }
+          if (!fields) return errOut(['cut: you must specify a list of bytes, characters, or fields']);
+          var want = [];
+          fields.split(',').forEach(function (r) { var m = r.split('-'); var a = parseInt(m[0], 10) || 1, b = m.length > 1 ? (parseInt(m[1], 10) || 99) : a; for (var k = a; k <= b; k++) want.push(k - 1); });
+          return okOut(lines.map(function (l) { var parts = l.split(d); return parts.length === 1 ? l : want.filter(function (k) { return k < parts.length; }).map(function (k) { return parts[k]; }).join(d); }));
+        }
+        case 'awk': {
+          var prog = args.filter(function (a) { return a[0] !== '-'; })[0] || '';
+          var fsIdx = args.indexOf('-F'); var sep = fsIdx >= 0 ? args[fsIdx + 1] : (args.filter(function (a) { return /^-F./.test(a); })[0] || '').slice(2) || null;
+          var m = /^\s*(?:\/(.*)\/\s*)?\{\s*print\s+(.*?)\s*;?\s*\}\s*$/.exec(prog);
+          if (!m) return errOut(['awk: this practice terminal understands awk \'{print $1}\' and awk \'/pattern/ {print $2, $3}\'']);
+          var cols = m[2].split(/\s*,\s*/);
+          return okOut(lines.filter(function (l) { return !m[1] || new RegExp(m[1]).test(l); }).map(function (l) {
+            var f = sep ? l.split(sep) : l.trim().split(/\s+/);
+            return cols.map(function (c) { if (c === '$0') return l; if (c === 'NF') return String(f.length); var mm = /^\$(\d+|NF)$/.exec(c); if (mm) return mm[1] === 'NF' ? f[f.length - 1] : (f[parseInt(mm[1], 10) - 1] || ''); return c.replace(/^"|"$/g, ''); }).join(' ');
+          }));
+        }
+        case 'tr': {
+          var del = args[0] === '-d';
+          var expand = function (x) { x = String(x || '').replace('[:lower:]', 'a-z').replace('[:upper:]', 'A-Z').replace('[:digit:]', '0-9'); var o = ''; for (var k = 0; k < x.length; k++) { if (x[k + 1] === '-' && x[k + 2]) { for (var c = x.charCodeAt(k); c <= x.charCodeAt(k + 2); c++) o += String.fromCharCode(c); k += 2; } else o += x[k]; } return o; };
+          var s1 = expand(del ? args[1] : args[0]), s2 = expand(args[1]);
+          return okOut(lines.map(function (l) { return l.split('').map(function (ch) { var k = s1.indexOf(ch); if (k < 0) return ch; return del ? '' : (s2[Math.min(k, s2.length - 1)] || ''); }).join(''); }));
+        }
+        case 'cat': case 'less': case 'more': case 'column': return okOut(lines);
+        case 'tee': {
+          var tf = args.filter(function (a) { return a[0] !== '-'; })[0];
+          if (tf) { var tp = resolvePath(tf); var prevT = args.indexOf('-a') >= 0 && w.fileContents[tp] !== undefined ? w.fileContents[tp] : ''; w.fileContents[tp] = prevT + (lines.length ? lines.join('\n') + '\n' : ''); w.filesWritten[tp] = true; addToDir(tp); }
+          return okOut(lines);
+        }
+        case 'nl': return okOut(lines.map(function (l, k) { return padLeft(String(k + 1), 6) + '\t' + l; }));
+        default:
+          return errOut(['bash: ' + (cmd || '') + ': command not found' + (cmd ? '' : ''), 'This practice terminal can pipe into: grep, head, tail, wc, sort, uniq, cut, awk, tr, tee, less.']);
+      }
+    }
+    function readFileLines(name, cmdName) {
+      var path = resolvePath(name);
+      if (path === '/home/learner/mirrormaker.log') return { lines: mm2LogLines() };
+      if (w.fs[path]) return { err: cmdName + ': ' + name + ': Is a directory' };
+      var content = w.fileContents[path];
+      if (content === undefined) return { err: cmdName + ': ' + name + ': No such file or directory' };
+      return { lines: textLines(content) };
+    }
+    function fileFilterCmd(cmd, args) {
+      /* head/grep/wc/sort/uniq/cut/less on files: split off the file names */
+      var files = [], rest = [];
+      if (cmd === 'grep' || cmd === 'egrep') {
+        var probe = grepLines(args, []);
+        if (probe.kind === 'err') return errOut(probe.lines);
+        files = probe.files;
+        if (!files.length) return errOut(['grep: (standard input): this practice terminal has no keyboard input here — give a file name, or pipe into grep: cat file | grep word']);
+        var out = [], any = false, errs = [];
+        files.forEach(function (f) {
+          var r = readFileLines(f, 'grep');
+          if (r.err) { errs.push(r.err); return; }
+          var gr = grepLines(args.filter(function (a) { return files.indexOf(a) < 0; }), r.lines, files.length > 1 ? f : '');
+          if (gr.kind !== 'nomatch') any = true;
+          out = out.concat(gr.lines);
+        });
+        if (errs.length) return { lines: out.concat(errs), kind: 'err' };
+        return { lines: out, kind: any ? 'out' : 'err', quiet: !any };
+      }
+      var valueFlags = { head: ['-n'], tail: ['-n'], sort: ['-k', '-t'], cut: ['-d', '-f'] }[cmd] || [];
+      for (var i = 0; i < args.length; i++) {
+        if (valueFlags.indexOf(args[i]) >= 0) { rest.push(args[i], args[i + 1]); i++; }
+        else if (args[i][0] === '-' || /^\+\d+$/.test(args[i])) rest.push(args[i]);
+        else files.push(args[i]);
+      }
+      if (!files.length) return errOut([cmd + ': missing file operand — give a file name, or pipe into it: cat file | ' + cmd]);
+      var all = [];
+      for (var j = 0; j < files.length; j++) {
+        var r2 = readFileLines(files[j], cmd);
+        if (r2.err) return errOut([r2.err]);
+        if (cmd === 'wc') { all = all.concat(wcLines(rest.map(function (a) { return a.slice(1); }), r2.lines, files[j])); continue; }
+        if (files.length > 1 && (cmd === 'head' || cmd === 'tail')) all.push((j ? '' : '') + '==> ' + files[j] + ' <==');
+        all = all.concat(filterLines([cmd].concat(rest), r2.lines).lines);
       }
       return okOut(all);
     }
@@ -635,21 +834,11 @@
       if (pipe.length > 1) {
         var first = runSingleNoPipe(pipe[0]);
         var lines = first.lines;
+        if (first.kind === 'err') return first;
         for (var i = 1; i < pipe.length; i++) {
-          var g = pipe[i];
-          if (g[0] === 'grep' && g[1]) {
-            var pat = g[1];
-            lines = lines.filter(function (l) { return l.indexOf(pat) !== -1; });
-          } else if (g[0] === 'wc') {
-            var words = 0, bytes = 0;
-            lines.forEach(function (l) { words += l.split(/\s+/).filter(Boolean).length; bytes += l.length + 1; });
-            if (g[1] === '-l') lines = [String(lines.length)];
-            else if (g[1] === '-w') lines = [String(words)];
-            else if (g[1] === '-c') lines = [String(bytes)];
-            else lines = [String(lines.length) + '  ' + String(words) + '  ' + String(bytes)];
-          } else {
-            return errOut(['bash: ' + (g[0] || '') + ': command not found']);
-          }
+          var fr = filterLines(pipe[i], lines);
+          if (fr.kind === 'err') return fr;
+          lines = fr.lines;
         }
         return { lines: lines, kind: first.kind, clear: false };
       }
@@ -683,6 +872,25 @@
         case 'chmod': return chmodCmd(toks.slice(1));
         case 'sed': return sedCmd(toks.slice(1));
         case 'tail': return tailCmd(toks.slice(1));
+        case 'head': case 'wc': case 'sort': case 'uniq': case 'cut': return fileFilterCmd(cmd, toks.slice(1));
+        case 'grep': case 'egrep': { var gres = fileFilterCmd(cmd, toks.slice(1)); return gres.quiet ? { lines: [], kind: 'err' } : gres; }
+        case 'less': case 'more': return catCmd(toks.slice(1).filter(function (a) { return a[0] !== '-'; }));
+        case 'll': return lsCmd(['-la'].concat(toks.slice(1)));
+        case 'hostname': return okOut(['devops']);
+        case 'id': return okOut(['uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo),998(docker)']);
+        case 'uptime': return okOut([' ' + new Date(now(w)).toTimeString().slice(0, 8) + ' up 2:14,  1 user,  load average: 0.31, 0.24, 0.18']);
+        case 'env': case 'printenv': return okOut(['HOME=/home/learner', 'USER=learner', 'SHELL=/bin/bash', 'PWD=' + cwd, 'PATH=/usr/local/bin:/usr/bin:/bin', 'LANG=en_US.UTF-8']);
+        case 'which': case 'type': return toks[1] ? (KNOWN_CMDS.indexOf(toks[1]) >= 0 || /^(docker|kubectl|python3?|git|curl|terraform|kind)$/.test(toks[1]) ? okOut(['/usr/bin/' + toks[1]]) : errOut([cmd === 'type' ? 'bash: type: ' + toks[1] + ': not found' : ''])) : okOut([]);
+        case 'redis-cli': {
+          /* redis-cli on the laptop itself: container names only resolve inside
+             Docker's network, so -h redis-a fails like it would for real. */
+          var rh = toks.indexOf('-h') >= 0 ? toks[toks.indexOf('-h') + 1] : '127.0.0.1';
+          var rp = toks.indexOf('-p') >= 0 ? toks[toks.indexOf('-p') + 1] : '6379';
+          var any = Object.keys(w.containers).filter(function (n) { return /redis/.test(n); })[0] || 'redis-a';
+          if (w.containers[rh]) return errOut(['Could not connect to Redis at ' + rh + ':' + rp + ': Name or service not known', 'Container names only work inside Docker\'s network. Run redis-cli inside the container instead: docker exec ' + rh + ' redis-cli ' + toks.slice(1).filter(function (t, k, a) { return t !== '-h' && t !== '-p' && a[k - 1] !== '-h' && a[k - 1] !== '-p'; }).join(' ')]);
+          return errOut(['bash: redis-cli: command not found', 'redis-cli is not installed on this laptop — it lives inside the Redis containers. Try: docker exec ' + any + ' redis-cli PING']);
+        }
+        case 'man': return okOut([toks[1] ? 'This practice terminal has no manual pages. Try: ' + toks[1] + ' --help, or type help to see what it understands.' : 'What manual page do you want?']);
         case 'netstat': return netstatCmd(toks.slice(1));
         case 'nano': return nanoCmd(toks.slice(1));
         case 'pg_ctl': return pgCtlCmd(toks.slice(1));
@@ -807,27 +1015,54 @@
     }
 
     function lsCmd(args) {
-      var long = args.indexOf('-l') >= 0;
-      var target = null;
-      args.forEach(function (a) { if (a[0] !== '-') target = a; });
+      /* Flags may be combined like a real ls: -l, -a, -la, -lah, -1, -t. */
+      var fl = {}, targets = [];
+      args.forEach(function (a) { if (a[0] === '-' && a.length > 1) a.slice(1).split('').forEach(function (c) { fl[c] = true; }); else targets.push(a); });
+      var long = !!fl.l, all = !!(fl.a || fl.A);
       // PostgreSQL Advanced challenge: the stale lock file is the clue
-      if (long && target && resolvePath(target) === '/var/lib/postgresql/data/postmaster.pid') {
+      if (long && targets[0] && resolvePath(targets[0]) === '/var/lib/postgresql/data/postmaster.pid') {
         if (w.pg.lockStale) return okOut(['-rw------- 1 postgres postgres 123 Nov 22 10:00 postmaster.pid']);
-        return errOut(["ls: cannot access '" + target + "': No such file or directory"]);
+        return errOut(["ls: cannot access '" + targets[0] + "': No such file or directory"]);
       }
-      var path = resolvePath(long ? (target || '.') : (args[0] || '.'));
-      var names = w.fs[path];
-      if (!names) return errOut(['ls: cannot access \'' + (args[0] || '.') + '\': No such file or directory']);
-      var shown = names.slice();
-      // dynamic: files written into a dir appear here
-      for (var p in w.fileContents) {
-        var dir = p.split('/').slice(0, -1).join('/') || '/';
-        if (dir === path) {
-          var base = p.split('/').pop();
-          if (shown.indexOf(base) === -1) shown.push(base);
+      if (!targets.length) targets = ['.'];
+      var out = [], failed = false;
+      targets.forEach(function (t, ti) {
+        var path = resolvePath(t);
+        var isFile = !w.fs[path] && w.fileContents[path] !== undefined;
+        if (isFile) { out.push(long ? longRow(t, path, false) : t); return; }
+        var names = w.fs[path];
+        if (!names) { out.push("ls: cannot access '" + t + "': No such file or directory"); failed = true; return; }
+        var shown = names.slice();
+        // dynamic: files written into a dir appear here
+        for (var p in w.fileContents) {
+          var dir = p.split('/').slice(0, -1).join('/') || '/';
+          if (dir === path) {
+            var base = p.split('/').pop();
+            if (shown.indexOf(base) === -1) shown.push(base);
+          }
         }
+        if (!all) shown = shown.filter(function (n) { return n[0] !== '.'; });
+        shown.sort();
+        if (fl.a) shown = ['.', '..'].concat(shown);
+        if (targets.length > 1) { if (ti) out.push(''); out.push(t + ':'); }
+        if (long) {
+          out.push('total ' + (shown.length * 4));
+          shown.forEach(function (n) {
+            var full = n === '.' ? path : n === '..' ? (path.split('/').slice(0, -1).join('/') || '/') : (path === '/' ? '' : path) + '/' + n;
+            out.push(longRow(n, full, !!w.fs[full] || n === '.' || n === '..'));
+          });
+        } else if (fl['1']) out = out.concat(shown);
+        else if (shown.length) out.push(shown.join('  '));
+      });
+      return failed && out.length === 1 ? errOut(out) : { lines: out, kind: failed ? 'err' : 'out' };
+      function longRow(name, full, isDir) {
+        var content = w.fileContents[full];
+        var size = isDir ? 4096 : (content !== undefined ? content.length : 220);
+        var exec = /\.sh$/.test(name) || (w.modes && w.modes[full] && /x/.test(w.modes[full]));
+        var perm = isDir ? 'drwxr-xr-x' : (exec ? '-rwxr-xr-x' : '-rw-r--r--');
+        var sz = fl.h && size >= 1024 ? (size / 1024).toFixed(1).replace(/\.0$/, '') + 'K' : String(size);
+        return perm + ' ' + (isDir ? '2' : '1') + ' learner learner ' + padLeft(sz, 5) + ' Nov 22 10:00 ' + name;
       }
-      return okOut([shown.join('  ')]);
     }
 
     function cdCmd(args) {
@@ -847,13 +1082,19 @@
         mode = { type: 'heredoc', file: resolvePath(file), delim: delim, lines: [] };
         return okOut([]);
       }
-      var path = resolvePath(args[0]);
-      // the mirror's log is written by the mirror itself: its last lines
-      // depend on whether the config points at a wrong port
-      if (path === '/home/learner/mirrormaker.log') return okOut(mm2LogLines());
-      var content = w.fileContents[path];
-      if (content === undefined) return errOut(['cat: ' + (args[0] || '') + ': No such file or directory']);
-      return okOut(textLines(content));
+      var number = args.indexOf('-n') >= 0;
+      var files = args.filter(function (a) { return a[0] !== '-' || a === '-'; });
+      if (!files.length) return errOut(['cat: give a file name, for example: cat notes.txt']);
+      var out = [], errs = [];
+      files.forEach(function (f) {
+        // the mirror's log is written by the mirror itself: its last lines
+        // depend on whether the config points at a wrong port (readFileLines)
+        var r = readFileLines(f, 'cat');
+        if (r.err) errs.push(r.err); else out = out.concat(r.lines);
+      });
+      if (number) out = out.map(function (l, k) { return padLeft(String(k + 1), 6) + '\t' + l; });
+      if (errs.length) return out.length ? { lines: out.concat(errs), kind: 'err' } : errOut(errs);
+      return okOut(out);
     }
 
     function chmodCmd(args) {
@@ -1085,20 +1326,69 @@
       if (args[0] === 'exec') return execCmd(args.slice(1));
       if (args[0] === 'logs') return logsCmd([args[1]]);
       if (args[0] === 'inspect') {
-        var iname = args.slice(1).filter(function (a) { return a[0] !== '-'; })[0];
-        if (!iname) return errOut(['"docker inspect" requires a container name']);
-        var ic = w.containers[iname];
-        if (!ic) return errOut(['Error: No such object: ' + iname]);
-        var state = ic.status === 'up' ? 'running' : 'exited';
-        var lines = ['"Name": "/' + iname + '"', '"State": { "Status": "' + state + '" }'];
-        if (iname === 'worker' && w.worker.dbHost) {
-          lines.push('"Config": { "Image": "worker:latest", "Env": ["PG_HOST=' + w.worker.dbHost + '"] }');
-        } else {
-          lines.push('"Config": { "Image": "' + (ic.image || 'unknown') + '" }');
+        var iname = null;
+        for (var ia = 1; ia < args.length; ia++) {
+          if (args[ia] === '--format' || args[ia] === '-f') { ia++; continue; }
+          if (args[ia][0] !== '-') { iname = args[ia]; break; }
         }
-        return okOut(lines);
+        if (!iname) return errOut(['"docker inspect" requires at least 1 argument.', 'Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]']);
+        var obj = inspectObject(iname);
+        if (!obj) return errOut(['Error: No such object: ' + iname]);
+        return formatInspect(obj, args.slice(1));
       }
       return errOut(['docker: \'' + (args[0] || '') + '\' is not a docker command', 'See \'docker --help\'.']);
+    }
+
+
+    /* docker inspect: a real-looking JSON document, and --format templates
+       like {{.State.Status}} or {{json .Config.Env}}. sim2 adds port data. */
+    function hex64(seed) {
+      var h = 2166136261, out = '', i;
+      for (i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
+      for (i = 0; i < 64; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; out += '0123456789abcdef'[(h >>> 16) & 15]; }
+      return out;
+    }
+    function inspectObject(iname) {
+      var ic = w.containers[iname];
+      if (!ic) return null;
+      var running = ic.status === 'up';
+      var env = ['PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'];
+      if (iname === 'worker' && w.worker && w.worker.dbHost) env.push('PG_HOST=' + w.worker.dbHost);
+      var ports = {}, bindings = {};
+      for (var hp in w.ports) if (w.ports[hp] === iname) { ports[hp + '/tcp'] = running ? [{ HostIp: '0.0.0.0', HostPort: String(hp) }] : null; bindings[hp + '/tcp'] = [{ HostIp: '', HostPort: String(hp) }]; }
+      return {
+        Id: hex64(iname),
+        Created: '2026-11-22T10:00:00.000000000Z',
+        Path: '/docker-entrypoint.sh',
+        State: { Status: running ? 'running' : (ic.status === 'down' ? 'created' : 'exited'), Running: running, Paused: false, Restarting: false, ExitCode: 0 },
+        Image: 'sha256:' + hex64(iname + ':image'),
+        Name: '/' + iname,
+        RestartCount: 0,
+        HostConfig: { PortBindings: bindings, RestartPolicy: { Name: 'no', MaximumRetryCount: 0 } },
+        Config: { Hostname: hex64(iname).slice(0, 12), Env: env, Image: iname === 'worker' && w.worker && w.worker.dbHost ? 'worker:latest' : (ic.image || 'unknown') },
+        NetworkSettings: { Ports: ports, IPAddress: running ? '172.17.0.' + (2 + Object.keys(w.containers).indexOf(iname)) : '' }
+      };
+    }
+    function formatInspect(obj, args) {
+      var fmt = null;
+      for (var i = 0; i < args.length; i++) {
+        if ((args[i] === '--format' || args[i] === '-f') && args[i + 1] !== undefined) fmt = args[i + 1];
+        else if (args[i].indexOf('--format=') === 0) fmt = args[i].slice(9);
+      }
+      if (fmt === null) return okOut(JSON.stringify([obj], null, 4).split('\n'));
+      var bad = null;
+      var outStr = fmt.replace(/\{\{\s*(json\s+)?\.([\w.]*)\s*\}\}/g, function (_, json, path) {
+        var v = obj;
+        path.split('.').filter(Boolean).forEach(function (k) { if (v !== undefined && v !== null) v = v[k]; });
+        if (v === undefined) { bad = path; return ''; }
+        if (json) return JSON.stringify(v);
+        if (v === null) return '<nil>';
+        if (Array.isArray(v)) return '[' + v.join(' ') + ']';
+        if (typeof v === 'object') return 'map[' + Object.keys(v).map(function (k) { return k + ':' + (typeof v[k] === 'object' ? JSON.stringify(v[k]) : v[k]); }).join(' ') + ']';
+        return String(v);
+      });
+      if (bad) return errOut(['template parsing error: can\'t evaluate field ' + bad.split('.').pop() + ' — try a path like {{.State.Status}} or {{json .NetworkSettings.Ports}}']);
+      return okOut(outStr.split('\n'));
     }
 
     function composeCmd(args) {
@@ -1646,7 +1936,7 @@
       w.containers[name] = { project: '', status: 'up', role: null, image: image.indexOf(':') >= 0 ? image : image + ':latest', ports: hostPorts };
       hostPorts.forEach(function (hp) { w.ports[hp] = name; });
       flag(w, 'docker_run:' + name);
-      var id = ('a1b2c3d4e5f6'.repeat(6)).slice(0, 64 - String(w.dockerRunSeq).length) + w.dockerRunSeq;
+      var id = hex64('run#' + w.dockerRunSeq + ':' + name);
       return okOut([id]);
     }
 
@@ -2844,6 +3134,9 @@
 
     return {
       run: run,
+      filter: function (toks, lines) { return filterLines(toks, lines); },
+      inspectObject: inspectObject,
+      formatInspect: formatInspect,
       prompt: prompt,
       getMode: function () { return mode ? mode.type : 'normal'; },
       getHistory: function () { return history.slice(); },
@@ -2878,7 +3171,7 @@
     };
   }
 
-  return { createShell: createShell, normalizeCmd: normalizeCmd };
+  return { createShell: createShell, normalizeCmd: normalizeCmd, tokenize: tokenize };
 });
 
 // ---------- DOM binding (browser only) ----------

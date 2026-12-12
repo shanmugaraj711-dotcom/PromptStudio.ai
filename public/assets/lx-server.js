@@ -306,8 +306,17 @@
     var o = parseArgs(args, 'tx'), used = this.DISK_BASE + this.diskUsedBytes(), total = this.DISK_TOTAL, avail = Math.max(0, total - used), pct = Math.min(100, Math.round(used / total * 100));
     function f(n) { return o.f.h ? human(Math.round(n)).replace(/(\d)([KMGT])$/, '$1$2') : String(Math.round(n / 1024)); }
     var hdr = o.f.h ? 'Filesystem      Size  Used Avail Use% Mounted on' : 'Filesystem     1K-blocks     Used Available Use% Mounted on';
+    /* df PATH shows only the filesystem that holds PATH, like the real df. */
+    var mounts = ['/boot/efi', '/dev/shm', '/run', '/'], want = null, self2 = this;
+    for (var di = 0; di < o.rest.length; di++) {
+      var st = this.stat(o.rest[di]);
+      if (st.err && mounts.indexOf(st.abs) >= 0) st = { abs: st.abs };
+      if (st.err) { ctx.err('df: ' + o.rest[di] + ': No such file or directory'); return 1; }
+      want = want || [];
+      want.push(mounts.filter(function (m) { return st.abs === m || st.abs.indexOf(m === '/' ? '/' : m + '/') === 0; })[0]);
+    }
     ctx.out(hdr);
-    function row(fs, t, u, a, p, mnt) { ctx.out(o.f.h ? padR(fs, 15) + padL(f(t), 4) + padL(f(u), 6) + padL(f(a), 6) + padL(p + '%', 5) + ' ' + mnt : padR(fs, 14) + padL(f(t), 10) + padL(f(u), 9) + padL(f(a), 10) + padL(p + '%', 5) + ' ' + mnt); }
+    function row(fs, t, u, a, p, mnt) { if (want && want.indexOf(mnt) < 0) return; ctx.out(o.f.h ? padR(fs, 15) + padL(f(t), 4) + padL(f(u), 6) + padL(f(a), 6) + padL(p + '%', 5) + ' ' + mnt : padR(fs, 14) + padL(f(t), 10) + padL(f(u), 9) + padL(f(a), 10) + padL(p + '%', 5) + ' ' + mnt); }
     row('tmpfs', 400 * 1048576, 1.2 * 1048576, 398 * 1048576, 1, '/run');
     row('/dev/sda1', total, used, avail, pct, '/');
     row('tmpfs', 2000 * 1048576, 0, 2000 * 1048576, 0, '/dev/shm');
@@ -640,7 +649,9 @@
   C.ss = function (args, ctx) {
     var o = parseArgs(args), self = this, showP = o.f.p, root = this.user.uid === 0;
     ctx.out('Netid State  Recv-Q Send-Q      Local Address:Port    Peer Address:Port Process');
+    var onlyT = o.f.t && !o.f.u, onlyU = o.f.u && !o.f.t, onlyL = o.f.l;
     socketRows(this).forEach(function (r) {
+      if ((onlyT && r.proto !== 'tcp') || (onlyU && r.proto !== 'udp')) return;
       var proc = '';
       if (showP && (root || r.user === self.user.name)) proc = 'users:(("' + r.n + '",pid=' + r.pid + ',fd=' + (r.proto === 'udp' ? 3 : 6) + '))';
       var peer = r.proto === 'udp' ? '0.0.0.0:*' : '0.0.0.0:*';

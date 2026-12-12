@@ -54,6 +54,8 @@
     if (phase === 'python' || phase === 'free') return true;
     /* The bundle is owned only when both phases are owned. */
     if (phase === 'bundle') return owns('phase1') && owns('phase2');
+    /* Hands-on Labs (/labs/): open to every paying buyer — any phase. */
+    if (phase === 'paid') return owns('phase1') || owns('phase2');
     return !!(state && state.entitlements && state.entitlements[phase]);
   }
   function isLocked(phase) { return !owns(phase); }
