@@ -1,0 +1,4 @@
+# SPA fallback. Cloudflare Pages serves real static files first and runs
+# /api/* Functions before redirects, so this only catches SPA routes —
+# matching Vercel's filesystem-then-fallback order.
+/* /index.html 200

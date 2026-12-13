@@ -25,7 +25,7 @@
   if (window.__DK_OFFLINE__) return; // offline kit: everything is local, no sign-in, no network
 
   chain(SDK, 0, 5000, function (ok) {
-    chain(ok ? ['/assets/auth.js', '/assets/devops-app.js'] : ['/assets/devops-app.js'], 0, 8000, function () {});
+    chain(ok ? ['/assets/auth.js?v=r8', '/assets/devops-app.js?v=r8'] : ['/assets/devops-app.js?v=r8'], 0, 8000, function () {});
   });
 
   /* Offline / blocked-network support: keep the free pages on this device after the first visit. */

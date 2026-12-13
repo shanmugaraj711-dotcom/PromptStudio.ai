@@ -63,12 +63,41 @@
       var open = document.body.classList.toggle('sidebar-open');
       sbBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    function closeSidebar() {
+      document.body.classList.remove('sidebar-open');
+      sbBtn.setAttribute('aria-expanded', 'false');
+    }
     sbNav.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        document.body.classList.remove('sidebar-open');
-        sbBtn.setAttribute('aria-expanded', 'false');
-      });
+      a.addEventListener('click', closeSidebar);
     });
+    /* Close × in the sidebar head, outside tap, and Escape — a phone
+       user must never feel trapped in the drawer (2026-12-13). */
+    var sbHead = sbNav.querySelector('.sb-head');
+    if (sbHead && !sbHead.querySelector('.sb-close')) {
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'sb-close';
+      closeBtn.setAttribute('aria-label', 'Close lessons list');
+      closeBtn.textContent = '\u00d7';
+      closeBtn.addEventListener('click', closeSidebar);
+      sbHead.appendChild(closeBtn);
+    }
+    document.addEventListener('click', function (e) {
+      if (!document.body.classList.contains('sidebar-open')) return;
+      if (sbNav.contains(e.target) || sbBtn.contains(e.target)) return;
+      closeSidebar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSidebar();
+    });
+    /* Round 6: hide the "more lessons" cue once the drawer is scrolled
+       to its end (cue itself is fixed-position CSS while open). */
+    function sbCue() {
+      var atEnd = sbNav.scrollTop + sbNav.clientHeight >= sbNav.scrollHeight - 8;
+      sbNav.classList.toggle('sb-at-end', atEnd);
+    }
+    sbNav.addEventListener('scroll', sbCue, { passive: true });
+    sbBtn.addEventListener('click', function () { setTimeout(sbCue, 0); });
   }
   /* Faded worked example (lesson template v2): Check validates the
      learner's completed text against authored patterns and names the

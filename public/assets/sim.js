@@ -3337,7 +3337,7 @@
     freeBanner.style.display = 'none';
     stepCount.textContent = 'Step ' + (stepIdx + 1) + ' of ' + steps.length;
     stepText.innerHTML = '<span class="scmd">' + esc(s.cmd) + '</span>' +
-      (s.note ? '<span class="snote">' + esc(s.note) + '</span>' : '');
+      (s.note ? ' <span class="snote">' + esc(s.note) + '</span>' : '');
     lightMap(s.hi || null);
   }
   function lightMap(id) {
