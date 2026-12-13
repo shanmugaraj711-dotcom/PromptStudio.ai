@@ -223,23 +223,70 @@
         btn.textContent = 'Launch Terminal →';
       }
     });
+    /* Hero CTA: owners see Continue, never "Unlock ₹999" (2026-12-13). */
+    var heroCta = document.getElementById('hero-cta-primary');
+    if (heroCta) {
+      var heroAlt = document.getElementById('hero-cta-alt');
+      if (owns('phase1') || owns('phase2')) {
+        var lastHero = state && state.progress ? state.progress.lastLesson : null;
+        heroCta.href = lastHero && LESSON_TITLES[lastHero] ? '/lessons/' + lastHero + '.html' : '/lessons/lesson-0.html';
+        heroCta.textContent = 'Continue learning \u2192';
+        if (heroAlt) heroAlt.hidden = true;
+      } else if (!isPending()) {
+        /* Signed out (incl. just signed out): Start-here is primary
+           again, never a leftover Continue (2026-12-13 r4). */
+        heroCta.href = '/lessons/lesson-0.html';
+        heroCta.textContent = 'New here? Start here \u2014 Lesson 0 (free) \u2192';
+        if (heroAlt) heroAlt.hidden = false;
+      }
+    }
+    /* Sim cards: real step progress from server state, not static 0/N. */
+    document.querySelectorAll('.simcard').forEach(function (card) {
+      var simId = card.getAttribute('data-sim');
+      var prog = card.querySelector('.simprog');
+      if (!simId || !prog) return;
+      var cells = prog.querySelectorAll('i');
+      var label = prog.querySelector('span');
+      var total = cells.length;
+      var sp = state && state.progress && state.progress.sims
+        ? state.progress.sims[simId] : null;
+      var doneSteps = sp ? Math.min(sp.completed ? total : (sp.step || 0), total) : 0;
+      cells.forEach(function (c, i) { c.classList.toggle('on', i < doneSteps); });
+      if (label && total) label.textContent = doneSteps + '/' + total;
+    });
     /* continue banner */
     var banner = document.getElementById('continue-banner');
     if (banner) {
       var last = state && state.progress ? state.progress.lastLesson : null;
       var lessons = state && state.progress ? state.progress.lessons : {};
-      var allLessons = ["lesson-0"].concat(PHASE1_LESSONS, PHASE2_LESSONS, ["error-decoder", "linux-basics", "git-basics"]);
+      var allLessons = ["lesson-0", "error-decoder"].concat(PHASE1_LESSONS, PHASE2_LESSONS); /* 18 lessons: 2 free + 7 + 9; linux/git are practices, not counted */
       var done = allLessons.filter(function (k) { return lessons[k] && lessons[k].completed; }).length;
       if (currentUser && last && LESSON_TITLES[last]) {
         banner.hidden = false;
         banner.innerHTML = '';
         var b = document.createElement('b');
-        b.textContent = 'Welcome back — ';
+        var wbName = (currentUser && (currentUser.displayName ||
+          (currentUser.email ? currentUser.email.split('@')[0] : ''))) || '';
+        b.textContent = wbName ? 'Welcome back, ' + wbName + ' — ' : 'Welcome back — ';
         var a = document.createElement('a');
         a.href = '/lessons/' + last + '.html';
         a.textContent = 'Continue: ' + LESSON_TITLES[last];
         var s = document.createElement('span');
-        s.textContent = '  ·  ' + done + ' of ' + allLessons.length + ' lessons done';
+        /* done (lesson completed) and solid (quiz mastery) are
+           different states — show both, labelled, so the home
+           count never contradicts /lessons/ (2026-12-13 r3). */
+        var solid = 0;
+        try {
+          var qd = JSON.parse(window.localStorage.getItem('quiz:v1') || 'null');
+          if (qd && qd.lessons) {
+            allLessons.forEach(function (k) {
+              var ql = qd.lessons[k];
+              if (ql && (ql.solid || ql.mastered)) solid += 1;
+            });
+          }
+        } catch (e) {}
+        s.textContent = '  ·  ' + done + ' of ' + allLessons.length +
+          ' lessons done · ' + solid + ' of ' + allLessons.length + ' quizzes solid';
         banner.appendChild(b);
         banner.appendChild(a);
         banner.appendChild(s);
@@ -692,10 +739,10 @@
     if (window.DevOpsAuth) {
       /* If sign-in state never resolves (scripts blocked, storage
          off), do not leave the page in "checking" forever: after
-         20 seconds, fall back to the signed-out view. */
+         8 seconds, fall back to the signed-out view. */
       setTimeout(function () {
         if (authPending) { authPending = false; applyPage(); }
-      }, 20000);
+      }, 8000);
       window.DevOpsAuth.onAuth(function (user) {
         currentUser = user || null;
         authPending = false;

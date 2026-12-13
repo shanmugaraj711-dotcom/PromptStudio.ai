@@ -3,7 +3,7 @@
    free lessons and simulations are kept on the device.
    Strategy: network first (so updates arrive), but give up after 3 seconds and
    use the saved copy. Sign-in, payment and /api calls are never touched. */
-const VERSION = 'dk-v2';
+const VERSION = 'dk-v9';
 const CORE = ['/', '/about.html', '/assets/style.css', '/assets/genz.css', '/assets/boot.js', '/assets/i18n.js', '/assets/fun.js', '/assets/hero.js',
   '/assets/sim.js', '/assets/sim-chrome.js', '/assets/lesson.js', '/assets/fonts/space-grotesk-latin.woff2',
   '/i18n/hi.json', '/i18n/te.json', '/i18n/ta.json',

@@ -9,6 +9,7 @@
   var LESSON_TITLES = {
     "lesson-0": "Lesson 0 — Before the Terminal",
     "error-decoder": "Error Decoder",
+    "linux-basics": "Linux Command Line", "git-basics": "Git Basics", "linux-server": "Linux Server Lab",
     "p1-start": "Start Here — Phase 1", "p1-kafka": "Kafka Lab",
     "p1-postgresql": "PostgreSQL Lab", "p1-redis": "Redis Lab",
     "p1-object-store": "Object Store Lab", "p1-load-balancer": "Load Balancer Lab",
@@ -20,8 +21,12 @@
   };
   var PHASE1_LESSONS = ["p1-start", "p1-kafka", "p1-postgresql", "p1-redis", "p1-object-store", "p1-load-balancer", "p1-end-to-end"];
   var PHASE2_LESSONS = ["p2-start", "p2-zero-cost", "p2-kubernetes", "p2-break-fix", "p2-cheat-sheets", "p2-interview", "p2-portfolio", "p2-resume", "p2-best-sites"];
-  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true };
-  var FREE_LESSONS = { "lesson-0": true, "error-decoder": true };
+  var FREE_SIMS = { kafka: true, 'lesson-0': true, 'error-decoder': true, 'linux-basics': true, 'git-basics': true, 'linux-server-demo': true, 'v2-docker-fix': true, 'quiz-lesson-0': true, 'quiz-error-decoder': true, 'quiz-checkpoint-free': true, 'quiz-review': true,
+    /* Python track wave 1: free for now (owner pricing pending). */
+    'py-0-sim': true, 'py-1-sim': true, 'py-2-sim': true, 'py-3-sim': true, 'py-4-sim': true, 'py-5-sim': true, 'py-6-sim': true, 'py-7-sim': true,
+    'quiz-py-0': true, 'quiz-py-1': true, 'quiz-py-2': true, 'quiz-py-3': true, 'quiz-py-4': true, 'quiz-py-5': true, 'quiz-py-6': true, 'quiz-py-7': true, 'quiz-py-checkpoint': true };
+  var FREE_LESSONS = { "lesson-0": true, "error-decoder": true, "linux-basics": true, "git-basics": true,
+    "py-0": true, "py-1": true, "py-2": true, "py-3": true, "py-4": true, "py-5": true, "py-6": true, "py-7": true };
   var PHASE_NAMES = { phase1: "Phase 1", phase2: "Phase 2", bundle: "Both phases" };
   var PHASE_PRICES = { phase1: "₹399", phase2: "₹799", bundle: "₹999" };
 
@@ -44,11 +49,23 @@
   function pageLesson() { return (document.body && document.body.getAttribute('data-lesson')) || ''; }
   function pageSim() { return (document.body && document.body.getAttribute('data-sim')) || ''; }
   function owns(phase) {
+    /* Python track wave 1 is free for everyone (owner pricing
+       pending) — owned without any entitlement. */
+    if (phase === 'python' || phase === 'free') return true;
     /* The bundle is owned only when both phases are owned. */
     if (phase === 'bundle') return owns('phase1') && owns('phase2');
+    /* Hands-on Labs (/labs/): open to every paying buyer — any phase. */
+    if (phase === 'paid') return owns('phase1') || owns('phase2');
     return !!(state && state.entitlements && state.entitlements[phase]);
   }
   function isLocked(phase) { return !owns(phase); }
+  /* Read-only ownership hook for the quiz review queue: paid-phase
+     review questions stay locked until the phase is owned. The
+     devops-state event tells the review page to re-render. */
+  window.__DEVOPS_OWNS__ = function (phase) { return owns(phase); };
+  function announceState() {
+    try { document.dispatchEvent(new Event('devops-state')); } catch (e) { /* older browsers */ }
+  }
 
   /* ---- toast ---- */
   var toastEl = null;
@@ -96,7 +113,7 @@
   }
 
   function refreshState() {
-    if (!currentUser) { state = null; stateLoaded = false; statePending = false; applyPage(); return Promise.resolve(null); }
+    if (!currentUser) { state = null; stateLoaded = false; statePending = false; applyPage(); announceState(); return Promise.resolve(null); }
     statePending = true;
     updatePending();
     return api('/api/devops-state', { method: 'GET' }).then(function (data) {
@@ -104,6 +121,7 @@
       stateLoaded = true;
       statePending = false;
       applyPage();
+      announceState();
       return data;
     }).catch(function (err) {
       /* Keep the last good state: a failed load must never flash the
@@ -137,6 +155,10 @@
        button for a buyer. */
     document.querySelectorAll('.pay-btn').forEach(function (btn) {
       if (btn.closest('#lock-screen')) return;
+      /* The sticky bar's buy button is fully managed by applyLanding
+         (it hides for ANY owned phase); the generic rule below would
+         un-hide it for a Phase 2-only buyer. Skip it here. */
+      if (btn.id === 'sticky-buy') return;
       var ph = btn.getAttribute('data-phase');
       if (ph === 'bundle') {
         /* The bundle only makes sense when you own neither phase:
@@ -201,23 +223,70 @@
         btn.textContent = 'Launch Terminal →';
       }
     });
+    /* Hero CTA: owners see Continue, never "Unlock ₹999" (2026-12-13). */
+    var heroCta = document.getElementById('hero-cta-primary');
+    if (heroCta) {
+      var heroAlt = document.getElementById('hero-cta-alt');
+      if (owns('phase1') || owns('phase2')) {
+        var lastHero = state && state.progress ? state.progress.lastLesson : null;
+        heroCta.href = lastHero && LESSON_TITLES[lastHero] ? '/lessons/' + lastHero + '.html' : '/lessons/lesson-0.html';
+        heroCta.textContent = 'Continue learning \u2192';
+        if (heroAlt) heroAlt.hidden = true;
+      } else if (!isPending()) {
+        /* Signed out (incl. just signed out): Start-here is primary
+           again, never a leftover Continue (2026-12-13 r4). */
+        heroCta.href = '/lessons/lesson-0.html';
+        heroCta.textContent = 'New here? Start here \u2014 Lesson 0 (free) \u2192';
+        if (heroAlt) heroAlt.hidden = false;
+      }
+    }
+    /* Sim cards: real step progress from server state, not static 0/N. */
+    document.querySelectorAll('.simcard').forEach(function (card) {
+      var simId = card.getAttribute('data-sim');
+      var prog = card.querySelector('.simprog');
+      if (!simId || !prog) return;
+      var cells = prog.querySelectorAll('i');
+      var label = prog.querySelector('span');
+      var total = cells.length;
+      var sp = state && state.progress && state.progress.sims
+        ? state.progress.sims[simId] : null;
+      var doneSteps = sp ? Math.min(sp.completed ? total : (sp.step || 0), total) : 0;
+      cells.forEach(function (c, i) { c.classList.toggle('on', i < doneSteps); });
+      if (label && total) label.textContent = doneSteps + '/' + total;
+    });
     /* continue banner */
     var banner = document.getElementById('continue-banner');
     if (banner) {
       var last = state && state.progress ? state.progress.lastLesson : null;
       var lessons = state && state.progress ? state.progress.lessons : {};
-      var allLessons = ["lesson-0"].concat(PHASE1_LESSONS, PHASE2_LESSONS, ["error-decoder"]);
+      var allLessons = ["lesson-0", "error-decoder"].concat(PHASE1_LESSONS, PHASE2_LESSONS); /* 18 lessons: 2 free + 7 + 9; linux/git are practices, not counted */
       var done = allLessons.filter(function (k) { return lessons[k] && lessons[k].completed; }).length;
       if (currentUser && last && LESSON_TITLES[last]) {
         banner.hidden = false;
         banner.innerHTML = '';
         var b = document.createElement('b');
-        b.textContent = 'Welcome back — ';
+        var wbName = (currentUser && (currentUser.displayName ||
+          (currentUser.email ? currentUser.email.split('@')[0] : ''))) || '';
+        b.textContent = wbName ? 'Welcome back, ' + wbName + ' — ' : 'Welcome back — ';
         var a = document.createElement('a');
         a.href = '/lessons/' + last + '.html';
         a.textContent = 'Continue: ' + LESSON_TITLES[last];
         var s = document.createElement('span');
-        s.textContent = '  ·  ' + done + ' of ' + allLessons.length + ' lessons done';
+        /* done (lesson completed) and solid (quiz mastery) are
+           different states — show both, labelled, so the home
+           count never contradicts /lessons/ (2026-12-13 r3). */
+        var solid = 0;
+        try {
+          var qd = JSON.parse(window.localStorage.getItem('quiz:v1') || 'null');
+          if (qd && qd.lessons) {
+            allLessons.forEach(function (k) {
+              var ql = qd.lessons[k];
+              if (ql && (ql.solid || ql.mastered)) solid += 1;
+            });
+          }
+        } catch (e) {}
+        s.textContent = '  ·  ' + done + ' of ' + allLessons.length +
+          ' lessons done · ' + solid + ' of ' + allLessons.length + ' quizzes solid';
         banner.appendChild(b);
         banner.appendChild(a);
         banner.appendChild(s);
@@ -235,24 +304,73 @@
         banner.hidden = true;
       }
     }
-    /* sticky bar: buy button becomes "Continue" when owned.
-       While the sign-in state is unknown, show neither. */
+    /* Sticky bar: text AND button follow what the user owns.
+       Anonymous (or not yet loaded): the static prices text and
+       the Buy Phase 1 button. Owns a phase: the bar shows the
+       plan — owned phases get a ✓ and no price, the other phase
+       keeps its price — and the button becomes "Continue learning".
+       While the sign-in state is unknown, show neither button and
+       leave the anonymous prices text alone — never flash "owned"
+       to a visitor. Sign-in without a reload re-runs this via
+       onAuth -> refreshState -> applyPage, so the swap happens
+       there too. */
     var stickyBuy = document.getElementById('sticky-buy');
     var stickyGo = document.getElementById('sticky-continue');
-    if (stickyBuy && stickyGo) {
+    var stickyAnon = document.getElementById('sticky-anon');
+    var stickyOwned = document.getElementById('sticky-owned');
+    var stickySub = document.getElementById('sticky-sub');
+    var stickyBarEl = document.querySelector('.stickybar');
+    if (stickyBuy && stickyGo && stickyAnon && stickyOwned && stickySub) {
+      var own1 = owns('phase1');
+      var own2 = owns('phase2');
+      var ownedAny = own1 || own2;
+      if (isPending() || !ownedAny) {
+        stickyAnon.hidden = false;
+        stickyOwned.hidden = true;
+        stickySub.hidden = false;
+        if (stickyBarEl) stickyBarEl.setAttribute('aria-label', 'Buy the course');
+      } else {
+        stickyAnon.hidden = true;
+        stickyOwned.hidden = false;
+        stickyOwned.textContent = own1 && own2 ? '✓ Phase 1 · ✓ Phase 2'
+          : own1 ? '✓ Phase 1 · Phase 2 — ' + PHASE_PRICES.phase2
+          : '✓ Phase 2 · Phase 1 — ' + PHASE_PRICES.phase1;
+        /* Nothing left to buy only when both phases are owned. */
+        stickySub.hidden = own1 && own2;
+        if (stickyBarEl) stickyBarEl.setAttribute('aria-label', 'Your plan');
+      }
       if (isPending()) {
         stickyBuy.hidden = true;
         stickyGo.hidden = true;
-      } else if (owns('phase1')) {
+      } else if (ownedAny) {
         stickyBuy.hidden = true;
         var last2 = state && state.progress ? state.progress.lastLesson : null;
         stickyGo.hidden = false;
-        stickyGo.href = last2 ? '/lessons/' + last2 + '.html' : '/lessons/p1-start.html';
+        /* No last lesson yet: start at the first phase owned, not
+           always Phase 1 — a Phase 2-only buyer must not land on
+           a Phase 1 lesson they do not own. */
+        stickyGo.href = last2 ? '/lessons/' + last2 + '.html'
+          : own1 ? '/lessons/p1-start.html' : '/lessons/p2-start.html';
         stickyGo.textContent = 'Continue learning →';
       } else {
         stickyBuy.hidden = false;
         stickyGo.hidden = true;
       }
+    }
+    /* Sticky price bar: keep it hidden until the reader has scrolled
+       past the free section — prices should never appear before they
+       have tried anything free. Shown once the end of #free-sims is
+       on screen (on a tall screen it is already visible, so the bar
+       shows at once). */
+    var stickyBar = document.querySelector('.stickybar');
+    var freeSection = document.getElementById('free-sims');
+    if (stickyBar && freeSection) {
+      var showSticky = function () {
+        var past = freeSection.getBoundingClientRect().bottom < window.innerHeight;
+        stickyBar.classList.toggle('show', past);
+      };
+      window.addEventListener('scroll', showSticky, { passive: true });
+      showSticky();
     }
   }
 
@@ -335,7 +453,8 @@
       document.querySelector('.sim-about'),
       document.getElementById('step-card'),
       document.getElementById('free-banner'),
-      document.getElementById('term')
+      document.getElementById('term'),
+      document.getElementById('quiz-root')
     ];
     for (var i = 0; i < simBits.length; i++) {
       var bit = simBits[i];
@@ -386,6 +505,22 @@
   }
 
   /* ---- payment ---- */
+  var rzpPromise = null;
+  function loadRazorpay() {
+    if (typeof Razorpay !== 'undefined') return Promise.resolve();
+    if (!rzpPromise) rzpPromise = new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.onload = ok;
+      s.onerror = function () { rzpPromise = null; fail(new Error('razorpay')); };
+      document.head.appendChild(s);
+    });
+    return rzpPromise;
+  }
+  /* warm the payment script when the buy button is hovered/focused */
+  document.addEventListener('pointerover', function (e) { if (e.target.closest && e.target.closest('.pay-btn')) loadRazorpay().catch(function () {}); }, { passive: true });
+  document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('.pay-btn')) loadRazorpay().catch(function () {}); });
+
   function pay(phase) {
     if (!window.DevOpsAuth) { toast('Sign-in did not load. Check your connection and refresh.'); return; }
     if (!currentUser) {
@@ -394,7 +529,10 @@
       return;
     }
     if (typeof Razorpay === 'undefined') {
-      toast('Payment window did not load. Check your connection and try again.');
+      toast('Opening secure payment…');
+      loadRazorpay().then(function () { pay(phase); }, function () {
+        toast('Payment window did not load. Check your connection and try again.');
+      });
       return;
     }
     var btns = document.querySelectorAll('.pay-btn[data-phase="' + phase + '"]');
@@ -535,7 +673,7 @@
     }).then(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = phase === 'phase1' ? 'devops-kit-phase1-v4.zip' : 'devops-kit-phase2-v4.zip';
+      a.download = phase === 'phase1' ? 'devops-kit-phase1-v5.zip' : 'devops-kit-phase2-v5.zip';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

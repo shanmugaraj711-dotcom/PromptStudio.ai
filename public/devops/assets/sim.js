@@ -1,3 +1,19 @@
+  var KNOWN_CMDS = ['help','clear','history','pwd','whoami','date','echo','ls','cd','cat','chmod','sed','tail','netstat','nano','psql','docker','curl','python3','ip','uname','git','kubectl','kind','terraform','mkdir','rm','cp','mv','touch','df','free','ps','top','bash','head','grep','wc','less','more','sort','uniq','cut','hostname','uptime','which','env','id','man'];
+  window.__didYouMean = function (word) {
+    word = String(word || '').toLowerCase();
+    var best = null, bestD = 3;
+    KNOWN_CMDS.forEach(function (c) {
+      var m = [], i, j;
+      for (i = 0; i <= c.length; i++) m[i] = [i];
+      for (j = 0; j <= word.length; j++) m[0][j] = j;
+      for (i = 1; i <= c.length; i++) for (j = 1; j <= word.length; j++)
+        m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (c[i-1] === word[j-1] ? 0 : 1));
+      var d = m[c.length][word.length];
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return word.length > 1 ? best : null;
+  };
+
 // sim.js — a simulated shell for the DevOps Kit learning site.
 // No DOM dependency in the core: createShell(data) can run in a browser
 // or under Node for tests. The DOM binding at the bottom only runs when
@@ -26,7 +42,7 @@
   function trimEnd(s) { return s.replace(/[ \t]+$/, ''); }
   // a value longer than its column still gets one space after it, so
   // columns never run together (CrashLoopBackOff is longer than STATUS)
-  function padRight(s, w) { s = String(s); while (s.length < w) s += ' '; return s.length > w ? s + ' ' : s; }
+  function padRight(s, w) { s = String(s); while (s.length < w) s += ' '; return /  $/.test(s) ? s : s + '  '; }
   function padLeft(s, w) { s = String(s); while (s.length < w) s = ' ' + s; return s; }
   function padCenter(s, w) {
     s = String(s); var n = w - s.length;
@@ -561,16 +577,29 @@
       if (!opts || !opts.noHistory) history.push(line);
       // for-loop (whole line)
       if (/^\s*for\s+\w+\s+in\s+/.test(line)) return runForLoop(line);
-      var parts = splitOn(tokenize(line), '&&');
-      var all = [], kind = 'out', clear = false, i;
+      /* Chains: a ; b runs both, a && b runs b only if a worked,
+         a || b runs b only if a failed — like bash. */
+      var toks = tokenize(line), parts = [], ops = [], cur = [], i;
+      for (i = 0; i < toks.length; i++) {
+        if (toks[i] === '&&' || toks[i] === ';') { parts.push(cur); ops.push(toks[i]); cur = []; }
+        else if (toks[i] === '|' && toks[i + 1] === '|') { parts.push(cur); ops.push('||'); cur = []; i++; }
+        else cur.push(toks[i]);
+      }
+      parts.push(cur);
+      var all = [], kind = 'out', clear = false, lastOk = true;
       for (i = 0; i < parts.length; i++) {
+        var op = i ? ops[i - 1] : ';';
+        if ((op === '&&' && !lastOk) || (op === '||' && lastOk)) continue;
         if (parts[i].length === 0) continue;
         var r = runSingle(parts[i]);
         if (r.clear) clear = true;
+        lastOk = r.kind !== 'err';
         if (r.kind === 'err') kind = 'err';
         all = all.concat(r.lines);
         if (r.stop) break;
       }
+      /* The last command decides success, as in bash ("a || b" that recovered is fine). */
+      if (lastOk && ops.indexOf('||') >= 0) kind = 'out';
       return { lines: all, kind: kind, clear: clear };
     }
 
@@ -594,27 +623,222 @@
       return okOut(all);
     }
 
+
+    /* ---- text filters: used after a pipe (cmd | grep x) and on files
+       (grep x file, head -n 3 file). Each returns { lines, kind }. ---- */
+    function parseN(args, def) {
+      var n = def, rest = [];
+      for (var i = 0; i < args.length; i++) {
+        var a = args[i];
+        if (a === '-n' && args[i + 1] !== undefined) { n = parseInt(args[++i], 10); }
+        else if (/^-n\d+$/.test(a)) n = parseInt(a.slice(2), 10);
+        else if (/^-\d+$/.test(a)) n = parseInt(a.slice(1), 10);
+        else rest.push(a);
+      }
+      return { n: isNaN(n) ? def : n, rest: rest };
+    }
+    function grepLines(args, lines, label) {
+      var opts = {}, pat = null, files = [], after = 0, before = 0;
+      for (var i = 0; i < args.length; i++) {
+        var a = args[i];
+        if (a === '-e' && args[i + 1] !== undefined) { pat = args[++i]; continue; }
+        var ctxm = /^-([ABC])(\d*)$/.exec(a);
+        if (ctxm && pat === null) {
+          var cn = ctxm[2] ? parseInt(ctxm[2], 10) : parseInt(args[++i], 10) || 0;
+          if (ctxm[1] !== 'B') after = cn;
+          if (ctxm[1] !== 'A') before = cn;
+          continue;
+        }
+        if (a[0] === '-' && a.length > 1 && pat === null) { a.slice(1).split('').forEach(function (c) { opts[c] = true; }); continue; }
+        if (pat === null) pat = a; else files.push(a);
+      }
+      if (pat === null) return { lines: ['Usage: grep [OPTION]... PATTERNS [FILE]...', "Try 'grep --help' for more information."], kind: 'err', files: files };
+      var re;
+      try {
+        var src = opts.F ? pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : (opts.E ? pat : pat.replace(/\\\|/g, '|').replace(/\\([(){}+?])/g, '$1'));
+        if (opts.w) src = '\\b(?:' + src + ')\\b';
+        if (opts.x) src = '^(?:' + src + ')$';
+        re = new RegExp(src, opts.i ? 'i' : '');
+      } catch (e) { re = { test: function (l) { return l.indexOf(pat) !== -1; } }; }
+      var out = [], count = 0, keep = {}, hitAt = {};
+      lines.forEach(function (l, idx) {
+        var hit = re.test(l);
+        if (opts.v) hit = !hit;
+        if (!hit) return;
+        count++;
+        hitAt[idx] = true;
+        for (var k = Math.max(0, idx - before); k <= Math.min(lines.length - 1, idx + after); k++) keep[k] = true;
+      });
+      var lastKept = -2;
+      lines.forEach(function (l, idx) {
+        if (!keep[idx]) return;
+        if ((after || before) && lastKept >= 0 && idx > lastKept + 1) out.push('--');
+        lastKept = idx;
+        var sep = hitAt[idx] ? ':' : '-';
+        out.push((label ? label + sep : '') + (opts.n ? (idx + 1) + sep : '') + l);
+      });
+      if (opts.c) out = [(label ? label + ':' : '') + count];
+      if (opts.q) out = [];
+      return { lines: out, kind: count || opts.c ? 'out' : 'nomatch', files: files };
+    }
+    function wcLines(args, lines, label) {
+      var words = 0, bytes = 0;
+      lines.forEach(function (l) { words += l.split(/\s+/).filter(Boolean).length; bytes += l.length + 1; });
+      var f = args.join('');
+      var suffix = label ? ' ' + label : '';
+      if (/l/.test(f) && !/[wc]/.test(f)) return [String(lines.length) + suffix];
+      if (/w/.test(f) && !/[lc]/.test(f)) return [String(words) + suffix];
+      if (/c/.test(f) && !/[lw]/.test(f)) return [String(bytes) + suffix];
+      return [' ' + lines.length + '  ' + words + ' ' + bytes + suffix];
+    }
+    function filterLines(g, lines) {
+      var cmd = g[0], args = g.slice(1), i;
+      if (cmd === 'sudo') { cmd = g[1]; args = g.slice(2); }
+      switch (cmd) {
+        case 'grep': case 'egrep': {
+          if (cmd === 'egrep') args = ['-E'].concat(args);
+          var gr = grepLines(args, lines);
+          return gr.kind === 'err' ? gr : okOut(gr.lines);
+        }
+        case 'wc': return okOut(wcLines(args.filter(function (a) { return a[0] === '-'; }).map(function (a) { return a.slice(1); }), lines));
+        case 'head': return okOut(lines.slice(0, Math.max(0, parseN(args, 10).n)));
+        case 'tail': { var tn = parseN(args, 10); var plus = args.filter(function (a) { return /^\+\d+$/.test(a); })[0] || (args[args.indexOf('-n') + 1] || '').match(/^\+\d+$/); if (plus) return okOut(lines.slice(parseInt(String(plus).slice(1), 10) - 1)); return okOut(tn.n ? lines.slice(-tn.n) : []); }
+        case 'sort': {
+          var fl = args.filter(function (a) { return a[0] === '-'; }).join('');
+          var kIdx = args.indexOf('-k'), key = kIdx >= 0 ? parseInt(args[kIdx + 1], 10) - 1 : -1;
+          var keyOf = function (l) { return key >= 0 ? (l.trim().split(/\s+/)[key] || '') : l; };
+          var out = lines.slice().sort(function (a, b) {
+            var x = keyOf(a), y = keyOf(b);
+            if (/n|h/.test(fl)) return (parseFloat(x) || 0) - (parseFloat(y) || 0);
+            return x < y ? -1 : x > y ? 1 : 0;
+          });
+          if (/r/.test(fl)) out.reverse();
+          if (/u/.test(fl)) out = out.filter(function (l, j) { return j === 0 || l !== out[j - 1]; });
+          return okOut(out);
+        }
+        case 'uniq': {
+          var res = [], prev = null, c = 0, cnt = args.indexOf('-c') >= 0;
+          lines.concat([null]).forEach(function (l) {
+            if (l === prev) { c++; return; }
+            if (prev !== null) res.push(cnt ? padLeft(String(c), 7) + ' ' + prev : prev);
+            prev = l; c = 1;
+          });
+          return okOut(res);
+        }
+        case 'cut': {
+          var d = '\t', fields = null;
+          for (i = 0; i < args.length; i++) {
+            if (args[i] === '-d') d = args[++i]; else if (/^-d./.test(args[i])) d = args[i].slice(2);
+            else if (args[i] === '-f') fields = args[++i]; else if (/^-f/.test(args[i])) fields = args[i].slice(2);
+          }
+          if (!fields) return errOut(['cut: you must specify a list of bytes, characters, or fields']);
+          var want = [];
+          fields.split(',').forEach(function (r) { var m = r.split('-'); var a = parseInt(m[0], 10) || 1, b = m.length > 1 ? (parseInt(m[1], 10) || 99) : a; for (var k = a; k <= b; k++) want.push(k - 1); });
+          return okOut(lines.map(function (l) { var parts = l.split(d); return parts.length === 1 ? l : want.filter(function (k) { return k < parts.length; }).map(function (k) { return parts[k]; }).join(d); }));
+        }
+        case 'awk': {
+          var prog = args.filter(function (a) { return a[0] !== '-'; })[0] || '';
+          var fsIdx = args.indexOf('-F'); var sep = fsIdx >= 0 ? args[fsIdx + 1] : (args.filter(function (a) { return /^-F./.test(a); })[0] || '').slice(2) || null;
+          var m = /^\s*(?:\/(.*)\/\s*)?\{\s*print\s+(.*?)\s*;?\s*\}\s*$/.exec(prog);
+          if (!m) return errOut(['awk: this practice terminal understands awk \'{print $1}\' and awk \'/pattern/ {print $2, $3}\'']);
+          var cols = m[2].split(/\s*,\s*/);
+          return okOut(lines.filter(function (l) { return !m[1] || new RegExp(m[1]).test(l); }).map(function (l) {
+            var f = sep ? l.split(sep) : l.trim().split(/\s+/);
+            return cols.map(function (c) { if (c === '$0') return l; if (c === 'NF') return String(f.length); var mm = /^\$(\d+|NF)$/.exec(c); if (mm) return mm[1] === 'NF' ? f[f.length - 1] : (f[parseInt(mm[1], 10) - 1] || ''); return c.replace(/^"|"$/g, ''); }).join(' ');
+          }));
+        }
+        case 'tr': {
+          var del = args[0] === '-d';
+          var expand = function (x) { x = String(x || '').replace('[:lower:]', 'a-z').replace('[:upper:]', 'A-Z').replace('[:digit:]', '0-9'); var o = ''; for (var k = 0; k < x.length; k++) { if (x[k + 1] === '-' && x[k + 2]) { for (var c = x.charCodeAt(k); c <= x.charCodeAt(k + 2); c++) o += String.fromCharCode(c); k += 2; } else o += x[k]; } return o; };
+          var s1 = expand(del ? args[1] : args[0]), s2 = expand(args[1]);
+          return okOut(lines.map(function (l) { return l.split('').map(function (ch) { var k = s1.indexOf(ch); if (k < 0) return ch; return del ? '' : (s2[Math.min(k, s2.length - 1)] || ''); }).join(''); }));
+        }
+        case 'cat': case 'less': case 'more': case 'column': return okOut(lines);
+        case 'tee': {
+          var tf = args.filter(function (a) { return a[0] !== '-'; })[0];
+          if (tf) { var tp = resolvePath(tf); var prevT = args.indexOf('-a') >= 0 && w.fileContents[tp] !== undefined ? w.fileContents[tp] : ''; w.fileContents[tp] = prevT + (lines.length ? lines.join('\n') + '\n' : ''); w.filesWritten[tp] = true; addToDir(tp); }
+          return okOut(lines);
+        }
+        case 'nl': return okOut(lines.map(function (l, k) { return padLeft(String(k + 1), 6) + '\t' + l; }));
+        default:
+          return errOut(['bash: ' + (cmd || '') + ': command not found' + (cmd ? '' : ''), 'This practice terminal can pipe into: grep, head, tail, wc, sort, uniq, cut, awk, tr, tee, less.']);
+      }
+    }
+    function readFileLines(name, cmdName) {
+      var path = resolvePath(name);
+      if (path === '/home/learner/mirrormaker.log') return { lines: mm2LogLines() };
+      if (w.fs[path]) return { err: cmdName + ': ' + name + ': Is a directory' };
+      var content = w.fileContents[path];
+      if (content === undefined) return { err: cmdName + ': ' + name + ': No such file or directory' };
+      return { lines: textLines(content) };
+    }
+    function fileFilterCmd(cmd, args) {
+      /* head/grep/wc/sort/uniq/cut/less on files: split off the file names */
+      var files = [], rest = [];
+      if (cmd === 'grep' || cmd === 'egrep') {
+        var probe = grepLines(args, []);
+        if (probe.kind === 'err') return errOut(probe.lines);
+        files = probe.files;
+        if (!files.length) return errOut(['grep: (standard input): this practice terminal has no keyboard input here — give a file name, or pipe into grep: cat file | grep word']);
+        var out = [], any = false, errs = [];
+        files.forEach(function (f) {
+          var r = readFileLines(f, 'grep');
+          if (r.err) { errs.push(r.err); return; }
+          var gr = grepLines(args.filter(function (a) { return files.indexOf(a) < 0; }), r.lines, files.length > 1 ? f : '');
+          if (gr.kind !== 'nomatch') any = true;
+          out = out.concat(gr.lines);
+        });
+        if (errs.length) return { lines: out.concat(errs), kind: 'err' };
+        return { lines: out, kind: any ? 'out' : 'err', quiet: !any };
+      }
+      var valueFlags = { head: ['-n'], tail: ['-n'], sort: ['-k', '-t'], cut: ['-d', '-f'] }[cmd] || [];
+      for (var i = 0; i < args.length; i++) {
+        if (valueFlags.indexOf(args[i]) >= 0) { rest.push(args[i], args[i + 1]); i++; }
+        else if (args[i][0] === '-' || /^\+\d+$/.test(args[i])) rest.push(args[i]);
+        else files.push(args[i]);
+      }
+      if (!files.length) return errOut([cmd + ': missing file operand — give a file name, or pipe into it: cat file | ' + cmd]);
+      var all = [];
+      for (var j = 0; j < files.length; j++) {
+        var r2 = readFileLines(files[j], cmd);
+        if (r2.err) return errOut([r2.err]);
+        if (cmd === 'wc') { all = all.concat(wcLines(rest.map(function (a) { return a.slice(1); }), r2.lines, files[j])); continue; }
+        if (files.length > 1 && (cmd === 'head' || cmd === 'tail')) all.push((j ? '' : '') + '==> ' + files[j] + ' <==');
+        all = all.concat(filterLines([cmd].concat(rest), r2.lines).lines);
+      }
+      return okOut(all);
+    }
+
     function runSingle(toks) {
+      // output redirection: cmd > file  /  cmd >> file  (heredoc keeps its own path)
+      var rd = -1;
+      if (toks.indexOf('<<') < 0) {
+        for (var q = 0; q < toks.length; q++) { if (toks[q] === '>' || toks[q] === '>>') { rd = q; break; } }
+      }
+      if (rd > 0 && toks[rd + 1]) {
+        var append = toks[rd] === '>>';
+        var target = resolvePath(toks[rd + 1]);
+        if (!w.fs[parentDir(target)]) return errOut(['bash: ' + toks[rd + 1] + ': No such file or directory']);
+        var rr = runSingle(toks.slice(0, rd).concat(toks.slice(rd + 2)));
+        if (rr.kind === 'err') return rr;
+        var text = rr.lines.length ? rr.lines.join('\n') + '\n' : '';
+        var prev = append && w.fileContents[target] !== undefined ? w.fileContents[target] : '';
+        w.fileContents[target] = prev + text;
+        w.filesWritten[target] = true;
+        addToDir(target);
+        flag(w, 'redirect');
+        return okOut([]);
+      }
       // pipes: cmd | grep pattern / cmd | wc -l
       var pipe = splitOn(toks, '|');
       if (pipe.length > 1) {
         var first = runSingleNoPipe(pipe[0]);
         var lines = first.lines;
+        if (first.kind === 'err') return first;
         for (var i = 1; i < pipe.length; i++) {
-          var g = pipe[i];
-          if (g[0] === 'grep' && g[1]) {
-            var pat = g[1];
-            lines = lines.filter(function (l) { return l.indexOf(pat) !== -1; });
-          } else if (g[0] === 'wc') {
-            var words = 0, bytes = 0;
-            lines.forEach(function (l) { words += l.split(/\s+/).filter(Boolean).length; bytes += l.length + 1; });
-            if (g[1] === '-l') lines = [String(lines.length)];
-            else if (g[1] === '-w') lines = [String(words)];
-            else if (g[1] === '-c') lines = [String(bytes)];
-            else lines = [String(lines.length) + '  ' + String(words) + '  ' + String(bytes)];
-          } else {
-            return errOut(['bash: ' + (g[0] || '') + ': command not found']);
-          }
+          var fr = filterLines(pipe[i], lines);
+          if (fr.kind === 'err') return fr;
+          lines = fr.lines;
         }
         return { lines: lines, kind: first.kind, clear: false };
       }
@@ -648,6 +872,25 @@
         case 'chmod': return chmodCmd(toks.slice(1));
         case 'sed': return sedCmd(toks.slice(1));
         case 'tail': return tailCmd(toks.slice(1));
+        case 'head': case 'wc': case 'sort': case 'uniq': case 'cut': return fileFilterCmd(cmd, toks.slice(1));
+        case 'grep': case 'egrep': { var gres = fileFilterCmd(cmd, toks.slice(1)); return gres.quiet ? { lines: [], kind: 'err' } : gres; }
+        case 'less': case 'more': return catCmd(toks.slice(1).filter(function (a) { return a[0] !== '-'; }));
+        case 'll': return lsCmd(['-la'].concat(toks.slice(1)));
+        case 'hostname': return okOut(['devops']);
+        case 'id': return okOut(['uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo),998(docker)']);
+        case 'uptime': return okOut([' ' + new Date(now(w)).toTimeString().slice(0, 8) + ' up 2:14,  1 user,  load average: 0.31, 0.24, 0.18']);
+        case 'env': case 'printenv': return okOut(['HOME=/home/learner', 'USER=learner', 'SHELL=/bin/bash', 'PWD=' + cwd, 'PATH=/usr/local/bin:/usr/bin:/bin', 'LANG=en_US.UTF-8']);
+        case 'which': case 'type': return toks[1] ? (KNOWN_CMDS.indexOf(toks[1]) >= 0 || /^(docker|kubectl|python3?|git|curl|terraform|kind)$/.test(toks[1]) ? okOut(['/usr/bin/' + toks[1]]) : errOut([cmd === 'type' ? 'bash: type: ' + toks[1] + ': not found' : ''])) : okOut([]);
+        case 'redis-cli': {
+          /* redis-cli on the laptop itself: container names only resolve inside
+             Docker's network, so -h redis-a fails like it would for real. */
+          var rh = toks.indexOf('-h') >= 0 ? toks[toks.indexOf('-h') + 1] : '127.0.0.1';
+          var rp = toks.indexOf('-p') >= 0 ? toks[toks.indexOf('-p') + 1] : '6379';
+          var any = Object.keys(w.containers).filter(function (n) { return /redis/.test(n); })[0] || 'redis-a';
+          if (w.containers[rh]) return errOut(['Could not connect to Redis at ' + rh + ':' + rp + ': Name or service not known', 'Container names only work inside Docker\'s network. Run redis-cli inside the container instead: docker exec ' + rh + ' redis-cli ' + toks.slice(1).filter(function (t, k, a) { return t !== '-h' && t !== '-p' && a[k - 1] !== '-h' && a[k - 1] !== '-p'; }).join(' ')]);
+          return errOut(['bash: redis-cli: command not found', 'redis-cli is not installed on this laptop — it lives inside the Redis containers. Try: docker exec ' + any + ' redis-cli PING']);
+        }
+        case 'man': return okOut([toks[1] ? 'This practice terminal has no manual pages. Try: ' + toks[1] + ' --help, or type help to see what it understands.' : 'What manual page do you want?']);
         case 'netstat': return netstatCmd(toks.slice(1));
         case 'nano': return nanoCmd(toks.slice(1));
         case 'pg_ctl': return pgCtlCmd(toks.slice(1));
@@ -674,8 +917,10 @@
         case 'top': return topCmd(toks.slice(1));
         case 'bash': return scriptCmd(toks.slice(1), 'bash');
         case 'sh': return scriptCmd(toks.slice(1), 'sh');
-        default:
-          return errOut(['bash: ' + cmd + ': command not found', 'Type help to see what this practice terminal understands.']);
+        default: {
+          var guess = window.__didYouMean(cmd);
+          return errOut(['bash: ' + cmd + ': command not found'].concat(guess ? ['Did you mean: ' + guess + ' ?'] : [], ['Type help to see what this practice terminal understands.']));
+          }
       }
     }
 
@@ -761,6 +1006,7 @@
     function resolvePath(p) {
       if (!p) return cwd;
       if (p === '~') return '/home/learner';
+      if (p.indexOf('~/') === 0) return '/home/learner' + p.slice(1);
       if (p[0] === '/') return p;
       var base = cwd;
       if (p === '.') return base;
@@ -769,27 +1015,54 @@
     }
 
     function lsCmd(args) {
-      var long = args.indexOf('-l') >= 0;
-      var target = null;
-      args.forEach(function (a) { if (a[0] !== '-') target = a; });
+      /* Flags may be combined like a real ls: -l, -a, -la, -lah, -1, -t. */
+      var fl = {}, targets = [];
+      args.forEach(function (a) { if (a[0] === '-' && a.length > 1) a.slice(1).split('').forEach(function (c) { fl[c] = true; }); else targets.push(a); });
+      var long = !!fl.l, all = !!(fl.a || fl.A);
       // PostgreSQL Advanced challenge: the stale lock file is the clue
-      if (long && target && resolvePath(target) === '/var/lib/postgresql/data/postmaster.pid') {
+      if (long && targets[0] && resolvePath(targets[0]) === '/var/lib/postgresql/data/postmaster.pid') {
         if (w.pg.lockStale) return okOut(['-rw------- 1 postgres postgres 123 Nov 22 10:00 postmaster.pid']);
-        return errOut(["ls: cannot access '" + target + "': No such file or directory"]);
+        return errOut(["ls: cannot access '" + targets[0] + "': No such file or directory"]);
       }
-      var path = resolvePath(long ? (target || '.') : (args[0] || '.'));
-      var names = w.fs[path];
-      if (!names) return errOut(['ls: cannot access \'' + (args[0] || '.') + '\': No such file or directory']);
-      var shown = names.slice();
-      // dynamic: files written into a dir appear here
-      for (var p in w.fileContents) {
-        var dir = p.split('/').slice(0, -1).join('/') || '/';
-        if (dir === path) {
-          var base = p.split('/').pop();
-          if (shown.indexOf(base) === -1) shown.push(base);
+      if (!targets.length) targets = ['.'];
+      var out = [], failed = false;
+      targets.forEach(function (t, ti) {
+        var path = resolvePath(t);
+        var isFile = !w.fs[path] && w.fileContents[path] !== undefined;
+        if (isFile) { out.push(long ? longRow(t, path, false) : t); return; }
+        var names = w.fs[path];
+        if (!names) { out.push("ls: cannot access '" + t + "': No such file or directory"); failed = true; return; }
+        var shown = names.slice();
+        // dynamic: files written into a dir appear here
+        for (var p in w.fileContents) {
+          var dir = p.split('/').slice(0, -1).join('/') || '/';
+          if (dir === path) {
+            var base = p.split('/').pop();
+            if (shown.indexOf(base) === -1) shown.push(base);
+          }
         }
+        if (!all) shown = shown.filter(function (n) { return n[0] !== '.'; });
+        shown.sort();
+        if (fl.a) shown = ['.', '..'].concat(shown);
+        if (targets.length > 1) { if (ti) out.push(''); out.push(t + ':'); }
+        if (long) {
+          out.push('total ' + (shown.length * 4));
+          shown.forEach(function (n) {
+            var full = n === '.' ? path : n === '..' ? (path.split('/').slice(0, -1).join('/') || '/') : (path === '/' ? '' : path) + '/' + n;
+            out.push(longRow(n, full, !!w.fs[full] || n === '.' || n === '..'));
+          });
+        } else if (fl['1']) out = out.concat(shown);
+        else if (shown.length) out.push(shown.join('  '));
+      });
+      return failed && out.length === 1 ? errOut(out) : { lines: out, kind: failed ? 'err' : 'out' };
+      function longRow(name, full, isDir) {
+        var content = w.fileContents[full];
+        var size = isDir ? 4096 : (content !== undefined ? content.length : 220);
+        var exec = /\.sh$/.test(name) || (w.modes && w.modes[full] && /x/.test(w.modes[full]));
+        var perm = isDir ? 'drwxr-xr-x' : (exec ? '-rwxr-xr-x' : '-rw-r--r--');
+        var sz = fl.h && size >= 1024 ? (size / 1024).toFixed(1).replace(/\.0$/, '') + 'K' : String(size);
+        return perm + ' ' + (isDir ? '2' : '1') + ' learner learner ' + padLeft(sz, 5) + ' Nov 22 10:00 ' + name;
       }
-      return okOut([shown.join('  ')]);
     }
 
     function cdCmd(args) {
@@ -809,13 +1082,19 @@
         mode = { type: 'heredoc', file: resolvePath(file), delim: delim, lines: [] };
         return okOut([]);
       }
-      var path = resolvePath(args[0]);
-      // the mirror's log is written by the mirror itself: its last lines
-      // depend on whether the config points at a wrong port
-      if (path === '/home/learner/mirrormaker.log') return okOut(mm2LogLines());
-      var content = w.fileContents[path];
-      if (content === undefined) return errOut(['cat: ' + (args[0] || '') + ': No such file or directory']);
-      return okOut(textLines(content));
+      var number = args.indexOf('-n') >= 0;
+      var files = args.filter(function (a) { return a[0] !== '-' || a === '-'; });
+      if (!files.length) return errOut(['cat: give a file name, for example: cat notes.txt']);
+      var out = [], errs = [];
+      files.forEach(function (f) {
+        // the mirror's log is written by the mirror itself: its last lines
+        // depend on whether the config points at a wrong port (readFileLines)
+        var r = readFileLines(f, 'cat');
+        if (r.err) errs.push(r.err); else out = out.concat(r.lines);
+      });
+      if (number) out = out.map(function (l, k) { return padLeft(String(k + 1), 6) + '\t' + l; });
+      if (errs.length) return out.length ? { lines: out.concat(errs), kind: 'err' } : errOut(errs);
+      return okOut(out);
     }
 
     function chmodCmd(args) {
@@ -1025,7 +1304,7 @@
     // ---------- docker ----------
     function dockerCmd(args) {
       if (args[0] === 'compose') return composeCmd(args.slice(1));
-      if (args[0] === '--version' || args[0] === 'version') return okOut(['Docker version 26.1.3, build 26.1.3-0ubuntu1']);
+      if (args[0] === '--version' || args[0] === 'version') return okOut(['Docker version 27.5.1, build 9f9e405']);
       if (args[0] === '--help' || args[0] === '-h' || args[0] === 'help') return okOut(dockerHelpText());
       if (args[0] === 'run') return dockerRunCmd(args.slice(1));
       if (args[0] === 'stop') return dockerStopCmd(args.slice(1));
@@ -1047,20 +1326,69 @@
       if (args[0] === 'exec') return execCmd(args.slice(1));
       if (args[0] === 'logs') return logsCmd([args[1]]);
       if (args[0] === 'inspect') {
-        var iname = args.slice(1).filter(function (a) { return a[0] !== '-'; })[0];
-        if (!iname) return errOut(['"docker inspect" requires a container name']);
-        var ic = w.containers[iname];
-        if (!ic) return errOut(['Error: No such object: ' + iname]);
-        var state = ic.status === 'up' ? 'running' : 'exited';
-        var lines = ['"Name": "/' + iname + '"', '"State": { "Status": "' + state + '" }'];
-        if (iname === 'worker' && w.worker.dbHost) {
-          lines.push('"Config": { "Image": "worker:latest", "Env": ["PG_HOST=' + w.worker.dbHost + '"] }');
-        } else {
-          lines.push('"Config": { "Image": "' + (ic.image || 'unknown') + '" }');
+        var iname = null;
+        for (var ia = 1; ia < args.length; ia++) {
+          if (args[ia] === '--format' || args[ia] === '-f') { ia++; continue; }
+          if (args[ia][0] !== '-') { iname = args[ia]; break; }
         }
-        return okOut(lines);
+        if (!iname) return errOut(['"docker inspect" requires at least 1 argument.', 'Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]']);
+        var obj = inspectObject(iname);
+        if (!obj) return errOut(['Error: No such object: ' + iname]);
+        return formatInspect(obj, args.slice(1));
       }
       return errOut(['docker: \'' + (args[0] || '') + '\' is not a docker command', 'See \'docker --help\'.']);
+    }
+
+
+    /* docker inspect: a real-looking JSON document, and --format templates
+       like {{.State.Status}} or {{json .Config.Env}}. sim2 adds port data. */
+    function hex64(seed) {
+      var h = 2166136261, out = '', i;
+      for (i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
+      for (i = 0; i < 64; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; out += '0123456789abcdef'[(h >>> 16) & 15]; }
+      return out;
+    }
+    function inspectObject(iname) {
+      var ic = w.containers[iname];
+      if (!ic) return null;
+      var running = ic.status === 'up';
+      var env = ['PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'];
+      if (iname === 'worker' && w.worker && w.worker.dbHost) env.push('PG_HOST=' + w.worker.dbHost);
+      var ports = {}, bindings = {};
+      for (var hp in w.ports) if (w.ports[hp] === iname) { ports[hp + '/tcp'] = running ? [{ HostIp: '0.0.0.0', HostPort: String(hp) }] : null; bindings[hp + '/tcp'] = [{ HostIp: '', HostPort: String(hp) }]; }
+      return {
+        Id: hex64(iname),
+        Created: '2026-11-22T10:00:00.000000000Z',
+        Path: '/docker-entrypoint.sh',
+        State: { Status: running ? 'running' : (ic.status === 'down' ? 'created' : 'exited'), Running: running, Paused: false, Restarting: false, ExitCode: 0 },
+        Image: 'sha256:' + hex64(iname + ':image'),
+        Name: '/' + iname,
+        RestartCount: 0,
+        HostConfig: { PortBindings: bindings, RestartPolicy: { Name: 'no', MaximumRetryCount: 0 } },
+        Config: { Hostname: hex64(iname).slice(0, 12), Env: env, Image: iname === 'worker' && w.worker && w.worker.dbHost ? 'worker:latest' : (ic.image || 'unknown') },
+        NetworkSettings: { Ports: ports, IPAddress: running ? '172.17.0.' + (2 + Object.keys(w.containers).indexOf(iname)) : '' }
+      };
+    }
+    function formatInspect(obj, args) {
+      var fmt = null;
+      for (var i = 0; i < args.length; i++) {
+        if ((args[i] === '--format' || args[i] === '-f') && args[i + 1] !== undefined) fmt = args[i + 1];
+        else if (args[i].indexOf('--format=') === 0) fmt = args[i].slice(9);
+      }
+      if (fmt === null) return okOut(JSON.stringify([obj], null, 4).split('\n'));
+      var bad = null;
+      var outStr = fmt.replace(/\{\{\s*(json\s+)?\.([\w.]*)\s*\}\}/g, function (_, json, path) {
+        var v = obj;
+        path.split('.').filter(Boolean).forEach(function (k) { if (v !== undefined && v !== null) v = v[k]; });
+        if (v === undefined) { bad = path; return ''; }
+        if (json) return JSON.stringify(v);
+        if (v === null) return '<nil>';
+        if (Array.isArray(v)) return '[' + v.join(' ') + ']';
+        if (typeof v === 'object') return 'map[' + Object.keys(v).map(function (k) { return k + ':' + (typeof v[k] === 'object' ? JSON.stringify(v[k]) : v[k]); }).join(' ') + ']';
+        return String(v);
+      });
+      if (bad) return errOut(['template parsing error: can\'t evaluate field ' + bad.split('.').pop() + ' — try a path like {{.State.Status}} or {{json .NetworkSettings.Ports}}']);
+      return okOut(outStr.split('\n'));
     }
 
     function composeCmd(args) {
@@ -1492,7 +1820,7 @@
         var m = /s3:\/\/([^\/]+)\/?/.exec(target);
         var bk = m ? m[1] : null;
         flag(w, 'ls:' + store + ':' + bk);
-        if (!bk || !st.buckets[bk]) return errOut(['An error occurred (NoSuchBucket) when calling the ListObjects operation: The specified bucket does not exist']);
+        if (!bk || !st.buckets[bk]) return errOut(['An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: The specified bucket does not exist']);
         var files = Object.keys(st.buckets[bk]);
         if (!files.length) return okOut(['(empty)']);
         var dateStr = new Date(now(w)).toISOString().slice(0, 10) + ' 00:00:00';
@@ -1608,7 +1936,7 @@
       w.containers[name] = { project: '', status: 'up', role: null, image: image.indexOf(':') >= 0 ? image : image + ':latest', ports: hostPorts };
       hostPorts.forEach(function (hp) { w.ports[hp] = name; });
       flag(w, 'docker_run:' + name);
-      var id = ('a1b2c3d4e5f6'.repeat(6)).slice(0, 64 - String(w.dockerRunSeq).length) + w.dockerRunSeq;
+      var id = hex64('run#' + w.dockerRunSeq + ':' + name);
       return okOut([id]);
     }
 
@@ -1901,6 +2229,41 @@
     }
 
     // ---------- git ----------
+    // ---- git working-tree helpers (real per-branch history + file snapshots) ----
+    function gitHeads() {
+      if (!w.git.heads) { w.git.heads = {}; w.git.heads[w.git.branch] = w.git.commits; }
+      return w.git.heads;
+    }
+    function gitHeadFiles() {
+      var h = w.git.commits[0];
+      if (h && h.files) return h.files;
+      return w.git.commits.length === 0 ? {} : null; // null = unknown baseline (preset world)
+    }
+    function gitCwdFiles() {
+      var out = [];
+      (w.fs[cwd] || []).forEach(function (n) {
+        var p = cwd.replace(/\/$/, '') + '/' + n;
+        if (w.fileContents[p] !== undefined && w.fs[p] === undefined) out.push(n);
+      });
+      return out;
+    }
+    function gitApplyTree(oldF, newF) {
+      if (!newF) return;
+      var p;
+      for (p in (oldF || {})) { if (!(p in newF)) { delete w.fileContents[p]; delete w.filesWritten[p]; removeFromDir(p); } }
+      for (p in newF) { w.fileContents[p] = newF[p]; addToDir(p); }
+    }
+    function gitSwitch(br, isNew) {
+      var heads = gitHeads();
+      var oldFiles = gitHeadFiles();
+      heads[w.git.branch] = w.git.commits;
+      if (isNew && w.git.branches.indexOf(br) === -1) w.git.branches.push(br);
+      if (!heads[br]) heads[br] = w.git.commits.slice();
+      w.git.commits = heads[br];
+      w.git.branch = br;
+      gitApplyTree(oldFiles, gitHeadFiles());
+    }
+
     function gitCmd(args) {
       var sub = args[0];
       if (!sub || sub === '--help' || sub === '-h') {
@@ -1961,13 +2324,34 @@
           lines.push('        both modified:   ' + w.git.conflictFile);
           return okOut(lines);
         }
+        var hf = gitHeadFiles();
+        var absOf = function (n) { return resolvePath(n); };
         if (w.git.staged.length) {
           lines.push('Changes to be committed:');
           lines.push('  (use "git restore --staged <file>..." to unstage)');
-          w.git.staged.forEach(function (f) { lines.push('        new file:   ' + f); });
-          return okOut(lines);
+          w.git.staged.forEach(function (f) { lines.push('        ' + (hf && (absOf(f) in hf) ? 'modified:   ' : 'new file:   ') + f); });
         }
-        lines.push('nothing to commit, working tree clean');
+        var modified = [], untracked = [];
+        if (hf) {
+          gitCwdFiles().forEach(function (n) {
+            var ap = absOf(n), staged = w.git.staged.indexOf(n) >= 0;
+            if (ap in hf) { if (w.fileContents[ap] !== hf[ap] && !staged) modified.push(n); }
+            else if (!staged) untracked.push(n);
+          });
+        }
+        if (modified.length) {
+          lines.push('Changes not staged for commit:');
+          lines.push('  (use "git add <file>..." to update what will be committed)');
+          modified.forEach(function (n) { lines.push('        modified:   ' + n); });
+        }
+        if (untracked.length) {
+          lines.push('Untracked files:');
+          lines.push('  (use "git add <file>..." to include in what will be committed)');
+          untracked.forEach(function (n) { lines.push('        ' + n); });
+        }
+        if (!w.git.staged.length && !modified.length) {
+          lines.push(untracked.length ? 'nothing added to commit but untracked files present (use "git add" to track)' : 'nothing to commit, working tree clean');
+        }
         return okOut(lines);
       }
       if (sub === 'add') {
@@ -2013,9 +2397,14 @@
           return errOut(['error: Committing is not possible because you have unmerged files.', "hint: Fix them up in the work tree, and then use 'git add/rm <file>' as appropriate to mark resolution and make a commit."]);
         }
         if (!w.git.staged.length && !w.git.conflict) return okOut(['On branch ' + w.git.branch, 'nothing to commit, working tree clean']);
-        var hash = gitHash(w.git.commits.length);
+        var hidx = (w.git.seq === undefined ? w.git.commits.length : w.git.seq); w.git.seq = hidx + 1;
+        var hash = gitHash(hidx);
         var count = w.git.staged.length || 1;
-        w.git.commits.unshift({ hash: hash, msg: msg });
+        var prevHead = w.git.commits[0], snap = {}, sp;
+        if (prevHead && prevHead.files) { for (sp in prevHead.files) snap[sp] = prevHead.files[sp]; }
+        else if (prevHead) { for (sp in w.fileContents) snap[sp] = w.fileContents[sp]; }
+        w.git.staged.forEach(function (n) { var ap = resolvePath(n); if (w.fileContents[ap] !== undefined) snap[ap] = w.fileContents[ap]; });
+        w.git.commits.unshift({ hash: hash, msg: msg, files: snap });
         w.git.staged = [];
         w.git.conflict = false;
         w.git.conflictFile = null;
@@ -2037,22 +2426,21 @@
           return okOut(['Deleted branch ' + del + '.']);
         }
         if (args[1]) {
-          if (w.git.branches.indexOf(args[1]) === -1) w.git.branches.push(args[1]);
+          if (w.git.branches.indexOf(args[1]) === -1) { w.git.branches.push(args[1]); gitHeads()[args[1]] = w.git.commits.slice(); }
           return okOut([]);
         }
         return okOut(w.git.branches.map(function (b) { return (b === w.git.branch ? '* ' : '  ') + b; }));
       }
       if (sub === 'checkout') {
         if (args[1] === '-b' && args[2]) {
-          if (w.git.branches.indexOf(args[2]) === -1) w.git.branches.push(args[2]);
-          w.git.branch = args[2];
+          gitSwitch(args[2], true);
           flag(w, 'git_checkout');
           return okOut(["Switched to a new branch '" + args[2] + "'"]);
         }
         var br = args[1];
         if (!br) return errOut(['usage: git checkout <branch>']);
         if (w.git.branches.indexOf(br) === -1) return errOut(["error: pathspec '" + br + "' did not match any file(s) known to git"]);
-        w.git.branch = br;
+        gitSwitch(br, false);
         flag(w, 'git_checkout');
         return okOut(["Switched to branch '" + br + "'"]);
       }
@@ -2071,14 +2459,31 @@
             'Automatic merge failed; fix conflicts and then commit the result.'
           ]);
         }
-        var mhash = gitHash(w.git.commits.length);
-        w.git.commits.unshift({ hash: mhash, msg: "Merge branch '" + mb + "'" });
+        var mheads = gitHeads(), theirs = mheads[mb] || [];
+        var curHashes = {}; w.git.commits.forEach(function (c) { curHashes[c.hash] = 1; });
+        var extra = theirs.filter(function (c) { return !curHashes[c.hash]; });
+        var ourF = gitHeadFiles(), theirF = theirs[0] && theirs[0].files;
+        if (ourF && theirF && !extra.length) return okOut(['Already up to date.']);
+        var midx = (w.git.seq === undefined ? w.git.commits.length + extra.length : w.git.seq); w.git.seq = midx + 1;
+        var mhash = gitHash(midx);
+        var mfiles = null, newNames = [];
+        if (ourF && theirF) {
+          mfiles = {}; var mp;
+          for (mp in ourF) mfiles[mp] = ourF[mp];
+          for (mp in theirF) { if (!(mp in ourF) || ourF[mp] !== theirF[mp]) newNames.push(baseName(mp)); mfiles[mp] = theirF[mp]; }
+        }
+        var mcommit = { hash: mhash, msg: "Merge branch '" + mb + "'" };
+        if (mfiles) { mcommit.files = mfiles; gitApplyTree(ourF, mfiles); }
+        w.git.commits.splice.apply(w.git.commits, [0, 0, mcommit].concat(extra));
         flag(w, 'git_merge');
-        return okOut([
-          "Merge made by the 'ort' strategy.",
-          ' ' + (w.gitConflict ? w.gitConflict.file : 'app.py') + ' | 1 +',
-          ' 1 file changed, 1 insertion(+)'
-        ]);
+        var mlines = ["Merge made by the 'ort' strategy."];
+        if (newNames.length) {
+          newNames.forEach(function (n) { mlines.push(' ' + n + ' | 1 +'); });
+          mlines.push(' ' + newNames.length + (newNames.length === 1 ? ' file changed, 1 insertion(+)' : ' files changed, ' + newNames.length + ' insertions(+)'));
+        } else {
+          mlines.push(' ' + (w.gitConflict ? w.gitConflict.file : 'app.py') + ' | 1 +', ' 1 file changed, 1 insertion(+)');
+        }
+        return okOut(mlines);
       }
       if (sub === 'push') {
         if (!w.git.commits.length) return okOut(['Everything up-to-date']);
@@ -2729,6 +3134,9 @@
 
     return {
       run: run,
+      filter: function (toks, lines) { return filterLines(toks, lines); },
+      inspectObject: inspectObject,
+      formatInspect: formatInspect,
       prompt: prompt,
       getMode: function () { return mode ? mode.type : 'normal'; },
       getHistory: function () { return history.slice(); },
@@ -2763,7 +3171,7 @@
     };
   }
 
-  return { createShell: createShell, normalizeCmd: normalizeCmd };
+  return { createShell: createShell, normalizeCmd: normalizeCmd, tokenize: tokenize };
 });
 
 // ---------- DOM binding (browser only) ----------
@@ -2773,12 +3181,43 @@
   var shell = SIMSHELL.createShell(DATA);
   var steps = DATA.steps || [];
   var stepIdx = 0;
+  var whyHintStep = -1; /* Gemini 7.8 fix: root-cause hint once per guided step */
   var freePlay = false;
   var histPos = -1;
   var draft = '';
 
   var out = document.getElementById('term-out');
   var input = document.getElementById('term-input');
+  var termEl = document.getElementById('term');
+
+  /* Focus-scroll guard (mirrors engine/sim2.js): focusing the input makes
+     the browser scroll scrollable ancestors to reveal it; any horizontal
+     scrollable overflow then shifts the terminal left and clips labels
+     and the prompt while the learner types. Focus without scrolling, and
+     reset every horizontal scroll position on focus (immediately, next
+     frame, and after the keyboard settles). */
+  function resetHScroll() {
+    if (out) out.scrollLeft = 0;
+    if (termEl) {
+      termEl.scrollLeft = 0;
+      var wraps = termEl.querySelectorAll('.ttablewrap');
+      for (var i = 0; i < wraps.length; i++) wraps[i].scrollLeft = 0;
+    }
+    var se = document.scrollingElement;
+    if (se && se.scrollLeft) se.scrollLeft = 0;
+  }
+  function guardFocusScroll() {
+    resetHScroll();
+    if (window.requestAnimationFrame) requestAnimationFrame(resetHScroll);
+    setTimeout(resetHScroll, 60);
+    setTimeout(resetHScroll, 350);
+  }
+  function focusInput() {
+    if (!input) return;
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+  if (input) input.addEventListener('focus', guardFocusScroll);
+  if (window.addEventListener) window.addEventListener('resize', resetHScroll);
   var promptEl = document.getElementById('term-prompt');
   var stepCard = document.getElementById('step-card');
   var stepText = document.getElementById('step-text');
@@ -2792,19 +3231,92 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+  /* Narrow-screen table rendering (Brain §10 fix, 2026-12-06):
+     aligned tool tables stack into label:value rows on phones
+     instead of wrapping mid-column. Mirrors engine/sim2.js. */
+  function splitTableRow(line) {
+    return String(line).trim().split(/\s{2,}/).map(function (c) { return c.trim(); })
+      .filter(function (c) { return c.length > 0; });
+  }
+  function isTableLine(line) {
+    var s = String(line);
+    if (s.length < 24 || s.indexOf('  ') < 0) return false;
+    return splitTableRow(s).length >= 3;
+  }
+  function isHeaderRow(cells) {
+    var joined = cells.join(' ');
+    return /^(CONTAINER ID|NAME|NAMESPACE|IMAGE|STATUS|READY|REPOSITORY)\b/.test(joined) ||
+      cells.every(function (c) { return /^[A-Z][A-Z0-9 /_-]*$/.test(c); });
+  }
+  function parseTableBlock(lines) {
+    if (!lines || lines.length < 2) return null;
+    var rows = lines.map(splitTableRow);
+    var header = null;
+    if (isHeaderRow(rows[0])) { header = rows[0]; rows = rows.slice(1); }
+    if (!rows.length) return null;
+    var width = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    if (width < 3) return null;
+    if (!header) header = rows[0].map(function (_, i) { return 'Column ' + (i + 1); });
+    rows = rows.map(function (r) {
+      while (r.length < header.length) r.push('');
+      if (r.length > header.length) r = r.slice(0, header.length - 1).concat([r.slice(header.length - 1).join(' ')]);
+      return r;
+    });
+    return { header: header, rows: rows };
+  }
+  var tableBuf = [];
+  function flushTable() {
+    if (!tableBuf.length) return;
+    var parsed = parseTableBlock(tableBuf);
+    var buf = tableBuf; tableBuf = [];
+    if (!parsed) {
+      buf.forEach(function (t) {
+        var d = document.createElement('div');
+        d.className = 'tline out'; d.textContent = t; out.appendChild(d);
+      });
+      return;
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'ttablewrap';
+    var table = document.createElement('div');
+    table.className = 'ttable';
+    table.setAttribute('role', 'table');
+    table.setAttribute('aria-label', parsed.header.join(', '));
+    var head = document.createElement('div'); head.className = 'tthead';
+    var hrow = document.createElement('div'); hrow.className = 'ttrow';
+    parsed.header.forEach(function (h) {
+      var c = document.createElement('span'); c.className = 'ttcell'; c.textContent = h; hrow.appendChild(c);
+    });
+    head.appendChild(hrow); table.appendChild(head);
+    parsed.rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'ttrow';
+      r.forEach(function (v, i) {
+        var c = document.createElement('span'); c.className = 'ttcell';
+        c.setAttribute('data-label', parsed.header[i] || '');
+        c.textContent = v; row.appendChild(c);
+      });
+      table.appendChild(row);
+    });
+    wrap.appendChild(table);
+    out.appendChild(wrap);
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
+  }
   function printLine(text, cls) {
+    if ((!cls || cls === 'out') && isTableLine(text)) { tableBuf.push(text); return; }
+    flushTable();
     var d = document.createElement('div');
     d.className = 'tline ' + (cls || 'out');
     d.textContent = text;
     out.appendChild(d);
-    out.scrollTop = out.scrollHeight;
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
   }
   function printCmd(text) {
+    flushTable();
     var d = document.createElement('div');
     d.className = 'tline cmd';
     d.innerHTML = '<span class="tprompt">' + esc(shell.prompt()) + '</span> ' + esc(text);
     out.appendChild(d);
-    out.scrollTop = out.scrollHeight;
+    out.scrollLeft = 0; out.scrollTop = out.scrollHeight;
   }
   function refreshPrompt() {
     promptEl.textContent = shell.prompt();
@@ -2825,7 +3337,7 @@
     freeBanner.style.display = 'none';
     stepCount.textContent = 'Step ' + (stepIdx + 1) + ' of ' + steps.length;
     stepText.innerHTML = '<span class="scmd">' + esc(s.cmd) + '</span>' +
-      (s.note ? '<span class="snote">' + esc(s.note) + '</span>' : '');
+      (s.note ? ' <span class="snote">' + esc(s.note) + '</span>' : '');
     lightMap(s.hi || null);
   }
   function lightMap(id) {
@@ -2863,7 +3375,7 @@
       parts.forEach(function (p, i) {
         var rr = shell.run(p);
         if (i === parts.length - 1) r = rr;
-        else rr.lines.forEach(function (l) { printLine(l, rr.kind === 'err' ? 'err' : 'out'); });
+        else { rr.lines.forEach(function (l) { printLine(l, rr.kind === 'err' ? 'err' : 'out'); }); flushTable(); }
       });
     } else {
       r = shell.run(line);
@@ -2874,12 +3386,32 @@
     var s = (!freePlay && stepIdx < steps.length) ? steps[stepIdx] : null;
     var showDoc = s && !s.live && typedNorm && SIMSHELL.normalizeCmd(s.cmd) === typedNorm && shell.getMode() === 'normal';
     if (showDoc) {
-      (s.out || []).forEach(function (l) { printLine(l, 'out'); });
+      (s.out || []).forEach(function (l) { printLine(l, 'out'); }); flushTable();
     } else {
-      r.lines.forEach(function (l) { printLine(l, r.kind === 'err' ? 'err' : 'out'); });
+      r.lines.forEach(function (l) { printLine(l, r.kind === 'err' ? 'err' : 'out'); }); flushTable();
     }
     refreshPrompt();
+    var stepBefore = stepIdx;
     checkStep(typedNorm);
+    /* Gemini 7.8 fix 2026-12-09: when a guided-step command
+       errors and the step did not complete, add ONE root-cause
+       line (once per step) — what this error class means on a
+       real server. The shell's own error output stays untouched
+       above it; grading is unchanged. */
+    if (!freePlay && stepIdx === stepBefore && stepIdx < steps.length &&
+        r && r.kind === 'err' && whyHintStep !== stepIdx) {
+      whyHintStep = stepIdx;
+      var errText = (r.lines || []).join(' ');
+      if (/command not found/.test(errText)) {
+        printLine('— Why it matters: on a real server, "command not found" means the tool is missing or the name is mistyped — read the message, check the spelling, then try again. —', 'hint');
+      } else if (/Connection refused|connection refused/.test(errText)) {
+        printLine('— Why it matters: "connection refused" means nothing is listening on that port — on a real server you check whether the service is running and which port it uses. —', 'hint');
+      } else if (/Permission denied|permission denied/.test(errText)) {
+        printLine('— Why it matters: "permission denied" is the system protecting files — on a real server you check who owns the file and what access it allows, instead of forcing it. —', 'hint');
+      } else {
+        printLine('— Why it matters: on a real server the error message is the diagnosis — read it first, fix the cause it names, then re-run. —', 'hint');
+      }
+    }
     // after a step completes, a typed command may also satisfy the NEXT step
     // (e.g. a state change); check once more without a new command
     if (!freePlay && stepIdx < steps.length) {
@@ -2893,24 +3425,24 @@
         showStep();
       }
     }
-    input.focus();
+    focusInput();
   }
 
   function ctrlC() {
     if (shell.getMode() !== 'normal') {
       var r = shell.run('^C');
-      r.lines.forEach(function (l) { printLine(l, 'out'); });
+      r.lines.forEach(function (l) { printLine(l, 'out'); }); flushTable();
       refreshPrompt();
       checkStep('');
     } else {
       printLine('^C', 'out');
     }
-    input.focus();
+    focusInput();
   }
 
   function clearScreen() {
     out.innerHTML = '';
-    input.focus();
+    focusInput();
   }
 
   function skipStep() {
@@ -2922,7 +3454,7 @@
       printLine('— Guided steps done. Free play: try the lab commands, or type help to see them. —', 'hint');
     }
     showStep();
-    input.focus();
+    focusInput();
   }
 
   function skipAll() {
@@ -2930,7 +3462,7 @@
     freePlay = true;
     printLine('— Free play: try the lab commands, or type help to see them. —', 'hint');
     showStep();
-    input.focus();
+    focusInput();
   }
 
   // wiring
@@ -2973,12 +3505,12 @@
   clearBtn.addEventListener('click', clearScreen);
   skipBtn.addEventListener('click', skipStep);
   skipAllBtn.addEventListener('click', skipAll);
-  document.getElementById('term').addEventListener('click', function () { input.focus(); });
+  document.getElementById('term').addEventListener('click', function () { focusInput(); });
 
   // welcome
   printLine(DATA.welcome || 'Practice terminal. Type a command, or follow the step above.', 'hint');
   printLine('Type help to see what this terminal understands.', 'hint');
   showStep();
   refreshPrompt();
-  input.focus();
+  focusInput();
 })();

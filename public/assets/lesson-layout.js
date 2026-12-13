@@ -118,14 +118,53 @@
     return true;
   }
 
+  var verdictTimer = null;
+  function showVerdict(text) {
+    /* Round 7: verdict must be visible in the OUTER page above the bar;
+       the iframe diag can be locked, hidden or scrolled away. */
+    if (!taskBanner || !text) return;
+    if (taskBannerText) taskBannerText.textContent = text;
+    var label = taskBanner.querySelector('.sim-taskbanner-label');
+    if (label) label.textContent = 'Check';
+    taskBanner.hidden = false;
+    if (verdictTimer) clearTimeout(verdictTimer);
+    verdictTimer = setTimeout(function () { taskBanner.hidden = true; }, 8000);
+  }
   function doCheck() {
+    closeSheet();
     /* v2 sims expose #sim2-check. Classic sims grade each command as it
        runs, so Check focuses the terminal and surfaces the step card. */
-    if (clickInFrame('#sim2-check')) return;
+    if (clickInFrame('#sim2-check')) {
+      /* Feedback renders inside the frame near its bottom, where the
+         fixed outer action bar covers it on phones. Scroll the frame
+         content up and the page so the verdict sits above the bar. */
+      setTimeout(function () {
+        var doc = frameDoc();
+        if (doc) {
+          var diag = doc.querySelector('.sim2-diag, #sim2-diag, .sim2-feedback');
+          if (diag && diag.textContent.trim()) {
+            showVerdict(diag.textContent.trim());
+            var r = diag.getBoundingClientRect();
+            var win = frame.contentWindow;
+            if (win && r.bottom > win.innerHeight - 110) win.scrollBy(0, r.bottom - win.innerHeight + 110);
+          }
+        }
+        if (!splitQuery.matches) {
+          var wrap = pane.querySelector('.sim-frame-wrap');
+          if (wrap) {
+            var wr = wrap.getBoundingClientRect();
+            var barH = bar ? bar.offsetHeight : 72;
+            window.scrollBy(0, wr.bottom - (window.innerHeight - barH - 8));
+          }
+        }
+      }, 80);
+      return;
+    }
     goToPractice();
   }
 
   function doHint() {
+    closeSheet();
     if (clickInFrame('#btn-hint, #sim2-hint-btn')) {
       /* Belt and braces (Brain QC 2026-12-08): make sure the hint
          feedback is visible inside the frame after the click. */
@@ -145,6 +184,7 @@
   }
 
   function doReset() {
+    closeSheet();
     /* Embedded mode hides the inner control row, so Reset lives here.
        v2: #sim2-reset. Classic: the engine's reset button if present,
        else reload the frame (progress persists in the sim store). */
@@ -156,7 +196,7 @@
     var doc = frameDoc();
     if (doc) {
       var classic = doc.getElementById('step-text');
-      if (classic && classic.textContent.trim()) return classic.textContent.trim();
+      if (classic && classic.textContent.trim()) return classic.textContent.replace(/\s+/g, ' ').replace(/([.!?])([A-Z])/g, '$1 $2').trim();
       var instr = doc.getElementById('sim2-instruction');
       if (instr && instr.textContent.trim()) return instr.textContent.trim();
     }

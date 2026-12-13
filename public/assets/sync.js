@@ -556,7 +556,9 @@
     }
   }
 
+  var inited = false;
   function init(auth) {
+    if (inited) return; inited = true;
     auth.onAuth(function (u) {
       user = u || null;
       renderHabit();
@@ -597,9 +599,15 @@
   } else if (root.DevOpsAuth) {
     init(root.DevOpsAuth);
   } else {
-    document.addEventListener('DOMContentLoaded', function () {
-      if (root.DevOpsAuth) init(root.DevOpsAuth);
-      else renderHabit();
-    });
+    /* auth.js loads async via boot.js AFTER this script: wait for it
+       (round-2 fix 2026-12-13 — without this, signed-in users were
+       stuck with device-only copy and no cloud pull). */
+    renderHabit();
+    var waited = 0;
+    var iv = setInterval(function () {
+      waited += 250;
+      if (root.DevOpsAuth) { clearInterval(iv); init(root.DevOpsAuth); }
+      else if (waited >= 20000) { clearInterval(iv); renderHabit(); }
+    }, 250);
   }
 })(typeof window !== 'undefined' ? window : null);

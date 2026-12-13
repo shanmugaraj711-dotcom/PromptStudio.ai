@@ -997,3 +997,83 @@ body.embedded .sim-shell{grid-template-rows:minmax(0,1fr);grid-template-areas:"s
 .sim-pane-open { display: inline-flex; align-items: center; min-height: 32px; }
 /* The lock message is the page's main heading while a page is locked. */
 .lock-screen h1.lock-h { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+
+/* Beginner-path batch 2026-12-13 */
+.sb-head { position: relative; }
+.sb-close { position: absolute; top: 4px; right: 8px; background: none; border: 0; font-size: 26px; line-height: 1; padding: 6px 10px; cursor: pointer; color: inherit; }
+@media (min-width: 900px) { .sb-close { display: none; } }
+.hero-alt { margin-top: 10px; font-size: 15px; }
+.honest-outcome { max-width: 720px; margin: 18px auto; padding: 12px 16px; border: 1px solid var(--line, #ddd); border-radius: 10px; }
+
+/* Round 4 (2026-12-13): auth flash, sim Check cover, sidebar scroll cue */
+/* While auth is unresolved, hide auth-dependent copy instead of showing
+   the signed-out state; reveal fallback after 6s if JS never resolves
+   (offline kit / blocked scripts) so nothing stays hidden forever. */
+body.app-pending .hero-alt, body.app-pending [data-sync-note],
+body.app-pending .lps-note, body.app-pending .stickybar,
+body.app-pending #continue-banner, body.app-pending .owned-note,
+body.app-pending .owned-download, body.app-pending .pay-btn {
+  visibility: hidden; animation: dk-auth-reveal 0s 8s forwards;
+}
+@keyframes dk-auth-reveal { to { visibility: visible; } }
+@media (max-width: 1023px) {
+  /* Embedded sim Check button sat under the fixed Task/action bars:
+     give the workspace room to scroll clear of both bars. */
+  .lesson-content { padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
+  .sim-col { padding-bottom: 150px; }
+  .sim-taskbanner { pointer-events: none; }
+}
+/* Sidebar scroll cue: fade at bottom + visible scrollbar */
+.lesson-sidebar { scrollbar-width: thin; }
+.lesson-sidebar::after { content: ""; position: sticky; bottom: 0; display: block;
+  height: 36px; margin-top: -36px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); }
+
+/* Round 5 (2026-12-13) */
+body.app-pending #hero-cta-primary,body.app-pending .hero-alt,body.app-pending [data-sync-note],body.app-pending .lps-note,body.app-pending .stickybar,body.app-pending #continue-banner,body.app-pending .owned-note,body.app-pending .owned-download,body.app-pending .pay-btn,body.app-pending .lock-signin,body.app-pending .habit-card,body.app-pending .auth-slot { visibility: hidden; animation: dk-auth-reveal 0s 8s forwards; }
+.lock-screen.loading .lock-h, .lock-screen.loading h1 { display: none; }
+@media (max-width: 1023px) {
+  /* Action bar: 5 buttons must fit phone width, Practice not clipped;
+     task banner never blocks taps. */
+  .sim-actionbar { gap: 6px; padding-left: 8px; padding-right: 8px; box-sizing: border-box; }
+  .sim-actionbar .btn { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 13.5px; white-space: nowrap; overflow: hidden; }
+  .sim-taskbanner { pointer-events: none !important; }
+}
+/* Sidebar scroll cue: stronger fade + down arrow */
+.lesson-sidebar::after { content: "\2193  more lessons"; position: sticky; bottom: 0;
+  display: flex; align-items: flex-end; justify-content: center; height: 44px;
+  margin-top: -44px; padding-bottom: 6px; pointer-events: none; font-size: 12px;
+  font-weight: 700; color: var(--muted, #667);
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 75%); }
+
+/* Round 6 (2026-12-13) */
+.sim-backdrop[hidden], .sim-sheet[hidden], .sim-taskbanner[hidden] { display: none !important; }
+@media (max-width: 1023px) {
+  .sim-actionbar { width: 100%; box-sizing: border-box; z-index: 65; }
+  .sim-actionbar .btn { font-size: 13px; }
+  /* Language switcher must not sit on the action bar (Practice btn) */
+  body:has(.sim-actionbar) .lang-floating { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* Sidebar cue: fixed to drawer bottom while open, JS hides at end */
+  body.sidebar-open .lesson-sidebar::after {
+    position: fixed; left: 0; bottom: 0; width: 280px; max-width: 85vw;
+    margin-top: 0; z-index: 91; pointer-events: none;
+  }
+  body.sidebar-open .lesson-sidebar.sb-at-end::after { display: none; }
+}
+
+/* Round 7 (2026-12-13): measured fixes — root overflow, bar stack, cue pill */
+@media (max-width: 1023px) {
+  html, body { overflow-x: clip; }
+  .lesson-content code, .lesson-content pre { max-width: 100%; }
+  .sim-actionbar { z-index: 80; gap: 5px; padding-right: 10px; }
+  .sim-actionbar .btn { font-size: 12.5px; box-shadow: 2px 2px 0 var(--ink); }
+  .sim-sheet { z-index: 85; }
+  .sim-taskbanner { z-index: 81; }
+  body.sidebar-open .lesson-sidebar { padding-bottom: 72px; }
+  body.sidebar-open .lesson-sidebar::after {
+    left: 14px; bottom: 14px; width: auto; max-width: none; height: auto;
+    padding: 7px 14px; border-radius: 999px; background: var(--ink);
+    color: #fff; font-size: 13px; align-items: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
+}

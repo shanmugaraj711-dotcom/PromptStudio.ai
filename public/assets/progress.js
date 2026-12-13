@@ -246,6 +246,9 @@
       if (label) {
         var best = data && data.lessons[slug] ? data.lessons[slug].best : 0;
         var text = stateLabel(state, best);
+        if (isPythonSlug(slug) && data && data.checkpoints && data.checkpoints['py-checkpoint'] && data.checkpoints['py-checkpoint'].passed) {
+          text += ' · \u2713 Code check passed (quiz makes it solid)';
+        }
         var lab = labState(slug);
         if (lab) {
           if (lab.done >= lab.total) {
@@ -361,8 +364,8 @@
     var sLabel = streakLabel(data);
     document.querySelectorAll('[data-streak]').forEach(function (el) {
       el.textContent = sLabel +
-        ' · ' + solid + ' of ' + LESSON_TOTAL + ' DevOps lessons solid' +
-        ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python lessons solid.' +
+        ' · ' + solid + ' of ' + LESSON_TOTAL + ' DevOps quizzes solid' +
+        ' · ' + pySolid + ' of ' + PYTHON_TOTAL + ' Python quizzes solid.' +
         (signedIn
           ? ' Progress saved to your account.'
           : ' Saved on this device — sign in to sync.');
@@ -378,7 +381,7 @@
       var text = el.querySelector('.lps-text');
       if (text) {
         var stripText = sLabel + ' · ' + done + ' of ' + total +
-          ' lessons solid';
+          ' quizzes solid';
         var lab = labState(slug);
         if (lab) {
           stripText += lab.done >= lab.total

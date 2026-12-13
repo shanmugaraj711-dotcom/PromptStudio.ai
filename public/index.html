@@ -15,10 +15,11 @@
 <meta property="og:url" content="https://promptstudioai.in/">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="/assets/genz.css">
+<link rel="stylesheet" href="/assets/style.css?v=r8">
+<link rel="stylesheet" href="/assets/genz.css?v=r8">
+<style id="dk-auth-hide">/* r5: hide auth-dependent UI until auth resolves; inline so stale cached CSS cannot defeat it */body.app-pending #hero-cta-primary,body.app-pending .hero-alt,body.app-pending [data-sync-note],body.app-pending .lps-note,body.app-pending .stickybar,body.app-pending #continue-banner,body.app-pending .owned-note,body.app-pending .owned-download,body.app-pending .pay-btn,body.app-pending .lock-signin,body.app-pending .habit-card,body.app-pending .auth-slot{visibility:hidden!important;animation:dk-auth-reveal 0s 8s forwards}@keyframes dk-auth-reveal{to{visibility:visible}}.lock-screen.loading .lock-h,.lock-screen.loading h1{display:none!important}</style>
 </head>
-<body class="has-sticky" data-page="landing">
+<body class="has-sticky app-pending" data-page="landing">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="nav-home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5 10.5V21h14V10.5"/><path d="M9.5 21v-6h5v6"/></svg></a>
@@ -32,8 +33,9 @@
     <h1>Stop Watching DevOps Tutorials. Start Fixing Broken Production Systems.</h1>
     <p class="subhead">18 plain-English DevOps lessons and 21 interactive browser terminal simulations — practice debugging real infrastructure failures (Linux, NGINX, PostgreSQL/Patroni, Redis, Kafka) right from your browser. Plus a free 8-lesson <b>Python</b> track where real Python runs in your browser. No AWS bill. No local VM setup. No 8GB RAM crashes.</p>
     <p class="hero-plus"><b>Plus Hands-on Labs:</b> 71 more labs in 14 tracks (AWS, Azure, GCP, Kubernetes, Terraform, CI/CD, security and more) and 11 on-call incident drills, included with any purchase. <a href="/labs/">See every lab &rarr;</a></p>
-    <a class="btn amber cta" href="#plans">Unlock All 18 Lessons &amp; 21 Terminal Labs — ₹999 (One-Time)</a>
-    <a class="btn secondary cta" href="/sims/v2-docker-fix.html">Try 1 Practice Terminal Lab Free &rarr;</a>
+    <a class="btn amber cta" id="hero-cta-primary" href="/lessons/lesson-0.html">New here? Start here — Lesson 0 (free) &rarr;</a>
+    <a class="btn secondary cta" href="/roadmap/">See the 90-day roadmap</a>
+    <p class="hero-alt" id="hero-cta-alt">Already know the basics? <a href="#plans">Unlock all 18 lessons &amp; 21 terminal labs — ₹999 one-time</a> &middot; or <a href="/sims/v2-docker-fix.html">try a free practice lab</a> first.</p>
     <p class="term-note">Instant browser access &middot; Works on low-RAM laptops &amp; mobile &middot; No monthly subscription</p>
     <br><a class="hero-demo-link" href="#demo">&#9654; Watch the 20-second demo first</a>
     <div class="hero-term" id="hero-term">
@@ -131,14 +133,14 @@
     <div class="roadmap-step"><div class="rm-top"><span class="rm-badge rm-step">STEP 9</span><span class="rm-badge rm-phase2">PHASE 2</span></div><div class="rm-body"><h3>Linux, Git &amp; CI/CD — the everyday basics, from zero</h3><p>Linux is the system most servers run. Git saves your work safely. CI/CD means every save runs a check by itself and tells you pass or fail.</p><a class="btn indigo rm-btn" href="#topic-linux-git">Open Step 9 &rarr;</a></div></div>
     <div class="roadmap-step"><div class="rm-top"><span class="rm-badge rm-step">STEP 10</span><span class="rm-badge rm-phase2">PHASE 2</span></div><div class="rm-body"><h3>Career &amp; Proof — interviews, projects, your resume</h3><p>Turn your finished practice into interview answers, small projects, and honest resume lines.</p><a class="btn indigo rm-btn" href="#topic-career">Open Step 10 &rarr;</a></div></div>
     </div>
-    <p class="lead">This is the DevOps road. <a href="/roadmap/">See the full learning roadmap</a> — Python, SQL, AI apps and more, in the order employers ask for them, with your progress on this device.</p>
+    <p class="lead">This is the DevOps road. <a href="/roadmap/">See the full learning roadmap</a> — Python, SQL, AI apps and more, in the order employers ask for them, with your progress saved to your account when you sign in.</p>
   </div>
 
   <div class="section review-section" data-quiz-review-card hidden>
     <h2>Still got it?</h2>
     <p class="lead"><span data-review-count>Questions return on Day 1, Day 4 and Day 14 — answer them so they stick.</span></p>
     <a class="btn amber" href="/quizzes/review.html">Open your review queue &rarr;</a>
-    <p class="lead"><a href="/quizzes/">See all quizzes</a> — every lesson quiz and checkpoint in one list, with your progress on this device.</p>
+    <p class="lead"><a href="/quizzes/">See all quizzes</a> — every lesson quiz and checkpoint in one list, with your progress saved to your account when you sign in.</p>
   </div>
 
   <div class="section" id="free-sims">
@@ -376,7 +378,8 @@ $ cd my-app
     </div>
   </div>
 
-  <div class="section">
+  <p class="honest-outcome"><b>Honest outcome:</b> finishing this kit gives you a junior/intern-level foundation. A real cloud project and a certificate are still needed for most job posts — this kit gets you ready to build that project, it does not replace it.</p>
+<div class="section">
     <h2 id="plans">Prices — pay once, keep it forever</h2>
     <p class="lead">No subscription. Pay once with UPI or netbanking — no card needed. UPI is instant payment from apps like GPay, PhonePe and Paytm, or straight from your account. Then download your own copy of the lessons and lab files (ready-made practice folders already placed inside your terminal, so you never start from a blank screen), and learn at your own speed. The buttons below open the secure checkout.</p>
     <div class="cards">
@@ -403,6 +406,7 @@ $ cd my-app
           <li>6 Phase 1 practice simulations with instant task checking (the Kafka practice is free to try first)</li>
           <li>7 lesson quizzes (5 questions each) + the 18-question Phase 1 checkpoint, with spaced review</li>
           <li>Phase 1 kit download (.zip) to run on your laptop — up to 10 downloads</li>
+          <li><strong>Hands-on Labs included:</strong> 71 labs in 14 tracks + 11 on-call incident drills</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="phase1" type="button">Buy Phase 1 — ₹399</button>
         <button class="btn owned-download" data-phase="phase1" type="button" hidden>✓ You own this — Download the kit (.zip)</button>
@@ -419,6 +423,7 @@ $ cd my-app
           <li>9 Phase 2 practice simulations with instant task checking</li>
           <li>9 lesson quizzes (5 questions each) + the 18-question Phase 2 checkpoint, with spaced review</li>
           <li>Phase 2 kit download (.zip) to run on your laptop — up to 10 downloads</li>
+          <li><strong>Hands-on Labs included:</strong> 71 labs in 14 tracks + 11 on-call incident drills</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="phase2" type="button">Buy Phase 2 — ₹799</button>
         <button class="btn owned-download" data-phase="phase2" type="button" hidden>✓ You own this — Download the kit (.zip)</button>
@@ -436,6 +441,7 @@ $ cd my-app
           <li>Every lesson quiz (5 questions each) + both 18-question phase checkpoints, with spaced review</li>
           <li>Both kit downloads (.zip) — up to 10 downloads per phase</li>
           <li>Future updates to Phase 1 &amp; Phase 2 included</li>
+          <li><strong>Hands-on Labs included:</strong> 71 labs in 14 tracks + 11 on-call incident drills</li>
         </ul>
         <button class="btn amber pay-btn" data-phase="bundle" type="button">Get Instant Access for ₹999 &rarr;</button>
         <button class="btn owned-download" data-phase="phase1" type="button" hidden>✓ You own this — Download Phase 1 (.zip)</button>
@@ -516,9 +522,9 @@ $ cd my-app
 </div>
 <script defer src="/assets/hero.js"></script>
 <script defer src="/assets/demo.js"></script>
-<script defer src="/assets/quiz.js"></script>
-<script defer src="/assets/progress.js"></script>
-<script defer src="/assets/sync.js"></script>
+<script defer src="/assets/quiz.js?v=r8"></script>
+<script defer src="/assets/progress.js?v=r8"></script>
+<script defer src="/assets/sync.js?v=r8"></script>
 
 <div class="auth-modal" id="auth-modal" hidden>
   <div class="auth-box" role="dialog" aria-modal="true" aria-label="Sign in">
@@ -541,8 +547,8 @@ $ cd my-app
   </div>
 </div>
 
-<script defer src="/assets/i18n.js"></script>
-<script defer src="/assets/boot.js"></script>
+<script defer src="/assets/i18n.js?v=r8"></script>
+<script defer src="/assets/boot.js?v=r8"></script>
 
 </body>
 </html>

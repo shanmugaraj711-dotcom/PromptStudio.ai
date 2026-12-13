@@ -25,7 +25,24 @@
   }
   function addXp(n, why) { prog.xp += n; save(); toast("+" + n + " XP · " + why, "xp"); updateNav(); }
   function level() { var xp = prog.xp, lv = 1, need = 100; while (xp >= need) { xp -= need; lv++; need = Math.round(need * 1.25); } return { lv: lv, into: xp, need: need }; }
-  function trackProgress(t) { var d = t.lessons.filter(function (l) { return prog.done[l.id]; }).length; return { done: d, total: t.lessons.length, pct: t.lessons.length ? Math.round(d / t.lessons.length * 100) : 0 }; }
+  /* Credit for one lab: 1 when finished, otherwise the share of its
+     tasks already ticked in the same progress store that awards XP.
+     Counting only whole finished labs left Career at 0% after a learner
+     had earned task XP inside a lab they had not finished yet. */
+  function lessonCredit(l) {
+    if (prog.done[l.id]) return 1;
+    var total = (l.tasks || []).length;
+    if (!total) return 0;
+    var seen = {}, n = 0;
+    (prog.tasks[l.id] || []).forEach(function (i) { if (i >= 0 && i < total && !seen[i]) { seen[i] = true; n++; } });
+    return n / total;
+  }
+  function trackProgress(t) {
+    var d = t.lessons.filter(function (l) { return prog.done[l.id]; }).length;
+    var credit = t.lessons.reduce(function (a, l) { return a + lessonCredit(l); }, 0);
+    /* One decimal, so real early progress reads 0.7% instead of rounding to 0%. */
+    return { done: d, total: t.lessons.length, credit: credit, pct: t.lessons.length ? Math.round(credit / t.lessons.length * 1000) / 10 : 0 };
+  }
   function totalDone() { return Object.keys(prog.done).filter(function (k) { return DA.lessons[k]; }).length; }
   function totalLessons() { return Object.keys(DA.lessons).length; }
 
@@ -42,15 +59,47 @@
   $app.appendChild(toasts);
   function updateNav() {
     var lv = level(), r = location.hash || "#/";
-    var link = function (href, label) { var on = href === "#/" ? r === "#/" || r === "" : r.indexOf(href) === 0; return h("a", { href: href, "class": on ? "on" : "", "aria-current": on ? "page" : null }, label); };
+    /* Active tab from the exact first route segment (sub-pages map to
+       their tab: lab/track -> Learn, incident -> Incidents,
+       interview -> Career). The old prefix test could not tell e.g.
+       #/career apart from a longer look-alike segment. */
+    var seg = r.replace(/^#\/?/, "").split("/")[0] || "";
+    var active = seg === "" || seg === "track" || seg === "lab" ? "#/"
+      : seg === "incidents" || seg === "incident" ? "#/incidents"
+      : seg === "playground" ? "#/playground"
+      : seg === "cheats" ? "#/cheats"
+      : seg === "career" || seg === "interview" ? "#/career" : "";
+    var link = function (href, label) { var on = href === active; return h("a", { href: href, "class": on ? "on" : "", "aria-current": on ? "page" : null }, label); };
     nav.textContent = "";
+    nav.classList.remove("links-end");
     nav.appendChild(h("a", { href: "#/", "class": "brand", "aria-label": BRAND + " home" }, [h("span", { "class": "logo", "aria-hidden": "true", text: "⎈" }), h("span", { text: BRAND })]));
-    nav.appendChild(h("nav", { "class": "links", "aria-label": "Main" }, [link("#/", "Learn"), link("#/incidents", "Incidents"), link("#/playground", "Playground"), link("#/cheats", "Cheat sheets"), link("#/career", "Career")]));
+    var linksEl = h("nav", { "class": "links", "aria-label": "Main" }, [link("#/", "Learn"), link("#/incidents", "Incidents"), link("#/playground", "Playground"), link("#/cheats", "Cheat sheets"), link("#/career", "Career")]);
+    nav.appendChild(linksEl);
     nav.appendChild(h("div", { "class": "me" }, [
       h("span", { "class": "pill", title: "Day streak" }, "🔥 " + streak()),
       h("span", { "class": "pill", title: lv.into + " / " + lv.need + " XP to next level" }, [h("b", { text: "Lv " + lv.lv }), " · " + prog.xp + " XP"]),
       h("button", { "class": "ghost icon", title: "Switch light/dark theme", "aria-label": "Switch theme", onclick: function () { theme = theme === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", theme); DA.store.set("theme", theme); } }, theme === "dark" ? "☀" : "☾")
     ]));
+    /* On a phone the active label (e.g. Career, last in the bar) can sit
+       off-screen, leaving a different tab looking highlighted. Scroll
+       just the links bar so the active label is fully visible, and mark
+       when the bar is at its end so CSS can drop the scroll cue. */
+    var syncCue = function () {
+      if (!linksEl.clientWidth) return;
+      nav.classList.toggle("links-end", linksEl.scrollLeft + linksEl.clientWidth >= linksEl.scrollWidth - 2);
+    };
+    linksEl.addEventListener("scroll", syncCue, { passive: true });
+    var reveal = function () {
+      if (!linksEl.clientWidth) return;
+      var on = linksEl.querySelector("a.on");
+      if (on) {
+        var left = on.offsetLeft - linksEl.offsetLeft, right = left + on.offsetWidth;
+        if (left < linksEl.scrollLeft) linksEl.scrollLeft = left;
+        else if (right > linksEl.scrollLeft + linksEl.clientWidth) linksEl.scrollLeft = right - linksEl.clientWidth;
+      }
+      syncCue();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(reveal); else reveal();
   }
   function toast(msg, cls) {
     var t = h("div", { "class": "toast " + (cls || ""), text: msg });
@@ -120,7 +169,7 @@
         h("div", {}, [h("b", { text: totalDone() + " of " + totalLessons() + " labs complete" }), h("div", { "class": "dim", text: "Level " + level().lv + " · " + prog.xp + " XP · " + streak() + "-day streak" })])
       ]));
     }
-    var road = h("section", { "class": "wrap" }, [h("h2", { text: "Your roadmap" }), h("p", { "class": "dim", text: "Tracks build on each other, top to bottom — but jump in anywhere. Each lab is 5–15 minutes." })]);
+    var road = h("section", { "class": "wrap" }, [h("h2", { text: "Your roadmap" }), h("p", { "class": "dim", text: "Tracks build on each other, top to bottom — but jump in anywhere. Each lab is 5–15 minutes." }), h("p", { "class": "dim small", text: "Labs XP stays on this device. Your lesson and quiz progress is saved to your account when you are signed in." })]);
     var grid = h("div", { "class": "tracks" });
     DA.tracks.forEach(function (t, i) {
       var tp = trackProgress(t);
@@ -422,7 +471,7 @@
         h("li", { html: "<b>Watch</b> the picture above the terminal change as you work." }),
         h("li", { html: "Tasks <b>tick themselves</b> when you've really done them. Stuck? Open 💡 Hint, then 🔑 Show solution — and tap a command to put it in the terminal." })
       ]),
-      h("p", { "class": "dim", text: "Everything runs in your browser. Nothing is real, nothing can break, and your progress is saved on this device." }),
+      h("p", { "class": "dim", text: "Everything runs in your browser. Nothing is real, nothing can break, and your lab progress is saved on this device (labs do not sync yet — lesson and quiz progress does, when you sign in)." }),
       h("button", { "class": "primary", onclick: function () { back.remove(); } }, "Let's go")
     ])]);
     $app.appendChild(back);
@@ -537,14 +586,15 @@
 
   /* ------------------------------------------------------------ career */
   function careerPage() {
-    var sec = h("section", { "class": "wrap" }, [h("h1", { text: "🧭 Career paths" }), h("p", { "class": "lead", text: "DevOps is a family of jobs. Pick the one that sounds like you — each card shows the tracks that matter most for it, and how far along you are." })]);
+    var sec = h("section", { "class": "wrap" }, [h("h1", { text: "🧭 Career paths" }), h("p", { "class": "lead", text: "DevOps is a family of jobs. Pick the one that sounds like you — each card shows the tracks that matter most for it, and how far along you are. The % counts tasks you finish inside labs in that path, not only whole labs, so it moves as soon as you earn XP there. You have " + prog.xp + " XP in labs so far." }), h("p", { "class": "dim small", text: "Labs XP stays on this device. Your lesson and quiz progress is saved to your account when you are signed in." })]);
     var grid = h("div", { "class": "roles" });
     DA.roles.forEach(function (r) {
       var ts = r.tracks.map(function (id) { return DA.tracks[id]; }).filter(Boolean);
-      var tot = 0, dn = 0;
-      ts.forEach(function (t) { var p = trackProgress(t); tot += p.total; dn += p.done; });
+      var tot = 0, dn = 0, credit = 0;
+      ts.forEach(function (t) { var p = trackProgress(t); tot += p.total; dn += p.done; credit += p.credit; });
       grid.appendChild(h("div", { "class": "role" }, [
-        h("div", { "class": "role-h" }, [h("span", { "class": "tc-icon", text: r.icon }), h("div", {}, [h("h2", { "class": "role-title", text: r.title }), h("div", { "class": "dim small", text: r.tagline })]), h("div", { html: ring(tot ? Math.round(dn / tot * 100) : 0, 52) })]),
+        h("div", { "class": "role-h" }, [h("span", { "class": "tc-icon", text: r.icon }), h("div", {}, [h("h2", { "class": "role-title", text: r.title }), h("div", { "class": "dim small", text: r.tagline })]), h("div", { html: ring(tot ? Math.round(credit / tot * 1000) / 10 : 0, 52) })]),
+        h("p", { "class": "dim small", text: dn + " of " + tot + " labs finished" + (credit > dn ? " · part-finished labs count towards the % too" : "") }),
         h("p", { text: r.day }),
         h("div", { "class": "small b", text: "Skills to build" }),
         h("div", { "class": "chips" }, ts.map(function (t) { var p = trackProgress(t); return h("a", { "class": "chip" + (p.pct === 100 ? " on" : ""), href: "#/track/" + t.id }, t.icon + " " + t.title + (p.pct ? " · " + p.pct + "%" : "")); })),
