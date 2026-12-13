@@ -45,19 +45,29 @@
 #app .skip{ position: absolute; left: -999px; top: 0; background: var(--brand); color: #fff; padding: .5em 1em; z-index: 99; }
 #app .skip:focus{ left: 0; }
 #app .nav{ position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .6rem clamp(.8rem, 3vw, 2rem); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-#app .brand{ display: flex; align-items: center; gap: .5em; font-weight: 800; color: var(--text); font-size: 1.05rem; white-space: nowrap; }
+#app .brand{ display: flex; flex: none; align-items: center; gap: .5em; font-weight: 800; color: var(--text); font-size: 1.05rem; white-space: nowrap; }
 #app .logo{ display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 9px; background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; }
-#app .links{ display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+#app .links{ display: flex; gap: .2rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1; min-width: 0; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-padding-inline: .5rem; }
 #app .links::-webkit-scrollbar{ display: none; }
-#app .links a{ color: var(--dim); padding: .4em .7em; border-radius: 8px; white-space: nowrap; font-weight: 500; }
-#app .links a.on, #app .links a:hover{ color: var(--text); background: var(--card2); text-decoration: none; }
-#app .me{ display: flex; align-items: center; gap: .4rem; }
+/* flex:none so a label is never shrunk/truncated ("C…") to fit the bar:
+   the bar scrolls horizontally instead, with every label at full width. */
+#app .links a{ flex: 0 0 auto; overflow: visible; text-overflow: clip; color: var(--dim); padding: .4em .7em; border-radius: 8px; white-space: nowrap; font-weight: 500; }
+/* Active is its own look. Hover must not share it: on touch screens a
+   tapped link keeps :hover, so Playground looked "active" on Career. */
+#app .links a.on{ color: var(--text); background: var(--card2); text-decoration: none; font-weight: 700; box-shadow: inset 0 -2px 0 var(--brand); }
+@media (hover: hover){ #app .links a:hover{ color: var(--text); background: var(--card2); text-decoration: none; } }
+#app .me{ display: flex; flex: none; align-items: center; gap: .4rem; }
 #app .pill{ font-size: .82rem; background: var(--card2); border: 1px solid var(--line); border-radius: 99px; padding: .2em .65em; white-space: nowrap; }
 @media (max-width: 720px){#app .brand span:last-child{ display: none; }
 #app .nav{ gap: .4rem; }
 #app .pill:first-child{ display: none; }
 #app .links a{ padding: .4em .5em; }
-#app .links{ -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 1.2rem; }
+/* Fade only the last 2rem (the old 85% fade ate whole labels, e.g.
+   "Career" read as "C…") and show a thin scrollbar as a scroll cue. */
+#app .links{ -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); padding-right: 1.6rem; scrollbar-width: thin; }
+#app .links::-webkit-scrollbar{ display: block; height: 4px; }
+#app .links::-webkit-scrollbar-thumb{ background: var(--dim); border-radius: 2px; }
+#app .nav.links-end .links{ -webkit-mask-image: none; mask-image: none; }
  }
 #app .main{ outline: none; }
 #app .wrap{ max-width: 1120px; margin: 0 auto; padding: 1.2rem clamp(1rem, 3vw, 2rem); }
@@ -121,7 +131,7 @@
 #app .badge.off{ color: var(--dim); }
 #app .badge.img{ border-color: color-mix(in srgb, var(--info) 45%, transparent); }
 #app .badge.tf{ border-color: color-mix(in srgb, var(--brand2) 50%, transparent); }
-#app .lab{ display: grid; grid-template-columns: minmax(320px, 40%) 1fr; height: calc(100vh - 57px); height: calc(100dvh - 57px); }
+#app .lab{ display: grid; grid-template-columns: minmax(320px, 40%) minmax(0, 1fr); height: calc(100vh - 57px); height: calc(100dvh - 57px); }
 #app .lab-left{ overflow-y: auto; padding: 1rem clamp(1rem, 2vw, 1.6rem) 3rem; border-right: 1px solid var(--line); background: var(--bg2); }
 #app .lab-right{ --vis: 45%; display: grid; grid-template-rows: var(--vis) 8px 1fr; min-height: 0; min-width: 0; }
 #app .lab-visual{ overflow: hidden; min-height: 0; background: var(--bg); }
@@ -204,12 +214,22 @@
 #app .term-title{ flex: 1; }
 #app .term-actions button{ color: #aab4c8; }
 #app .term-actions button:hover{ color: #fff; }
-#app .term-scroll{ flex: 1; overflow-y: auto; padding: .6rem .8rem 1rem; cursor: text; min-height: 0; }
+/* Table columns (kubectl/docker/aws -o table) only line up if those
+   lines never wrap. ui.js marks column-aligned lines .tl-pre: they keep
+   their natural width and the whole pane scrolls sideways (all rows
+   share one left edge, so columns stay aligned while scrolling).
+   Ordinary sentences keep wrapping to the phone's width. */
+#app .term-scroll{ flex: 1; overflow: auto; padding: .6rem .8rem 1rem; cursor: text; min-height: 0; min-width: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#app .term-scroll::-webkit-scrollbar{ width: 8px; height: 8px; }
+#app .term-scroll::-webkit-scrollbar-thumb{ background: #33405a; border-radius: 4px; }
 #app .tl{ white-space: pre-wrap; word-break: break-word; min-height: 1.5em; }
-#app .term-line{ display: flex; align-items: baseline; }
+#app .tl-pre{ white-space: pre; word-break: normal; overflow-wrap: normal; }
+/* The prompt stays pinned to the visible left edge while wide output
+   is scrolled sideways, so typing never requires scrolling back. */
+#app .term-line{ display: flex; align-items: baseline; position: sticky; left: 0; }
 #app .term-prompt{ white-space: pre; }
 #app .term-input{ flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #fff; font: inherit; padding: 0; caret-color: #4ade80; }
-#app .term-suggest{ color: #8a96ad; white-space: pre-wrap; font-size: .9em; }
+#app .term-suggest{ color: #8a96ad; white-space: pre-wrap; font-size: .9em; position: sticky; left: 0; }
 #app .c-ok{ color: #4ade80; }
 #app .c-err{ color: #f87171; }
 #app .c-warn{ color: #fbbf24; }
@@ -425,9 +445,36 @@
 #app .term { grid-area: auto; }
 @media (max-width: 720px) { #app .nav .pill { display: none; } #app .nav .links { flex: 1; min-width: 0; } }
 #app .brand .logo { background: var(--brand); }
-#app .lab { height: calc(100vh - 113px); height: calc(100dvh - 113px); }
+/* Desktop only: this rule sits after the mobile block above, so left
+   unscoped it overrode the mobile height:auto — the lab box stayed one
+   viewport tall while its content overflowed, and the site footer that
+   follows #app landed on top of the overflowing "Words to know" card. */
+@media (min-width: 900px) {
+  #app .lab { height: calc(100vh - 113px); height: calc(100dvh - 113px); }
+}
 @media (max-width: 899px) {
+  #app .lab { height: auto; }
   #app .lab-left { min-height: calc(100dvh - 176px); }
   #app .lab-term, #app .lab-visual { height: calc(100dvh - 176px); }
+  /* Footer flows after the lab (never over it) and can scroll clear of
+     the fixed mobile Learn/Terminal/Visual tab bar. */
+  footer.site { position: relative; margin-bottom: 64px; }
 }
 body.locked #app { display: none; }
+
+/* Beginner-path batch 2026-12-13: visible scroll cue on labs nav.
+   Round 4: sit the chevron at the right edge of the scrolling links
+   (left of the theme button, not on top of it), and hide it once the
+   links are scrolled to the end (app.js toggles .links-end). */
+@media (max-width: 720px){ #app .nav{ position: sticky; } #app .nav::after{ content:"\203a"; position:absolute; right:3.1rem; top:50%; transform:translateY(-50%); font-size:20px; line-height:1; padding-left:.7rem; color:var(--dim); background:linear-gradient(90deg, transparent, var(--bg) 55%); pointer-events:none; } #app .nav.links-end::after{ display:none; } }
+/* Round 5 (2026-12-13): wide terminal tables scroll sideways */
+#app .lab-term{ min-width: 0; }
+#app .term{ min-width: 0; }
+#app .term-scroll{ overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+#app .tl-pre{ width: max-content; min-width: 100%; }
+
+/* Round 6 (2026-12-13): global style.css .term-out{overflow-x:clip}
+   clipped wide table lines inside the labs scroller. Undo it here so
+   .term-scroll gets real scrollable overflow. */
+#app .term-out{ overflow: visible; max-width: none; min-width: 0; }
+#app .term-scroll{ overflow-x: auto; touch-action: pan-x pan-y; }
