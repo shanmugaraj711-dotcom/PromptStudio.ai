@@ -66,7 +66,12 @@
     [].concat(lines).forEach(function (l) {
       if (typeof l === "string") l = [[l, ""]];
       var d = document.createElement("div");
-      d.className = "tl";
+      /* Column-aligned output (2+ spaces between fields, or a table
+         border) must not wrap or its columns crush on a phone: mark it
+         .tl-pre so labs.css keeps it at natural width and the terminal
+         pane scrolls sideways. Plain sentences still wrap. */
+      var plain = l.map(function (s) { return s[0]; }).join("");
+      d.className = "tl" + (/\S {2,}\S/.test(plain) || /^[+|][-+| ]+[+|]$/.test(plain.trim()) ? " tl-pre" : "");
       d.innerHTML = self.lineHtml(l) || "&#8203;";
       frag.appendChild(d);
     });

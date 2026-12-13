@@ -14,9 +14,9 @@
   try { var t = JSON.parse(localStorage.getItem("da:theme")); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   window.DA_SITE = { brand: "Hands-on Labs", titleHome: "Hands-on Labs — DevOps Kit", titleSuffix: "Hands-on Labs — DevOps Kit", defaultTheme: "light", eyebrow: "Included with your DevOps Kit · runs in your browser · nothing to install" };
 </script>
-<link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="/assets/genz.css">
-<link rel="stylesheet" href="/labs/labs.css?v=mxkbvwly">
+<link rel="stylesheet" href="/assets/style.css?v=r8">
+<link rel="stylesheet" href="/assets/genz.css?v=r8">
+<link rel="stylesheet" href="/labs/labs.css?v=r8">
 <style>
   .labs-locked { max-width: 860px; margin: 0 auto; padding: 8px 16px 40px; }
   .labs-locked .lock-screen h1 { font-size: 22px; margin: 0 0 6px; line-height: 1.25; }
@@ -30,8 +30,9 @@
   body:not(.locked) .labs-locked { display: none; }
   body.locked #labs-loading { display: none; }
 </style>
+<style id="dk-auth-hide">/* r5: hide auth-dependent UI until auth resolves; inline so stale cached CSS cannot defeat it */body.app-pending #hero-cta-primary,body.app-pending .hero-alt,body.app-pending [data-sync-note],body.app-pending .lps-note,body.app-pending .stickybar,body.app-pending #continue-banner,body.app-pending .owned-note,body.app-pending .owned-download,body.app-pending .pay-btn,body.app-pending .lock-signin,body.app-pending .habit-card,body.app-pending .auth-slot{visibility:hidden!important;animation:dk-auth-reveal 0s 8s forwards}@keyframes dk-auth-reveal{to{visibility:visible}}.lock-screen.loading .lock-h,.lock-screen.loading h1{display:none!important}</style>
 </head>
-<body class="locked" data-page="sim" data-sim="labs" data-phase="paid">
+<body class="locked app-pending" data-page="sim" data-sim="labs" data-phase="paid">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="nav-home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5 10.5V21h14V10.5"/><path d="M9.5 21v-6h5v6"/></svg></a>
@@ -44,7 +45,7 @@
   <div class="lock-screen loading" id="lock-screen">
     <p class="lock-loading">Checking your sign-in…</p>
     <span class="lock-icon">🔒</span>
-    <h1 class="lock-title">Hands-on Labs are for DevOps Kit buyers</h1>
+    <h1 class="lock-title">Hands-on Labs — included with the DevOps Kit</h1>
     <p>71 labs in 14 tracks and 11 on-call incident drills, all in a real terminal in your browser. Every step is checked, with hints when you are stuck. Already bought Phase 1, Phase 2 or both? Sign in with the same account and the labs open.</p>
     <div class="labs-facts"><span class="chip">71 labs</span><span class="chip">14 tracks</span><span class="chip">11 incident drills</span><span class="chip">No cloud bill</span></div>
     <button class="btn lock-signin" type="button">Sign in</button>
@@ -99,28 +100,28 @@
   </div>
 </div>
 
-<script defer src="/labs/js/core.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/world.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/linux.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/net.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/git.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/docker.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/k8s.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/aws.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/terraform.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/ci.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/ansible.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/metrics.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/python.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/pybuiltins.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/pylib.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/pycmd.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/cloudutil.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/azure.js?v=mxkbvwly"></script>
-<script defer src="/labs/js/sim/gcp.js?v=mxkbvwly"></script>
-<script>window.LABS_UI = ["/labs/js/ui.js?v=mxkbvwly","/labs/js/app.js?v=mxkbvwly"];</script>
-<script defer src="/labs/gate.js?v=mxkbvwly"></script>
-<script defer src="/assets/i18n.js"></script>
-<script defer src="/assets/boot.js"></script>
+<script defer src="/labs/js/core.js?v=r8"></script>
+<script defer src="/labs/js/world.js?v=r8"></script>
+<script defer src="/labs/js/sim/linux.js?v=r8"></script>
+<script defer src="/labs/js/sim/net.js?v=r8"></script>
+<script defer src="/labs/js/sim/git.js?v=r8"></script>
+<script defer src="/labs/js/sim/docker.js?v=r8"></script>
+<script defer src="/labs/js/sim/k8s.js?v=r8"></script>
+<script defer src="/labs/js/sim/aws.js?v=r8"></script>
+<script defer src="/labs/js/sim/terraform.js?v=r8"></script>
+<script defer src="/labs/js/sim/ci.js?v=r8"></script>
+<script defer src="/labs/js/sim/ansible.js?v=r8"></script>
+<script defer src="/labs/js/sim/metrics.js?v=r8"></script>
+<script defer src="/labs/js/sim/python.js?v=r8"></script>
+<script defer src="/labs/js/sim/pybuiltins.js?v=r8"></script>
+<script defer src="/labs/js/sim/pylib.js?v=r8"></script>
+<script defer src="/labs/js/sim/pycmd.js?v=r8"></script>
+<script defer src="/labs/js/sim/cloudutil.js?v=r8"></script>
+<script defer src="/labs/js/sim/azure.js?v=r8"></script>
+<script defer src="/labs/js/sim/gcp.js?v=r8"></script>
+<script>window.LABS_UI = ["/labs/js/ui.js?v=r8","/labs/js/app.js?v=r8"];</script>
+<script defer src="/labs/gate.js?v=r8"></script>
+<script defer src="/assets/i18n.js?v=r8"></script>
+<script defer src="/assets/boot.js?v=r8"></script>
 </body>
 </html>
