@@ -1,0 +1,15 @@
+name = "prompt-studio-ai"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Encrypted download files (DevOps Kit zips, Santa pack PDF) live in R2;
+# the Vercel build read them from server/downloads/ via the filesystem.
+[[kv_namespaces]]
+binding = "DOWNLOADS_KV"
+id = "d4e8a24014e64ae085292bb291eed569"
+
+# Environment variables / secrets are set in the Cloudflare dashboard
+# (Workers & Pages -> prompt-studio-ai -> Settings -> Variables and Secrets)
+# or via `wrangler pages secret put`. Names only — see MIGRATION-RUNBOOK.md.
+# Local development uses .dev.vars (never commit real values).
