@@ -45,6 +45,7 @@ import devopsLabs from "../_handlers/server/api/devops-labs.js";
 import santaOrder from "../_handlers/server/api/santa-order.js";
 import santaVerify from "../_handlers/server/api/santa-verify.js";
 import santaDownload from "../_handlers/server/api/santa-download.js";
+import { handleDevopsChat } from "../_handlers/server/api/devops-chat.js";
 
 const HANDLERS = {
   "/api/admin-bootstrap": adminBootstrap,
@@ -117,6 +118,7 @@ export async function onRequest(context) {
   assignEnv(context.env);
   const url = new URL(context.request.url);
   const requestedPath = normalizePath(url.pathname);
+  if (requestedPath === "/api/chat") return handleDevopsChat(context);
   const alias = ALIASES[requestedPath];
   const route = alias ? alias.route : requestedPath;
   const target = HANDLERS[route];
