@@ -547,5 +547,19 @@ $ cd my-app
 <script defer src="/assets/i18n.js?v=r8"></script>
 <script defer src="/assets/boot.js?v=r8"></script>
 
+<!-- Drop-in widget: paste before </body>, POSTs to /api/chat -->
+<div id="dk-chat" style="position:fixed;right:16px;bottom:16px;z-index:9999;font-family:sans-serif">
+<button onclick="document.getElementById('dk-box').style.display='block'" style="background:#111;color:#fff;border:0;border-radius:24px;padding:12px 18px">Ask AI 🤖</button>
+<div id="dk-box" style="display:none;width:320px;height:420px;background:#fff;border:1px solid #ddd;border-radius:12px;flex-direction:column">
+<div id="dk-log" style="flex:1;overflow:auto;padding:10px;height:340px"></div>
+<div style="display:flex"><input id="dk-in" placeholder="DevOps doubt?" style="flex:1;padding:10px" onkeydown="if(event.key=='Enter')dkSend()"><button onclick="dkSend()">Send</button></div>
+</div></div>
+<script>
+let dkH=[];
+async function dkSend(){const i=document.getElementById('dk-in'),l=document.getElementById('dk-log');const m=i.value.trim();if(!m)return;i.value='';const yp=document.createElement('p');yp.innerHTML='<b>You:</b> ';yp.appendChild(document.createTextNode(m));l.appendChild(yp);
+const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:m,history:dkH})});const j=await r.json();
+const ap=document.createElement('p');ap.innerHTML='<b>AI:</b> ';ap.appendChild(document.createTextNode(j.reply||'error'));l.appendChild(ap);dkH.push({role:'user',content:m},{role:'assistant',content:j.reply||''});l.scrollTop=1e9;}
+</script>
+
 </body>
 </html>
