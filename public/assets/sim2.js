@@ -1494,6 +1494,24 @@
    * small and class-based so the UI spec polish pass drops in
    * without rework. */
 
+  /* A full command chip completes an existing prefix instead of
+   * duplicating it. Symbol chips remain literal and other chips append. */
+  function commandChipValue(current, insert, isSymbol) {
+    var raw = String(current || ''), next = String(insert || '');
+    if (isSymbol) return raw + next;
+    var prefix = raw.trim(), command = next.trim();
+    if (!prefix || command === prefix || command.indexOf(prefix + ' ') === 0) return next;
+    return raw.replace(/\s+$/, '') + ' ' + next;
+  }
+
+  function completionNextStep(scenario) {
+    if (scenario.id !== 'docker-fix-web') return '';
+    return '<div class="sim2-next"><b>Ready for your next incident?</b>' +
+      '<p>You just fixed a broken web server. Continue with 71 hands-on labs and 11 incident drills, included with any paid plan.</p>' +
+      '<a class="sim2-next-cta" href="/?utm_source=devops_kit&amp;utm_medium=free_lab&amp;utm_campaign=docker_fix_completion#plans">See plans from ₹399 (one-time) →</a>' +
+      '<a class="sim2-next-alt" href="/roadmap/">Explore the roadmap</a></div>';
+  }
+
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1593,6 +1611,11 @@
     '.sim2-tasks .assisted{color:var(--s2-warn);font-weight:700}',
     '.sim2-finish{margin-top:12px;background:var(--s2-ok-bg);border:1px solid var(--s2-ok-border);color:#d1fae5;border-radius:12px;padding:14px;line-height:1.6;font-size:16px}',
     '.sim2-finish ul{margin:8px 0;padding-left:22px}',
+    '.sim2-next{margin-top:16px;padding-top:14px;border-top:1px solid var(--s2-ok-border)}',
+    '.sim2-next p{margin:6px 0 12px}',
+    '.sim2-next-cta{display:inline-block;padding:11px 14px;border-radius:8px;background:#fbbf24;color:#1f2937;font-weight:700;text-decoration:none;line-height:1.35}',
+    '.sim2-next-alt{display:inline-block;margin:8px 0 0 12px;color:#d1fae5;text-decoration:underline}',
+    '.sim2-next a:focus-visible{outline:2px solid #fff;outline-offset:3px}',
     '.sim2-line{white-space:pre-wrap;word-break:break-word}',
     '.sim2-pre{white-space:pre-wrap;overflow-wrap:anywhere}',
     '.sim2-err{color:#fca5a5}',
@@ -2176,7 +2199,8 @@
           '<div style="margin-top:8px">Tasks passed: ' + scenario.tasks.length +
           ' (' + clean + ' clean' + (assistedCount ? ', ' + assistedCount + ' with solution shown' : '') +
           ') · Hints used: ' + hintsTotal + ' · Time: ' + timeText + '</div>' +
-          '<div style="margin-top:8px"><b>What you proved:</b><ul>' + proved + '</ul></div>';
+          '<div style="margin-top:8px"><b>What you proved:</b><ul>' + proved + '</ul></div>' +
+          completionNextStep(scenario);
       } else {
         var task = scenario.tasks[st.taskIndex];
         var tstate = st.tasks[st.taskIndex];
@@ -2411,13 +2435,7 @@
       Array.prototype.forEach.call(root.querySelectorAll('.sim2-chip'), function (chip) {
         chip.addEventListener('click', function () {
           var insert = chip.getAttribute('data-insert') || '';
-          if (chip.getAttribute('data-sym')) {
-            input.value += insert;
-          } else if (!input.value.trim()) {
-            input.value = insert;
-          } else {
-            input.value = input.value.replace(/\s+$/, '') + ' ' + insert;
-          }
+          input.value = commandChipValue(input.value, insert, !!chip.getAttribute('data-sym'));
           focusInput();
         });
       });
@@ -2621,6 +2639,8 @@
   var SIM2 = {
     createRunner: createRunner,
     registerCodeEvaluator: registerCodeEvaluator,
+    commandChipValue: commandChipValue,
+    completionNextStep: completionNextStep,
     parseTableBlock: parseTableBlock,
     isTableLine: isTableLine,
     version: '2.5.0'
