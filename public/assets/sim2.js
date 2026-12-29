@@ -1504,11 +1504,24 @@
     return raw.replace(/\s+$/, '') + ' ' + next;
   }
 
+  function completionPlansUrl() {
+    // Carry only campaign fields. Never forward unrelated query values.
+    var search = typeof window !== 'undefined' && window.location ? window.location.search : '';
+    var incoming = new URLSearchParams(search);
+    var params = new URLSearchParams();
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(function (key) {
+      var value = incoming.get(key);
+      if (value) params.set(key, value);
+    });
+    params.set('entry', 'docker_fix_completion');
+    return '/?' + params.toString() + '#plans';
+  }
+
   function completionNextStep(scenario) {
     if (scenario.id !== 'docker-fix-web') return '';
     return '<div class="sim2-next"><b>Ready for your next incident?</b>' +
       '<p>You just fixed a broken web server. Continue with 71 hands-on labs and 11 incident drills, included with any paid plan.</p>' +
-      '<a class="sim2-next-cta" href="/?utm_source=devops_kit&amp;utm_medium=free_lab&amp;utm_campaign=docker_fix_completion#plans">See plans from ₹399 (one-time) →</a>' +
+      '<a class="sim2-next-cta" href="' + esc(completionPlansUrl()) + '">See plans from ₹399 (one-time) →</a>' +
       '<a class="sim2-next-alt" href="/roadmap/">Explore the roadmap</a></div>';
   }
 
