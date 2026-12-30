@@ -17,6 +17,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/style.css?v=r10">
 <link rel="stylesheet" href="/assets/genz.css?v=r10">
+<style>
+/* Clear the 64px Buy bar while it is visible. */
+.stickybar.show ~ #dk-chat { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+</style>
 <style id="dk-auth-hide">/* r5: hide auth-dependent UI until auth resolves; inline so stale cached CSS cannot defeat it */body.app-pending #hero-cta-primary,body.app-pending .hero-alt,body.app-pending [data-sync-note],body.app-pending .lps-note,body.app-pending .stickybar,body.app-pending #continue-banner,body.app-pending .owned-note,body.app-pending .owned-download,body.app-pending .pay-btn,body.app-pending .lock-signin,body.app-pending .habit-card,body.app-pending .auth-slot{visibility:hidden!important;animation:dk-auth-reveal 0s 8s forwards}@keyframes dk-auth-reveal{to{visibility:visible}}.lock-screen.loading .lock-h,.lock-screen.loading h1{display:none!important}</style>
 </head>
 <body class="has-sticky app-pending" data-page="landing">
