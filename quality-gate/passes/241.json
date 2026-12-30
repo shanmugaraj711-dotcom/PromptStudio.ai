@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "verdict": "PASS",
+  "pr": 241,
+  "checker": "bud",
+  "owner_approval": {"given": true, "via": "owner tapped PR 241 approval record pannu bud, main chat 2026-12-30 14:45 IST; approval record only, release separate"},
+  "target_url": "promptstudioai.in/",
+  "scope_paths": ["public/index.html"],
+  "checked_at": "2026-12-30T14:45:00+05:30",
+  "code_sha": "c514df299b3c7755ab2ed54cb22739c12ebf23eb"
+}
