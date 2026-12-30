@@ -1,11 +1,27 @@
 {
   "version": 1,
-  "verdict": "PASS",
   "pr": 241,
+  "verdict": "PASS",
   "checker": "bud",
-  "owner_approval": {"given": true, "via": "owner tapped PR 241 approval record pannu bud, main chat 2026-12-30 14:45 IST; approval record only, release separate"},
+  "owner_approval": {
+    "given": true,
+    "via": "owner tapped 'PR 241 approval record pannu bud', main chat 2026-12-30 14:45 IST (approval record; main-agent Slack report 1798622958.880349 says release separate pending); also Jo selected 'Approve PR241 conditional release' at 2026-12-30 14:45:59 IST in native Dot app, owner approval reference message Sentinel_f9143d26204c819195a107909a446bb6, relayed in Slack #devops-sales thread message 1798622172.251309 with scope: PASS record for reviewed code c514df299b3c7755ab2ed54cb22739c12ebf23eb, merge/deploy only after all required checks PASS, no forge-test bypass, no PR239/240 approval, no spend/orders/promotion before live proof"
+  },
   "target_url": "promptstudioai.in/",
-  "scope_paths": ["public/index.html"],
-  "checked_at": "2026-12-30T14:45:00+05:30",
-  "code_sha": "c514df299b3c7755ab2ed54cb22739c12ebf23eb"
+  "scope_paths": [
+    "public/index.html"
+  ],
+  "code_sha": "c514df299b3c7755ab2ed54cb22739c12ebf23eb",
+  "checked_at": "2026-12-30 14:59 IST",
+  "checks": [
+    "Bud independent code review CODE PASS 2026-12-30 13:44 IST (Slack #devops-sales thread message 1798618444.569269): PR 241, 1 code file public/index.html +4 lines, clearance rule .stickybar.show ~ #dk-chat bottom 80px + safe-area !important, sibling selector matches, 16px clearance over 64px bar",
+    "Dot root mobile QA PASS 3/3 at exact code head c514df299b3c7755ab2ed54cb22739c12ebf23eb (Slack message 1798618213.846319): tagged /#plans signed-out fallback at 320x844, 390x844, 412x844; Buy trusted touch reaches #sticky-buy with checkout intercepted, Ask AI separately opens chat, 16px clearance, zero overlap/horizontal overflow, zero POST or actual checkout, no JS errors",
+    "Re-verified live on GitHub 2026-12-30 14:57-14:59 IST: PR 241 open/draft, code commit c514df299b3c7755ab2ed54cb22739c12ebf23eb changes only public/index.html (+4/-0); first PASS commit e9479b159d28f26135c04f44b427bd2543ba87d5 added quality-gate/passes/241.json but omitted required checks/known_limits, corrected by this record"
+  ],
+  "known_limits": [
+    "Release scope needs Codex/owner confirmation before any merge: main-chat approval was recorded as approval-record-only with release separate pending, while Dot relay records conditional release after all required checks PASS; this PASS record alone does not settle that discrepancy",
+    "forge-test check failure (Vercel post-build [BUILD_FAILED] Maximum call stack size exceeded, Dot Slack message 1798622015.355809) and its required-check status remain unresolved/unverified; no bypass authorized",
+    "Cloudflare live deployment unverified until merge/deploy under confirmed release scope and live root mobile Buy/Ask AI verification; no promotion before live proof",
+    "No Gemini review of PR 241 recorded in the Slack thread as of 2026-12-30 14:59 IST"
+  ]
 }
